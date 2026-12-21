@@ -1,0 +1,11 @@
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Settings to add in Netlify (Site configuration > Environment variables):
+#   STRIPE_SECRET_KEY  your Stripe secret key (starts sk_live_ or sk_test_)
+#   AUSPOST_API_KEY    your free Australia Post Postage Assessment Calculator key
+#   FROM_POSTCODE      the postcode you post parcels from

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your cart · Coco and Lime</title>
+<meta name="description" content="Your Coco and Lime cart.">
+<meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="bar">Hand-poured soy wax candles · Join Coco and Lime Rewards and earn points on every order</div>
+<header class="site"><div class="wrap">
+<a href="index.html"><img src="assets/img/logo.png" alt="Coco and Lime home"></a>
+<nav aria-label="Main">
+<a href="index.html#shop">Shop</a><a href="product.html?type=reed-diffuser">Reed diffusers</a><a href="index.html#fragrances">Fragrances</a><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="info.html">Help</a>
+</nav>
+<a class="cartlink" href="cart.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart (<span data-cart-count>0</span>)</a>
+</div></header>
+<main>
+
+<section class="wrap" style="padding-top:40px;padding-bottom:72px;max-width:980px">
+<h1 style="font-size:44px;margin-bottom:24px">Your cart</h1>
+<div id="lines"></div>
+<div id="deliver" hidden style="margin-top:28px;display:grid;gap:16px">
+<h2 style="font-size:26px">Delivery</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Delivery method">
+<button type="button" class="pill" id="m-ship" aria-pressed="true">Post it to me</button>
+<button type="button" class="pill" id="m-pick" aria-pressed="false">Local pickup (free)</button>
+</div>
+<div id="shipbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label style="flex:0 1 220px">Your postcode<input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 6000"></label>
+<button class="btn ghost" id="getq" type="button">Get shipping price</button>
+</div>
+<div id="opts" style="display:grid;gap:8px"></div>
+<p class="notice" id="picknote" hidden style="margin:0">We’ll email you to arrange a pickup time after you order.</p>
+<p class="err small" id="qerr" role="alert"></p>
+</div>
+<div id="sum" style="margin-top:24px;border-top:1px solid #e6e6e6;padding-top:18px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;font-size:17px"></div>
+<p class="err" id="cerr" role="alert"></p>
+<button class="btn" id="go" style="margin-top:12px;width:100%;min-height:56px;font-size:18px" hidden>Checkout</button>
+<p class="small mute" style="text-align:center">Secure payment by Stripe. Prices include GST where applicable.</p>
+</section>
+</main>
+<footer class="site">
+<div class="wrap cols">
+<div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
+<div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="info.html#returns">Returns</a><a href="info.html#care">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
+</div>
+<div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
+</footer>
+<script src="assets/app.js"></script>
+<script>{
+
+const $ = id => document.getElementById(id);
+let cat, method = 'ship', options = [], service = '', quotedFor = '';
+const lines = () => CL.read().filter(l => cat.products[l.id]);
+function draw() {
+  const ls = lines();
+  if (!ls.length) {
+    $('lines').innerHTML = '<p class="mute">Your cart is empty.</p><a class="btn" href="index.html#shop">Shop the range</a>';
+    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; return;
+  }
+  $('lines').innerHTML = ls.map(l => { const p = cat.products[l.id], t = cat.types.find(t => t.id === p.type); return `
+    <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6e6">
+      <img src="assets/img/${t.img}" alt="" style="width:84px;height:84px;object-fit:cover;object-position:${t.pos};border-radius:12px">
+      <div><b>${CL.esc(p.name)}</b><br><span class="mute small">${CL.money(p.price)} each</span><br>
+        <div class="qty" style="margin-top:8px"><button type="button" data-d="${l.id}" aria-label="Fewer">−</button><span>${l.qty}</span><button type="button" data-u="${l.id}" aria-label="More">+</button></div></div>
+      <b>${CL.money(p.price * l.qty)}</b></div>`; }).join('');
+  $('deliver').hidden = false;
+  $('m-ship').setAttribute('aria-pressed', method === 'ship'); $('m-pick').setAttribute('aria-pressed', method === 'pickup');
+  $('shipbox').hidden = method !== 'ship'; $('picknote').hidden = method !== 'pickup';
+  $('opts').innerHTML = method === 'ship' ? options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('') : '';
+  const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
+  const sel = options.find(o => o.code === service);
+  const ship = method === 'pickup' ? 0 : sel ? sel.price : null;
+  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span><span>${method === 'pickup' ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(sub + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(sub)}</span>`;
+  $('go').hidden = false; $('go').disabled = ship === null;
+}
+async function api(name, body) {
+  let r;
+  try { r = await fetch('/.netlify/functions/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch { throw new Error('Checkout isn’t switched on yet. This is a preview of the shop.'); }
+  const d = await r.json().catch(() => ({ error: 'Checkout isn’t switched on yet. This is a preview of the shop.' }));
+  if (!r.ok || d.error) throw new Error(d.error || 'Something went wrong.');
+  return d;
+}
+async function getQuote() {
+  $('qerr').textContent = ''; const pc = $('pc').value.trim();
+  if (!/^\d{4}$/.test(pc)) { $('qerr').textContent = 'Please enter a 4-digit Australian postcode.'; return; }
+  $('getq').disabled = true; $('getq').textContent = 'Checking…';
+  try { const d = await api('quote', { postcode: pc, items: lines() }); options = d.options; service = options[0].code; quotedFor = pc + JSON.stringify(lines()); }
+  catch (e) { options = []; service = ''; $('qerr').textContent = e.message; }
+  $('getq').disabled = false; $('getq').textContent = 'Get shipping price'; draw();
+}
+CL.load().then(c => {
+  cat = c; draw();
+  $('lines').onclick = e => { const u = e.target.closest('[data-u]'), d = e.target.closest('[data-d]');
+    if (u || d) { const id = (u || d).dataset[u ? 'u' : 'd']; const l = CL.read().find(x => x.id === id); CL.setQty(id, l.qty + (u ? 1 : -1)); options = []; service = ''; draw(); } };
+  $('m-ship').onclick = () => { method = 'ship'; draw(); };
+  $('m-pick').onclick = () => { method = 'pickup'; draw(); };
+  $('getq').onclick = getQuote;
+  $('pc').onkeydown = e => { if (e.key === 'Enter') getQuote(); };
+  $('opts').onchange = e => { service = e.target.value; draw(); };
+  $('go').onclick = async () => {
+    $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service }); location.href = d.url; }
+    catch (e) { $('cerr').textContent = e.message; $('go').disabled = false; $('go').textContent = 'Checkout'; }
+  };
+});
+
+}</script>
+</body>
+</html>

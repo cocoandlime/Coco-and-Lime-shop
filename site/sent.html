@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thanks · Coco and Lime</title>
+<meta name="description" content="Message sent.">
+<meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="bar">Hand-poured soy wax candles · Join Coco and Lime Rewards and earn points on every order</div>
+<header class="site"><div class="wrap">
+<a href="index.html"><img src="assets/img/logo.png" alt="Coco and Lime home"></a>
+<nav aria-label="Main">
+<a href="index.html#shop">Shop</a><a href="product.html?type=reed-diffuser">Reed diffusers</a><a href="index.html#fragrances">Fragrances</a><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="info.html">Help</a>
+</nav>
+<a class="cartlink" href="cart.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart (<span data-cart-count>0</span>)</a>
+</div></header>
+<main>
+
+<section class="wrap" style="padding-top:80px;padding-bottom:100px;max-width:720px;text-align:center">
+<img src="assets/img/logo.png" alt="" style="width:120px;height:120px;margin:0 auto 20px">
+<h1 style="font-size:46px" id="h">Thanks, we’ve got your message</h1>
+<p class="mute" style="font-size:18px" id="p">We’ll be in touch soon.</p>
+<a class="btn" href="index.html" style="margin-top:16px">Back to the shop</a>
+</section>
+</main>
+<footer class="site">
+<div class="wrap cols">
+<div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
+<div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="info.html#returns">Returns</a><a href="info.html#care">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
+</div>
+<div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
+</footer>
+<script src="assets/app.js"></script>
+<script>{
+if (new URLSearchParams(location.search).get('f') === 'club') { document.getElementById('h').textContent = 'Welcome to Coco and Lime Rewards'; document.getElementById('p').textContent = 'You’ll start earning a point for every dollar you spend, online or at our markets.'; }
+}</script>
+</body>
+</html>
