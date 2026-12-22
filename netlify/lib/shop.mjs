@@ -24,8 +24,7 @@ export const SETTINGS = {
   services: {               // which Australia Post services to offer
     AUS_PARCEL_REGULAR: 'Australia Post Parcel Post',
     AUS_PARCEL_EXPRESS: 'Australia Post Express Post'
-  },
-  pickupLabel: 'Local pickup (free, by arrangement)'
+  }
 };
 
 const typeById = Object.fromEntries(catalogue.types.map(t => [t.id, t]));
@@ -35,7 +34,8 @@ export function json(body, status = 200) {
 }
 
 // Turn [{id, qty}] from the browser into priced lines, ignoring anything unknown.
-export function priceCart(items) {
+// live is what HQ has changed (see shopFrom in promos.mjs). Leave it out when prices don't matter, such as postage.
+export function priceCart(items, live = {}) {
   if (!Array.isArray(items)) throw new Error('Your cart is empty.');
   const lines = [];
   for (const it of items.slice(0, 60)) {
@@ -43,7 +43,7 @@ export function priceCart(items) {
     const qty = Math.floor(Number(it && it.qty));
     if (!p || !(qty > 0) || qty > 500) continue;
     const t = typeById[p.type];
-    lines.push({ id: it.id, type: t.id, typeName: t.name, name: p.name, price: p.price, qty, grams: t.weight, dims: t.dims || [15, 15, 15] });
+    lines.push({ id: it.id, type: t.id, typeName: t.name, name: p.name, price: (live[it.id] || {}).price || p.price, qty, grams: t.weight, dims: t.dims || [15, 15, 15] });
   }
   if (!lines.length) throw new Error('Your cart is empty.');
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
@@ -132,6 +132,21 @@ function ownBox(lines) {
   const inner = volume * SETTINGS.packFactor / longest;
   const w = Math.max(maxW, Math.sqrt(inner)), h = Math.max(maxH, inner / w);
   return { name: 'Own box', parcels: 1, length: Math.ceil(longest + pad * 2), width: Math.ceil(w + pad * 2), height: Math.ceil(h + pad * 2), cost: SETTINGS.ownBoxCost };
+}
+
+// Which boxes to grab, for the packing screen
+export const boxNames = cart => cart.box.boxes ? cart.box.boxes.map(b => b.name) : [];
+
+// The first line that can't be filled from stock, as a message for the shopper. Empty if everything's there.
+export function shortage(lines, live = {}) {
+  const want = {};
+  for (const l of lines) want[l.id] = (want[l.id] || 0) + l.qty;
+  for (const l of lines) {
+    const x = live[l.id] || {};
+    if (x.out) return l.name + ' has just sold out. Please take it out of your cart.';
+    if (x.left && want[l.id] > x.left) return `We only have ${x.left} of ${l.name} left. Please change how many you’d like.`;
+  }
+  return '';
 }
 
 export function validPostcode(pc) {

@@ -1,10 +1,11 @@
-// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, saving}
-// saving is the deal discount the customer was shown. If it no longer matches, they're asked to check again.
+// POST {items:[{id, qty}], postcode, service, subtotal, saving}
+// subtotal and saving are what the customer was shown. If either no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
-import { json, priceCart, quote, SETTINGS } from '../lib/shop.mjs';
+import { json, priceCart, quote, shortage } from '../lib/shop.mjs';
 import { livePromos } from '../lib/promos.mjs';
 import { cleanEmail } from '../lib/db.mjs';
 import { cartId } from '../lib/reminders.mjs';
+import { packItems } from '../lib/stock.mjs';
 import { applyDeals } from '../../site/assets/deals.js';
 
 const cents = n => String(Math.round(n * 100));
@@ -29,7 +30,12 @@ export default async (req) => {
   if (!secret) return json({ error: 'Checkout is not switched on yet.' }, 503);
   try {
     const body = await req.json();
-    const cart = priceCart(body.items);
+    const shown = Math.round((Number(body.saving) || 0) * 100);
+    let promos = { deals: [], shop: { products: {} } };
+    try { promos = await livePromos(); } catch { if (shown) throw new Error('We couldn’t confirm your deal just now. Please try again in a minute.'); }
+    const live = promos.shop.products, cart = priceCart(body.items, live), short = shortage(cart.lines, live);
+    if (short) return json({ error: short, changed: true }, 409);
+    if (body.subtotal !== undefined && cents(cart.subtotal) !== cents(Number(body.subtotal) || 0)) return json({ error: 'Our prices have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
     const site = (process.env.URL || new URL(req.url).origin).replace(/\/$/, '');
     const f = new URLSearchParams();
     f.set('mode', 'payment');
@@ -38,6 +44,7 @@ export default async (req) => {
     f.set('cancel_url', site + '/cart.html');
     f.set('phone_number_collection[enabled]', 'true');
     f.set('metadata[source]', 'website');
+    for (const [k, v] of Object.entries(packItems(cart.lines))) f.set(`metadata[${k}]`, v);   // so stock is right before HQ imports the order
     if (cleanEmail(body.email)) f.set('metadata[cart]', cartId(cleanEmail(body.email)));   // so a finished order cancels its reminder
     cart.lines.forEach((l, i) => {
       f.set(`line_items[${i}][quantity]`, String(l.qty));
@@ -46,27 +53,18 @@ export default async (req) => {
       f.set(`line_items[${i}][price_data][product_data][name]`, l.name);
       f.set(`line_items[${i}][price_data][product_data][metadata][hq_id]`, l.id);
     });
-    const shown = Math.round((Number(body.saving) || 0) * 100);
-    let promos = { deals: [] };
-    try { promos = await livePromos(); } catch { if (shown) throw new Error('We couldn’t confirm your deal just now. Please try again in a minute.'); }
     const deal = applyDeals(cart.lines.map(l => ({ ...l, name: l.typeName })), promos.deals);
     if (Math.round(deal.saving * 100) !== shown) return json({ error: 'Our deals have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
     if (deal.saving > 0) {
       f.set('discounts[0][coupon]', await couponFor(deal.saving, secret));
       f.set('metadata[deals]', deal.applied.map(a => a.label).join('; ').slice(0, 490));
     }
-    let ship;
-    if (body.delivery === 'pickup') {
-      ship = { name: SETTINGS.pickupLabel, price: 0 };
-      f.set('metadata[delivery]', 'pickup');
-    } else {
-      const options = await quote(body.postcode, cart.grams, cart.box);
-      ship = options.find(o => o.code === body.service) || options[0];
-      f.set('shipping_address_collection[allowed_countries][0]', 'AU');
-      f.set('metadata[delivery]', 'ship');
-      f.set('metadata[postcode]', String(body.postcode).trim());
-      f.set('metadata[service]', ship.code);
-    }
+    const options = await quote(body.postcode, cart.grams, cart.box);
+    const ship = options.find(o => o.code === body.service) || options[0];
+    f.set('shipping_address_collection[allowed_countries][0]', 'AU');
+    f.set('metadata[delivery]', 'ship');
+    f.set('metadata[postcode]', String(body.postcode).trim());
+    f.set('metadata[service]', ship.code);
     f.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
     f.set('shipping_options[0][shipping_rate_data][display_name]', ship.name);
     f.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', cents(ship.price));

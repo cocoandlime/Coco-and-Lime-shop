@@ -1,4 +1,4 @@
-// GET -> {deals, bar, home}: the deals and banners that are live now. Cached for a minute.
+// GET -> {deals, bar, home, remind, shop}: the deals, banners, prices, photos and stock that are live now. Cached for a minute.
 import { livePromos } from '../lib/promos.mjs';
 
 export default async () => {
@@ -7,6 +7,6 @@ export default async () => {
   return new Response(JSON.stringify(body), { headers: {
     'content-type': 'application/json',
     'cache-control': ok ? 'public, max-age=30' : 'no-store',
-    ...(ok ? { 'netlify-cdn-cache-control': 'public, s-maxage=60' } : {})
+    ...(ok ? { 'netlify-cdn-cache-control': 'public, s-maxage=60, stale-while-revalidate=60' } : {})
   } });
 };

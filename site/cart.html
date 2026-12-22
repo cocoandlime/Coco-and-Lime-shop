@@ -29,16 +29,11 @@
 <div id="nudge" class="nudge" hidden></div>
 <div id="deliver" hidden style="margin-top:28px;display:grid;gap:16px">
 <h2 style="font-size:26px">Delivery</h2>
-<div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Delivery method">
-<button type="button" class="pill" id="m-ship" aria-pressed="true">Post it to me</button>
-<button type="button" class="pill" id="m-pick" aria-pressed="false">Local pickup (free)</button>
-</div>
 <div id="shipbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
 <label style="flex:0 1 220px">Your postcode<input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 6000"></label>
 <button class="btn ghost" id="getq" type="button">Get shipping price</button>
 </div>
 <div id="opts" style="display:grid;gap:8px"></div>
-<p class="notice" id="picknote" hidden style="margin:0">We’ll email you to arrange a pickup time after you order.</p>
 <p class="err small" id="qerr" role="alert"></p>
 </div>
 <div id="sum" style="margin-top:24px;border-top:1px solid #e6e6e6;padding-top:18px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;font-size:17px"></div>
@@ -55,7 +50,7 @@
 <div class="wrap cols">
 <div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
-<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
 </div>
 <div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
@@ -64,11 +59,12 @@
 <script>{
 
 const $ = id => document.getElementById(id);
-let cat, method = 'ship', options = [], service = '', quotedFor = '';
+let cat, options = [], service = '', quotedFor = '';
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
 let deals = [], applyDeals = null;   // live deals from HQ and the function that works out the saving
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
 const lines = () => CL.read().filter(l => cat.products[l.id]);
+const short = l => { const p = cat.products[l.id]; return p.out ? `Sold out. <button type="button" class="linkbtn" data-r="${l.id}">Remove</button>` : p.left && l.qty > p.left ? `Only ${p.left} left` : ''; };
 function draw() {
   const ls = lines();
   if (!ls.length) {
@@ -77,22 +73,20 @@ function draw() {
   }
   $('lines').innerHTML = ls.map(l => { const p = cat.products[l.id], t = cat.types.find(t => t.id === p.type); return `
     <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6e6">
-      <img src="assets/img/${t.img}" alt="" style="width:84px;height:84px;object-fit:cover;object-position:${t.pos};border-radius:12px">
-      <div><b>${CL.esc(p.name)}</b><br><span class="mute small">${CL.money(p.price)} each</span><br>
+      <img src="${t.src}" alt="" style="width:84px;height:84px;object-fit:cover;object-position:${t.pos};border-radius:12px">
+      <div><b>${CL.esc(p.name)}</b><br><span class="mute small">${CL.price(p)} each</span><br>${short(l) ? `<span class="err small">${short(l)}</span><br>` : ''}
         <div class="qty" style="margin-top:8px"><button type="button" data-d="${l.id}" aria-label="Fewer">−</button><span>${l.qty}</span><button type="button" data-u="${l.id}" aria-label="More">+</button></div></div>
       <b>${CL.money(p.price * l.qty)}</b></div>`; }).join('');
   $('deliver').hidden = false;
   nudge(ls);
-  $('m-ship').setAttribute('aria-pressed', method === 'ship'); $('m-pick').setAttribute('aria-pressed', method === 'pickup');
-  $('shipbox').hidden = method !== 'ship'; $('picknote').hidden = method !== 'pickup';
-  $('opts').innerHTML = method === 'ship' ? options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('') : '';
+  $('opts').innerHTML = options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
   const deal = dealsOn(ls), goods = sub - deal.saving;
   const sel = options.find(o => o.code === service);
-  const ship = method === 'pickup' ? 0 : sel ? sel.price : null;
-  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${method === 'pickup' ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
+  const ship = sel ? sel.price : null;
+  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>Shipping</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
   $('remind').hidden = !remind; if (remind) saveCart(ls);
-  $('go').hidden = false; $('go').disabled = ship === null;
+  $('go').hidden = false; $('go').disabled = ship === null || ls.some(short);
 }
 // The deal saving for this cart: { saving, applied:[{label, saving}] }
 function dealsOn(ls) {
@@ -100,8 +94,10 @@ function dealsOn(ls) {
   return applyDeals(ls.map(l => { const p = cat.products[l.id]; return { type: p.type, name: cat.types.find(t => t.id === p.type).name, price: p.price, qty: l.qty }; }), deals);
 }
 async function loadDeals(fresh) {
-  const p = await CL.promos(fresh);
+  if (fresh) cat = await CL.load(true);
+  const p = await CL.promos();
   if (p.deals.length) applyDeals = (await import('./assets/deals.js')).applyDeals;
+  if (!fresh) cat = await CL.load();
   deals = p.deals; remind = !!p.remind; draw();
 }
 // Remember the cart for one reminder email, but only while the box is ticked
@@ -136,15 +132,16 @@ function nudge(ls) {
   showNudge(ls);
 }
 function showNudge(ls) {
-  const fits = cat.types.filter(t => room.includes(t.id)), box = $('nudge');
-  box.hidden = method !== 'ship' || !fits.length;
+  const fits = cat.types.filter(t => room.includes(t.id) && !t.out), box = $('nudge');
+  box.hidden = !fits.length;
   if (box.hidden) return;
   const inCart = ls.map(l => l.id);
   box.innerHTML = `<h2 style="font-size:24px">There’s room in your box for one more</h2>
     <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} and your postage stays the same.</p><ul>` + fits.map(t => {
-    const ids = Object.keys(cat.products).filter(k => cat.products[k].type === t.id);
+    const have = k => (ls.find(l => l.id === k) || { qty: 0 }).qty, ids = Object.keys(cat.products).filter(k => { const p = cat.products[k]; return p.type === t.id && !p.out && !(p.left && have(k) >= p.left); });
+    if (!ids.length) return '';
     const pick = ids.find(k => !inCart.includes(k)) || ids[0];
-    return `<li><img src="assets/img/${t.img}" alt="" style="object-position:${t.pos}"><div><b>${CL.esc(t.name)}</b><br><span class="mute small">${CL.money(t.price)}</span></div>
+    return `<li><img src="${t.src}" alt="" style="object-position:${t.pos}"><div><b>${CL.esc(t.name)}</b><br><span class="mute small">${CL.price(t)}</span></div>
       <select aria-label="Fragrance for ${CL.esc(t.name)}">${ids.map(k => `<option value="${k}" ${k === pick ? 'selected' : ''}>${CL.esc(cat.products[k].scent)}</option>`).join('')}</select>
       <button type="button" class="btn" data-more aria-label="Add ${CL.esc(t.name)}">Add</button></li>`; }).join('') + '</ul>';
 }
@@ -158,22 +155,21 @@ async function getQuote() {
 }
 CL.load().then(c => {
   cat = c; restoreCart(); draw(); loadDeals().catch(() => {});
-  $('lines').onclick = e => { const u = e.target.closest('[data-u]'), d = e.target.closest('[data-d]');
+  $('lines').onclick = e => { const gone = e.target.closest('[data-r]'); if (gone) { CL.setQty(gone.dataset.r, 0); options = []; service = ''; draw(); return; }
+    const u = e.target.closest('[data-u]'), d = e.target.closest('[data-d]');
     if (u || d) { const id = (u || d).dataset[u ? 'u' : 'd']; const l = CL.read().find(x => x.id === id); CL.setQty(id, l.qty + (u ? 1 : -1)); options = []; service = ''; draw(); } };
   $('nudge').onclick = e => { const b = e.target.closest('[data-more]'); if (!b) return;
     const id = b.closest('li').querySelector('select').value, quoted = options.length > 0;
     CL.add(id, 1); CL.toast('Added ' + cat.products[id].name);
     options = []; draw(); if (quoted) getQuote(); };
   $('remind').addEventListener('change', () => saveCart(lines()));
-  $('m-ship').onclick = () => { method = 'ship'; draw(); };
-  $('m-pick').onclick = () => { method = 'pickup'; draw(); };
   $('getq').onclick = getQuote;
   $('pc').onkeydown = e => { if (e.key === 'Enter') getQuote(); };
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, saving: dealsOn(lines()).saving, email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
-    catch (e) { $('cerr').textContent = e.message; if (e.changed) await loadDeals(true).catch(() => {}); $('go').disabled = false; $('go').textContent = 'Checkout'; }
+    try { const d = await api('checkout', { items: lines(), postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.changed) await loadDeals(true).catch(() => {}); draw(); }
   };
 });
 

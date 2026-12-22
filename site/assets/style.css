@@ -91,3 +91,11 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 .remind{display:grid;gap:12px;margin-top:20px}
 .remind .tick{flex-direction:row;align-items:flex-start;gap:12px;font-weight:500;font-size:15px}
 .remind .tick input{width:22px;height:22px;flex:none}
+
+/* Sale prices and sold out */
+.was{font-weight:400;color:#5e5e5e;font-size:.8em;margin-left:4px}
+.row b{text-align:right}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pill.out{color:#5e5e5e;border-style:dashed}.pill.out[aria-pressed=true]{color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:8px 4px;font:inherit;text-decoration:underline;cursor:pointer;color:inherit}

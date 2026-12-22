@@ -3,11 +3,25 @@ const CL = (() => {
   const KEY = 'cocolime-cart-v1';
   const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let catalogue = null;
-  async function load() {
-    if (!catalogue) catalogue = await fetch('assets/products.json').then(r => r.json());
-    return catalogue;
+  let base = null;
+  // The catalogue with HQ's current prices, photos and stock on top. If HQ can't be reached within a few
+  // seconds, the shop shows its built-in prices, and checkout asks the shopper to check if they've changed.
+  async function load(fresh) {
+    base = base || fetch('assets/products.json').then(r => r.json());
+    const [file, p] = await Promise.all([base, Promise.race([promos(fresh), new Promise(r => setTimeout(r, 3000, none))])]);
+    const cat = structuredClone(file), shop = p.shop || { photos: {}, products: {} };
+    for (const [id, x] of Object.entries(shop.products)) if (cat.products[id]) Object.assign(cat.products[id], x);
+    for (const t of cat.types) {
+      const all = Object.values(cat.products).filter(p => p.type === t.id), prices = all.map(p => p.price);
+      t.price = Math.min(...prices); t.from = prices.some(p => p !== t.price); t.was = !t.from && all[0].was || null;
+      t.sale = all.some(p => p.was); t.out = all.every(p => p.out);
+      t.src = 'assets/img/' + t.img;
+      if (shop.photos[t.id]) { t.src = '/.netlify/functions/photo?id=' + shop.photos[t.id]; t.pos = 'center'; }
+    }
+    return cat;
   }
+  // x is a product or a product type: "$15 $18" with the old price crossed out while it's on sale
+  const price = x => `${x.from ? 'From ' : ''}${money(x.price)}${x.was ? ` <s class="was"><span class="sr">Usually </span>${money(x.was)}</s>` : ''}`;
   // Live deals and banners from HQ. Resolves to none if they can't be reached.
   const none = { deals: [], bar: null, home: null };
   let promoLoad = null;
@@ -16,7 +30,8 @@ const CL = (() => {
     return promoLoad;
   }
   // The deal to show against a product type: the one with the fewest items to buy.
-  const dealsFor = (type, deals) => deals.filter(d => d.types.includes(type)).sort((a, b) => a.qty - b.qty);
+  // Leaves out a deal that no longer saves anything because the product is on sale for less.
+  const dealsFor = (t, deals) => deals.filter(d => d.types.includes(t.id) && (d.mix || t.from || d.qty * t.price > d.price)).sort((a, b) => a.qty - b.qty);
   async function showPromos() {
     const p = await promos();
     const bar = document.querySelector('.bar');
@@ -28,11 +43,16 @@ const CL = (() => {
       home.hidden = false;
     }
     const cards = document.querySelectorAll('a.card[href*="type="]');
-    if (!p.deals.length || !cards.length) return;
-    const { dealLabel } = await import('./deals.js');
+    if (!cards.length) return;
+    const cat = await load(), { dealLabel } = await import('./deals.js');
     cards.forEach(c => {
-      const ds = dealsFor(new URL(c.href).searchParams.get('type'), p.deals);
-      if (ds.length && !c.querySelector('.dealtag')) c.insertAdjacentHTML('beforeend', `<span class="dealtag">${ds.map(d => esc(dealLabel(d))).join(' · ')}</span>`);
+      const q = new URL(c.href).searchParams, t = cat.types.find(t => t.id === q.get('type')); if (!t) return;
+      const x = Object.values(cat.products).find(p => p.type === t.id && p.scent === q.get('scent')) || t;   // some cards are for one fragrance
+      const img = c.querySelector('img'), cost = c.querySelector('.row > b:last-child');
+      if (img && img.getAttribute('src') !== t.src) { img.src = t.src; img.style.objectPosition = t.pos; }
+      if (cost && (x.from || x.was || x.price !== parseFloat(cost.textContent.replace(/[^\d.]/g, '')))) cost.innerHTML = price(x);
+      const tags = x.out ? ['Sold out'] : [...(x.was || x.sale ? ['Sale'] : []), ...dealsFor(t, p.deals).map(d => esc(dealLabel(d)))];
+      if (tags.length && !c.querySelector('.dealtag')) c.insertAdjacentHTML('beforeend', `<span class="dealtag">${tags.join(' · ')}</span>`);
     });
   }
   function read() {
@@ -61,5 +81,5 @@ const CL = (() => {
   // everywhere except the live shop, where it stays hidden (see style.css).
   if (!/(^|\.)cocoandlimecandles\.com\.au$/.test(location.hostname)) document.documentElement.classList.add('preview');
   document.addEventListener('DOMContentLoaded', () => { badge(); showPromos().catch(() => {}); });
-  return { promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => write([]) };
+  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => write([]) };
 })();

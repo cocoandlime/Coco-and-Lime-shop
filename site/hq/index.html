@@ -42,7 +42,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 <body>
 <style>
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside{background:var(--leaf);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px}
+aside{overflow-y:auto;background:var(--leaf);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}.brand img{width:132px;height:132px;display:block}.brand span{font-size:12px;letter-spacing:.02em;color:#bdbdbd}
 nav{display:flex;flex-direction:column;gap:2px}
 nav a{color:#d9d9d9;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;display:flex;align-items:center;gap:10px;min-height:44px}
@@ -133,12 +133,40 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .preview{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font-size:15px}
 .rcp{max-height:360px;overflow-y:auto}
+#printarea{display:none}
+@media print{body>*{display:none!important}#printarea{display:block!important;background:#fff}@page{margin:16mm}}
+.paper{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;overflow-x:auto}
+.mailbtn{display:inline-block;background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 20px;font-weight:600;text-decoration:none}
+.tools .field{flex:0 1 220px}.tools .field select{width:100%}
+.mkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:16px;align-items:start}@media(max-width:1100px){.mkt{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1101px){.mk-s{grid-column:2;grid-row:1/3}.mk-d{grid-column:1}}
+.mkt .list .num{white-space:nowrap;flex:none}
+.mk-k{flex-wrap:wrap}.mk-k button{flex:1 1 auto;min-height:52px}
+.mk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.mk-g button{position:relative;min-height:96px;border-radius:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);touch-action:manipulation}
+.mk-g button b{font-size:16px;line-height:1.2;padding-right:22px}.mk-g button span{font-size:13px;color:var(--mute);font-weight:500}.mk-g button.has{border:2px solid var(--ink)}
+.mk-g button i{position:absolute;top:10px;right:10px;font-style:normal;background:var(--ink);color:var(--bg);border-radius:999px;min-width:28px;text-align:center;font-size:15px;padding:2px 7px}
+.mk-l{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mk-q{display:flex;align-items:center;gap:8px}.mk-q button{width:44px;padding:0;font-size:20px;touch-action:manipulation}
+.mk-t{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0;font-size:18px}.mk-t b{font-family:Jost,sans-serif;font-size:36px;font-weight:600}
+.mk-pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mk-pay button{min-height:60px;font-size:18px}.mk-pay button:disabled{opacity:.4}
+.mk-c{font-size:20px;margin:12px 0 0}
+.pk .chk{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px}
+.hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 0;font-size:14px}.hb i{display:block;height:14px;background:var(--ink);border-radius:0 4px 4px 0}.hb b{min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding-top:44px}.yax{position:relative;height:150px;width:52px}.yax span{position:absolute;right:0;transform:translateY(-50%);font-size:12px;color:var(--mute)}
+.plot{position:relative;height:176px}.plot u{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.col{position:absolute;top:0;bottom:0}.col>i{position:absolute;left:50%;width:min(24px,64%);transform:translateX(-50%);background:var(--ink);border-radius:4px 4px 0 0}.col>i.neg{background:var(--warn);border-radius:0 0 4px 4px}.col em{position:absolute;bottom:0;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:var(--mute)}
+.tip{display:none;position:absolute;top:-44px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:5px 10px;font-size:12px;white-space:nowrap;z-index:2}.tip b{display:block;font-size:14px}.tip.l{left:0;transform:none}.tip.r{left:auto;right:0;transform:none}.col:hover .tip,.col:focus .tip{display:block}
+@media(max-width:600px){.col:nth-of-type(even) em{display:none}}
+.wp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}.wp>img{width:110px;height:110px;object-fit:cover;border-radius:12px}@media(max-width:600px){.wp{grid-template-columns:minmax(0,1fr)}}
+.wphoto{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.wphoto>img{width:150px;height:150px;object-fit:cover;border-radius:12px}.wphoto>div{flex:1 1 220px}.wphoto input{width:100%}
 .tag.on{background:var(--ink);color:var(--bg)}
 .bstrip{background:#000;color:#fff;text-align:center;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #333}.bstrip u{font-weight:600;margin-left:6px}
 .bprev{background:#f4f4f4;color:#111;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}.bprev>div{flex:1 1 220px}.bprev b{font-family:Jost,sans-serif;font-weight:400;font-size:28px;line-height:1.1}.bprev p{margin:8px 0 0}.bprev span{display:inline-block;margin-top:12px;background:#000;color:#fff;border-radius:999px;padding:8px 20px;font-weight:600}.bprev img{width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
+<div id="printarea"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -159,11 +187,11 @@ const KINDS=['Medium tin','Large tin','Black Monaco','Rose gold','Reed diffuser'
 const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','Reeds','Bottle','Label / packaging','Other'];
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
-const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],carts:[],cartEmail:null,settings:{...DEF},ready:false};
+const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],cartEmail:null,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
-const SHOPCOLS=['deals','banners'];// what the website shows; edited in Sales and banners
-const VIEWS=[['overview','Overview'],['orders','Orders'],['products','Products'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['website','Sales and banners'],['setup','Settings']];
+const SHOPCOLS=['deals','banners','shop','batches','seconds'];// deals, banners and shop (prices and photos) are what the website shows
+const VIEWS=[['overview','Overview'],['market','Market day'],['orders','Orders'],['packing','Packing'],['invoices','Invoices'],['dashboard','Dashboard'],['products','Products'],['seconds','Old and faulty stock'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['webproducts','Website products'],['website','Sales and banners'],['setup','Settings']];
 let db=null,view='overview',onSave=null;
 const F={};// filters
 
@@ -220,9 +248,9 @@ function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t
 /* ---------- navigation ---------- */
 function nav(){
   const lp=lowP().length+lowM().length,nw=S.orders.filter(o=>o.status==='New'||o.status==='Paid').length+WEB.pending;
-  $('#nav').innerHTML=VIEWS.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:'';return`<a href="#${k}" class="${k===view?'on':''}">${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('');
+  $('#nav').innerHTML=VIEWS.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='batches'&&waitingB().length?waitingB().length:'';return`<a href="#${k}" class="${k===view?'on':''}">${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('');
 }
-function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';shell();nav()}
+function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';shell();nav();$('#nav .on')?.scrollIntoView({block:'nearest',inline:'center'})}
 addEventListener('hashchange',route);
 
 const head=(t,sub,btns='')=>`<div class="head"><div><h1>${t}</h1>${sub?`<p class="mute" style="margin:6px 0 0">${sub}</p>`:''}</div><div class="tools">${btns}</div></div>`;
@@ -237,28 +265,48 @@ function shell(){
   if(view==='customers')v.innerHTML=head('Customers','Contacts, loyalty points and order history','<button class="pri" data-a="newCustomer">Add customer</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search name, email, phone or business" value="${esc(F.q||'')}"><select id="fct"><option value="">All types</option>${opts(CTYPES,F.ct)}</select></div><div id="body"></div>`;
   if(view==='stocktake')v.innerHTML=head('Stocktake','Type in what you actually have. Leave a box empty to keep the current count. Only changes are saved.')+`<div class="tabs" role="group" aria-label="What to count"><button class="sm" data-st="products" aria-pressed="${ST.tab==='products'}">Products</button><button class="sm" data-st="materials" aria-pressed="${ST.tab==='materials'}">Materials</button></div><div id="stbody"></div><div class="stbar"><span id="stcount" class="mute"></span><button class="ghost" id="stclear">Clear</button><button class="pri" id="stsave">Save counts</button></div>`;
   if(view==='messages')messagesShell();
+  if(view==='market'){v.innerHTML=head('Market day','Tap to sell. Stock comes off as you go.')+'<div id="body"></div>';marketInit()}
+  if(view==='packing')v.innerHTML=head('Packing','Orders waiting to go out, oldest first','<button data-a="importWeb">Import website orders</button>')+'<div id="body"></div>';
+  if(view==='invoices')v.innerHTML=head('Invoices','What stores owe you, and what they’ve paid','<button class="pri" data-a="newWholesale">New wholesale order</button>')+'<div id="body"></div>';
+  if(view==='batches')v.innerHTML=head('Batches','Everything you’ve poured, and when you made it','<button class="pri" data-a="batch">Pour a batch</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search product or fragrance" value="${esc(F.q||'')}"><select id="fbst"><option value="">Any status</option>${opts([['waiting','Waiting'],['done','Approved'],['cancelled','Cancelled']],F.bst)}</select></div><div id="body"></div>`;
+  if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
+  if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
+  if(view==='webproducts')v.innerHTML=head('Website products','Prices, sale prices, photos and stock. Changes show on the website within a minute or two.')+'<div id="body"></div>';
+  if(view==='dashboard')v.innerHTML=head('Dashboard','Sales, profit and best sellers')+'<div id="body"></div>';
   if(view==='website')v.innerHTML=head('Sales and banners','What shoppers see on the website. Changes show there within a minute or two.','<button data-a="newBanner">Add banner</button><button class="pri" data-a="newDeal">Add deal</button>')+'<div id="body"></div>';
   if(view==='setup')setupShell();
   if(view==='stocktake')stocktakeInit();
   const q=$('#q');if(q)q.oninput=()=>{F.q=q.value;refresh()};
-  [['fch','ch'],['fst','st'],['fct','ct'],['fkind','kind']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.onchange=()=>{F[k]=e.value;refresh()}});
+  [['fch','ch'],['fst','st'],['fct','ct'],['fkind','kind'],['fbst','bst']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.onchange=()=>{F[k]=e.value;refresh()}});
   refresh();
 }
-$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,d:dealForm,b:bannerForm})[t](id)}});
+$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,s:secondForm,k:batchEdit,d:dealForm,b:bannerForm})[t](id)}});
+$('#view').addEventListener('change',e=>{const t=e.target;
+  if(t.id==='pr_days'||t.id==='pr_weeks'){PR[t.id.slice(3)]=t.value;store('hq-pour',PR);refresh()}
+  if(t.id==='db_per'){DB.per=t.value;refresh()}
+  if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
   nav();const b=$('#body');
-  if(view==='overview'&&b)b.innerHTML=webNotice()+overview();
+  if(view==='overview'&&b)b.innerHTML=webNotice()+batchesCard()+overview();
   if(view==='orders'&&b)b.innerHTML=webNotice()+ordersList();
   if(view==='products'&&b)b.innerHTML=productsList();
   if(view==='materials'&&b)b.innerHTML=materialsList();
   if(view==='customers'&&b)b.innerHTML=customersList();
   if(view==='messages')messagesRefresh();
   if(view==='website'&&b)b.innerHTML=websiteList();
+  if(view==='market'&&!(document.activeElement?.id||'').startsWith('mk_'))drawMarket();
+  if(view==='packing'&&b)b.innerHTML=packingView();
+  if(view==='invoices'&&b)b.innerHTML=invoicesView();
+  if(view==='pour'&&b)b.innerHTML=pourView();
+  if(view==='seconds'&&b)b.innerHTML=secondsList();
+  if(view==='batches'&&b)b.innerHTML=batchesList();
+  if(view==='webproducts'&&b)b.innerHTML=webProductsList();
+  if(view==='dashboard'&&b)b.innerHTML=dashView();
   if(view==='stocktake')stocktakeUpdate();
   if(view==='setup'&&!$('#view').contains(document.activeElement))setupFill();
 }
@@ -305,13 +353,13 @@ function calcOrder(o){
   const c=o.customerId||o._newCust;const earn=c&&(o.channel!=='Wholesale'||S.settings.wpoints)&&o.status!=='Cancelled'?Math.floor(after*num(S.settings.ppd)):0;
   return{sub,red,total,earn};
 }
-function orderForm(id){
+function orderForm(id,channel){
   const old=id?S.orders.find(o=>o.id===id):null;
-  const o=old?JSON.parse(JSON.stringify(old)):{id:uid(),no:Math.max(1000,...S.orders.map(x=>num(x.no)))+1,date:today(),channel:'Online',status:'New',items:[],discount:0,shipping:0,customerId:'',notes:''};
+  const o=old?JSON.parse(JSON.stringify(old)):{id:uid(),no:Math.max(1000,...S.orders.map(x=>num(x.no)))+1,date:today(),channel:channel||'Online',status:'New',items:[],discount:0,shipping:0,customerId:'',notes:''};
   if(!o.items.length)o.items.push({productId:'',qty:1,price:0});
   const prods=S.products.filter(p=>p.active!==false||o.items.some(i=>i.productId===p.id));
   const kinds=[...new Set(prods.map(p=>p.kind||'Other'))].sort((a,b)=>KINDS.indexOf(a)-KINDS.indexOf(b));
-  const pOpts=sel=>kinds.map(k=>`<optgroup label="${esc(k)}">${opts(prods.filter(p=>(p.kind||'Other')===k).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name+(isPack(p)?'':' ('+num(p.stock)+' in stock)')]),sel)}</optgroup>`).join('');
+  const pOpts=sel=>kinds.map(k=>`<optgroup label="${esc(k)}">${opts(prods.filter(p=>(p.kind||'Other')===k).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name+(isPack(p)?'':' ('+num(p.stock)+' in stock)')]),sel)}</optgroup>`).join('')+(S.seconds.some(x=>num(x.qty)>0||'s:'+x.id===sel)?`<optgroup label="Old and faulty">${opts(S.seconds.filter(x=>num(x.qty)>0||'s:'+x.id===sel).map(x=>['s:'+x.id,secondName(x)+' ('+num(x.qty)+' left)']),sel)}</optgroup>`:'');
   const itemRow=i=>`<div class="row it"><select class="ip" aria-label="Product"><option value="">Choose product…</option>${pOpts(i.productId)}</select><input class="iq" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${esc(i.qty)}"><input class="ipr" type="number" step="any" inputmode="decimal" aria-label="Unit price" value="${esc(i.price)}"><button type="button" class="rm" aria-label="Remove line">✕</button></div>`;
   const custOpts=[['','Walk-in / no customer'],['__new','+ New customer…'],...[...S.customers].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.id,c.name+(c.business?' ('+c.business+')':'')+' · '+num(c.points)+' pts'])];
   openModal(old?'Order #'+o.no:'New order',`
@@ -349,7 +397,7 @@ function orderForm(id){
     n.customerName=cu?cu.name+(cu.business?' ('+cu.business+')':''):'';
     n._newCust=!!newCust;const k=calcOrder(n);delete n._newCust;
     n.total=+k.total.toFixed(2);n.points=k.earn;n.redeemed=n.redeemed?num(S.settings.threshold):0;
-    n.items=n.items.map(i=>{const p=P(i.productId);const x={...i,name:p?.name||i.name||'Item'};if(isPack(p))x.bundle=p.bundle;else delete x.bundle;return x});
+    n.items=n.items.map(i=>{const p=P(i.productId);const sx=X(i.productId),x={...i,name:p?.name||(sx?secondName(sx):o.items.find(y=>y.productId===i.productId)?.name)||'Item'};if(isPack(p))x.bundle=p.bundle;else delete x.bundle;return x});
     n.tier=n.channel==='Wholesale'?curTier().t:0;
     if(newCust)await save('customers',newCust);
     await save('orders',n);
@@ -374,7 +422,7 @@ function orderForm(id){
     $('#osum').innerHTML=`<span>Subtotal</span><span class="num">${money(k.sub)}</span>${n.discount?`<span>Discount</span><span class="num">-${money(n.discount)}</span>`:''}${k.red?`<span>Loyalty reward</span><span class="num">-${money(k.red)}</span>`:''}${n.shipping?`<span>Shipping</span><span class="num">${money(n.shipping)}</span>`:''}<span class="t">Total</span><span class="t num">${money(k.total)}</span>${n.channel==='Wholesale'?(()=>{const c=curTier();return`<span class="small">Wholesale tier ${c.t}</span><span class="small num">${c.t<3?`${money((c.t===1?num(S.settings.t2):num(S.settings.t3))-c.base)} more for tier ${c.t+1}`:'best price'}</span>${c.base<num(S.settings.wmin)?`<span class="small" style="color:var(--warn);grid-column:1/-1">Below the ${money(S.settings.wmin)} wholesale minimum</span>`:''}`})():''}${S.settings.gst?`<span class="mute small">Includes GST</span><span class="mute small num">${money(gst)}</span>`:''}${k.earn?`<span class="mute small">Points earned</span><span class="small num" style="color:var(--lk)">+${k.earn}</span>`:''}`;
   }
   function curTier(){let base=0;items.querySelectorAll('.it').forEach(r=>{const p=P(r.querySelector('.ip').value);if(p)base+=num(r.querySelector('.iq').value)*wprice(p,1)});return{base,t:tierOf(base)}}
-  function setPrices(){const ch=$('#o_ch').value,t=curTier().t;items.querySelectorAll('.it').forEach(r=>{const p=P(r.querySelector('.ip').value);if(p)r.querySelector('.ipr').value=ch==='Wholesale'?wprice(p,t):num(p.price)});update()}
+  function setPrices(){const ch=$('#o_ch').value,t=curTier().t;items.querySelectorAll('.it').forEach(r=>{const v=r.querySelector('.ip').value,p=P(v),x=X(v);if(p)r.querySelector('.ipr').value=ch==='Wholesale'?wprice(p,t):num(p.price);else if(x)r.querySelector('.ipr').value=num(x.price)});update()}
   items.addEventListener('change',e=>{if(e.target.matches('.ip'))setPrices();else update()});
   items.addEventListener('input',e=>{if(e.target.matches('.iq')&&$('#o_ch').value==='Wholesale')setPrices();else update()});
   items.addEventListener('click',e=>{if(e.target.matches('.rm')){e.target.closest('.it').remove();setPrices()}});
@@ -388,7 +436,7 @@ async function applyChange(oldO,newO,newCust){
   const dp={},dc={};
   const eff=(o,s)=>{if(!o||o.status==='Cancelled')return;(o.items||[]).forEach(i=>{const b=i.bundle||(isPack(P(i.productId))?P(i.productId).bundle:null);if(b&&b.length)b.forEach(x=>dp[x.p]=(dp[x.p]||0)-s*num(i.qty)*num(x.q));else dp[i.productId]=(dp[i.productId]||0)-s*num(i.qty)});if(o.customerId)dc[o.customerId]=(dc[o.customerId]||0)+s*(num(o.points)-num(o.redeemed))};
   eff(oldO,-1);eff(newO,1);
-  for(const [id,d] of Object.entries(dp)){const p=P(id);if(p&&d)await save('products',{...p,stock:num(p.stock)+d})}
+  for(const [id,d] of Object.entries(dp)){const p=P(id);if(p&&d)await save('products',{...p,stock:num(p.stock)+d});const x=X(id);if(x&&d)await save('seconds',{...x,qty:num(x.qty)+d})}
   for(const [id,d] of Object.entries(dc)){const c=newCust&&newCust.id===id?newCust:C(id);if(c&&d)await save('customers',{...c,points:Math.max(0,num(c.points)+d)})}
 }
 
@@ -459,7 +507,7 @@ async function importWebOrders(){
       const sd=s.collected_information?.shipping_details||s.shipping_details;const ad=sd?.address;
       const addr=ad?[sd.name,ad.line1,ad.line2,[ad.city,ad.state,ad.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
       const pickup=s.metadata?.delivery==='pickup';
-      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,
+      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',
         notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',s.metadata?.deals?'Deal: '+s.metadata.deals:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
       if(!o.items.length&&items.length)o.items=items.map(i=>({...i,productId:''}));
       o.total=+(num(s.amount_total)/100).toFixed(2);
@@ -491,8 +539,8 @@ function productForm(id){
   const p=old?{...old}:{id:uid(),kind:'Medium tin',active:true,recipe:[],bundle:[],stock:0,reorder:5};
   const brow=b=>`<div class="row r3 br"><select class="bp" aria-label="Product in package"><option value="">Choose product…</option>${opts(S.products.filter(x=>x.id!==p.id&&!isPack(x)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name]),b.p)}</select><input class="bq" type="number" step="1" min="0" inputmode="numeric" aria-label="How many" value="${esc(b.q)}"><button type="button" class="bx" aria-label="Remove">✕</button></div>`;
   const rrow=r=>`<div class="row r3 rr"><select class="rm_" aria-label="Material"><option value="">Choose material…</option>${opts(S.materials.map(m=>[m.id,m.name+' ('+m.unit+')']),r.m)}</select><input class="rq" type="number" step="any" inputmode="decimal" aria-label="Amount per item" value="${esc(r.q)}"><button type="button" class="rx" aria-label="Remove">✕</button></div>`;
-  openModal(old?old.name:'Add product',fields(PSPEC,p)+`<div class="sect">Recipe for one item</div><p class="mute small" style="margin:0">e.g. 270 g soy wax, 27 ml fragrance oil, 1 wick, 1 jar, 1 label.${S.materials.length?'':' Add your raw materials first to build recipes.'}</p><div class="rows" id="rec">${(p.recipe||[]).map(rrow).join('')}</div><button type="button" class="sm ghost" id="addR"${S.materials.length?'':' disabled'}>+ Add material</button><div class="sect">Package contents</div><p class="mute small" style="margin:0">Only for packages and kits, e.g. 6 × Caramel Vanilla diffusers. Selling a package takes these items out of stock.</p><div class="rows" id="bun">${(p.bundle||[]).map(brow).join('')}</div><button type="button" class="sm ghost" id="addB">+ Add item to package</button><p class="mute small">Other costs per item covers things that aren’t stock, like shipping and handling.</p><div class="note" id="costNote"></div>`,
-  async()=>{const n={...p,...read(PSPEC)};if(!n.name){toast('Give the product a name');return false}n.recipe=gatherR();n.bundle=gatherB();await save('products',n);toast('Product saved')},
+  openModal(old?old.name:'Add product',fields(PSPEC,p)+`<div class="sect">Recipe for one item</div><p class="mute small" style="margin:0">e.g. 270 g soy wax, 27 ml fragrance oil, 1 wick, 1 jar, 1 label.${S.materials.length?'':' Add your raw materials first to build recipes.'}</p><div class="rows" id="rec">${(p.recipe||[]).map(rrow).join('')}</div><button type="button" class="sm ghost" id="addR"${S.materials.length?'':' disabled'}>+ Add material</button><div class="sect">Package contents</div><p class="mute small" style="margin:0">Only for packages and kits, e.g. 6 × Caramel Vanilla diffusers. Selling a package takes these items out of stock.</p><div class="rows" id="bun">${(p.bundle||[]).map(brow).join('')}</div><button type="button" class="sm ghost" id="addB">+ Add item to package</button><p class="mute small">Other costs per item covers things that aren’t stock, like shipping and handling.</p><div class="note" id="costNote"></div>${old&&CAT?.products[old.id]?'<p class="mute small">To change what the website charges, use Website products.</p>':''}`,
+  async()=>{const n={...p,...read(PSPEC)};if(!n.name){toast('Give the product a name');return false}if(old&&num(old.stock)!==n.stock)n.counted=today();n.recipe=gatherR();n.bundle=gatherB();await save('products',n);toast('Product saved')},
   {del:old?()=>confirmBox('Delete '+old.name+'? Past orders keep their details.',async()=>{await remove('products',old.id);toast('Product deleted')}):null});
   const rec=$('#rec');
   const gatherR=()=>[...rec.querySelectorAll('.rr')].map(r=>({m:r.querySelector('.rm_').value,q:num(r.querySelector('.rq').value)})).filter(r=>r.m&&r.q>0);
@@ -506,16 +554,17 @@ function productForm(id){
   $('#addR').onclick=()=>{rec.insertAdjacentHTML('beforeend',rrow({m:'',q:''}));cost()};
   cost();
 }
-function batchForm(pid){
+function batchForm(pid,qty){
   const list=S.products.filter(p=>p.active!==false&&!isPack(p)).sort((a,b)=>a.name.localeCompare(b.name));
   if(!list.length){toast('Add a product first');return}
-  openModal('Pour a batch',`<div class="fgrid"><label class="full">Product<select id="b_p">${opts(list.map(p=>[p.id,p.name+(p.size?' · '+p.size:'')]),pid||list[0].id)}</select></label><label>How many?<input id="b_n" type="number" min="1" step="1" inputmode="numeric" value="12"></label></div><div class="sect">Materials used</div><div id="b_use"></div>`,
-  async()=>{const p=P($('#b_p').value),n=num($('#b_n').value);if(!p||n<=0){toast('Enter how many you made');return false}
-    await save('products',{...p,stock:num(p.stock)+n});
-    for(const r of p.recipe||[]){const m=M(r.m);if(m)await save('materials',{...m,qty:+(num(m.qty)-num(r.q)*n).toFixed(3)})}
-    toast(`Added ${n} × ${p.name} to stock`)},{label:'Add to stock'});
+  openModal('Pour a batch',`<div class="fgrid"><label class="full">Product<select id="b_p">${opts(list.map(p=>[p.id,p.name+(p.size?' · '+p.size:'')]),pid||list[0].id)}</select></label><label>How many?<input id="b_n" type="number" min="1" step="1" inputmode="numeric" value="${qty||12}"></label><label>Date made<input id="b_d" type="date" max="${today()}" value="${today()}"></label></div><div class="sect">Materials used</div><div id="b_use"></div><p class="note">Materials come off now. The finished items wait in Batches until you check them and approve.</p>`,
+  async()=>{const p=P($('#b_p').value),n=num($('#b_n').value),date=$('#b_d').value;if(!p||n<=0||n%1){toast('Enter how many you made');return false}if(!date||date>today()){toast('Choose the day you made it');return false}
+    const used=(p.recipe||[]).filter(r=>M(r.m)).map(r=>({m:r.m,q:+(num(r.q)*n).toFixed(3)}));
+    await save('batches',{id:uid(),productId:p.id,name:p.name,kind:p.kind,scent:p.scent||'',qty:n,date,created:Date.now(),status:'waiting',used});
+    for(const u of used){const m=M(u.m);await save('materials',{...m,qty:+(num(m.qty)-u.q).toFixed(3)})}
+    toast('Saved. It’s waiting for your OK in Batches.')},{label:'Save batch'});
   const upd=()=>{const p=P($('#b_p').value),n=num($('#b_n').value);const rec=p?.recipe||[];
-    $('#b_use').innerHTML=rec.length?`<table><thead><tr><th>Material</th><th class="num">Needed</th><th class="num">On hand</th></tr></thead><tbody>${rec.map(r=>{const m=M(r.m);const need=num(r.q)*n,have=m?num(m.qty):0;return`<tr><td>${esc(m?.name||'Missing material')}</td><td class="num">${+need.toFixed(2)} ${esc(m?.unit||'')}</td><td class="num"><span class="tag${have<need?' w':''}">${+have.toFixed(2)}</span></td></tr>`}).join('')}</tbody></table><p class="mute small">Batch cost ${money(unitCost(p)*n)}</p>`:'<p class="mute">This product has no recipe, so only the stock count changes. Add a recipe on the product to track materials.</p>'};
+    $('#b_use').innerHTML=rec.length?`<table><thead><tr><th>Material</th><th class="num">Needed</th><th class="num">On hand</th></tr></thead><tbody>${rec.map(r=>{const m=M(r.m);const need=num(r.q)*n,have=m?num(m.qty):0;return`<tr><td>${esc(m?.name||'Missing material')}</td><td class="num">${+need.toFixed(2)} ${esc(m?.unit||'')}</td><td class="num"><span class="tag${have<need?' w':''}">${+have.toFixed(2)}</span></td></tr>`}).join('')}</tbody></table><p class="mute small">Batch cost ${money(unitCost(p)*n)}</p>`:'<p class="mute">This product has no recipe, so no materials come off. Add a recipe on the product to track materials.</p>'};
   $('#b_p').onchange=upd;$('#b_n').oninput=upd;upd();
 }
 
@@ -543,7 +592,7 @@ function customersList(){
   const rows=S.customers.filter(c=>(!F.ct||c.type===F.ct)&&(!q||[c.name,c.email,c.phone,c.business].join(' ').toLowerCase().includes(q))).map(c=>({c,...custStats(c.id)})).sort((a,b)=>b.spent-a.spent||a.c.name.localeCompare(b.c.name));
   return`<div class="card"><table class="stack"><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th class="num">Points</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th></tr></thead><tbody>${rows.map(({c,n,spent,last})=>`<tr class="click" tabindex="0" data-open="c:${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.business?`<br><span class="mute small">${esc(c.business)}</span>`:''}${c.rewards?' <span class="tag">Rewards</span>':''}${c.sample?' <span class="tag">sample</span>':''}</td><td class="small">${esc(c.email)}${c.email&&c.phone?'<br>':''}${esc(c.phone)}</td><td>${esc(c.type)}${c.consent?'':' <span class="mute small">· no marketing</span>'}</td><td class="num">${num(c.points)>=th?`<span class="tag">${num(c.points)} · reward ready</span>`:num(c.points)}</td><td class="num">${n}</td><td class="num">${money(spent)}</td><td>${last?fmtDate(last):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No customers match.</td></tr>'}</tbody></table></div>`;
 }
-const CSPEC=[['name','Name','text',0,1],['email','Email','email'],['phone','Mobile','tel'],['type','Customer type','select',CTYPES],['business','Business name (wholesale)','text'],['address','Address','text',0,1],['birthday','Birthday (optional)','date'],['points','Loyalty points','number'],['consent','Happy to receive emails or texts about offers and rewards','check',0,1],['notes','Notes (favourite scents, store details…)','area']];
+const CSPEC=[['name','Name','text',0,1],['email','Email','email'],['phone','Mobile','tel'],['type','Customer type','select',CTYPES],['business','Business name (wholesale)','text'],['abn','Their ABN (wholesale)','text'],['address','Address','text',0,1],['birthday','Birthday (optional)','date'],['points','Loyalty points','number'],['consent','Happy to receive emails or texts about offers and rewards','check',0,1],['notes','Notes (favourite scents, store details…)','area']];
 function customerForm(id){
   const old=id?C(id):null;const c=old?{...old}:{id:uid(),type:'Retail',points:0,consent:false,created:today()};
   const st=old?custStats(old.id):null;
@@ -581,7 +630,7 @@ function stocktakeRender(){
 }
 function stChanges(){
   const map=Object.fromEntries(stItems().map(i=>[i.id,i]));
-  return Object.entries(ST.v).filter(([k,v])=>v!==''&&map[k]&&num(v)!==num(map[k].doc[map[k].field])).map(([k,v])=>({it:map[k],val:num(v)}));
+  return Object.entries(ST.v).filter(([k,v])=>v!==''&&map[k]&&(num(v)!==num(map[k].doc[map[k].field])||map[k].col==='products'&&!map[k].doc.counted)).map(([k,v])=>({it:map[k],val:num(v)}));
 }
 function stocktakeUpdate(){
   if(!$('#stbody'))return;
@@ -663,9 +712,366 @@ function messagesRefresh(){
   $('#g_list').innerHTML=list.length?`<ul class="list">${list.map(c=>{const to=sms?c.phone:c.email;const href=sms?`sms:${encodeURIComponent(c.phone)}?&body=${encodeURIComponent(body(c))}`:`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(personal($('#g_subj').value,c))}&body=${encodeURIComponent(body(c))}`;return`<li><span>${esc(c.name)}<br><span class="mute small">${esc(to)} · ${num(c.points)} pts</span></span><a href="${esc(href)}" style="color:var(--lk);font-weight:600;white-space:nowrap">Open ${sms?'text':'email'}</a></li>`}).join('')}</ul>`:'<p class="mute">Nobody matches yet. Customers need to have agreed to marketing and have '+(sms?'a mobile number.':'an email address.')+'</p>';
 }
 
+/* ---------- poured batches: they wait for approval before they count as stock ---------- */
+const waitingB=()=>S.batches.filter(b=>b.status==='waiting').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||num(a.created)-num(b.created));
+const waitingOf=pid=>waitingB().filter(b=>b.productId===pid).reduce((a,b)=>a+num(b.qty),0);
+function batchesCard(){
+  const w=waitingB();if(!w.length)return'';
+  return`<div class="card" style="margin-bottom:16px;border:2px solid var(--ink)"><h2>Batches waiting for your OK</h2><ul class="list">${w.map(b=>`<li><span><b>${num(b.qty)} × ${esc(b.name)}</b><br><span class="mute small">Made ${fmtDate(b.date)}. Not in your stock yet.</span></span><button class="sm pri" data-a="checkBatch" data-id="${esc(b.id)}">Check and approve</button></li>`).join('')}</ul></div>`;
+}
+const B_ST={waiting:'<span class="tag w">Waiting for your OK</span>',done:'<span class="tag on">Approved</span>',cancelled:'<span class="tag">Cancelled</span>'};
+function batchesList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  if(!S.batches.length)return emptyBox('No batches yet','Each batch you pour is listed here with the date you made it.','<button class="pri" data-a="batch">Pour a batch</button>');
+  const q=(F.q||'').toLowerCase(),rows=S.batches.filter(b=>(!F.bst||b.status===F.bst)&&(!q||b.name.toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.created)-num(a.created));
+  const ok=rows.filter(b=>b.status!=='cancelled');
+  return batchesCard()+`<div class="card"><table class="stack"><thead><tr><th>Date made</th><th>Product</th><th>Fragrance</th><th class="num">Poured</th><th class="num">Approved</th><th class="num">Faulty</th><th>Status</th></tr></thead><tbody>${rows.map(b=>`<tr class="click" tabindex="0" data-open="k:${esc(b.id)}"><td><b>${fmtDate(b.date)}</b></td><td>${esc(b.kind||b.name)}${b.note?`<br><span class="mute small">${esc(b.note)}</span>`:''}</td><td>${esc(b.scent||'–')}</td><td class="num">${num(b.qty)}</td><td class="num">${b.status==='done'?num(b.good):'–'}</td><td class="num">${b.status==='done'?num(b.faulty):'–'}</td><td>${B_ST[b.status]||''}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No batches match.</td></tr>'}</tbody></table></div><p class="mute small">${ok.length} batch${ok.length===1?'':'es'} shown, ${ok.reduce((a,b)=>a+num(b.qty),0)} items poured. Tap a batch to change its date or add a note.</p>`;
+}
+function batchEdit(id){
+  const b=S.batches.find(x=>x.id===id);if(!b)return;const spec=[['date','Date made','date'],['note','Note (batch number, wax or oil used…)','text',0,1]];
+  openModal(num(b.qty)+' × '+b.name,`<p>${B_ST[b.status]}${b.status==='done'?` ${num(b.good)} added to stock${num(b.faulty)?', '+num(b.faulty)+' faulty':''}`:''}</p>`+fields(spec,b)+(b.status==='waiting'?'<p style="margin-top:14px"><button type="button" class="pri" id="be_go">Check and approve</button></p>':''),
+  async()=>{const n=read(spec);if(!n.date||n.date>today()){toast('Choose the day you made it');return false}await save('batches',{...S.batches.find(x=>x.id===id),...n});toast('Batch saved')});
+  if($('#be_go'))$('#be_go').onclick=()=>approveForm(id);
+}
+function approveForm(id){
+  const b=S.batches.find(x=>x.id===id);if(!b||b.status!=='waiting')return;
+  openModal('Check this batch',`<p><b>${esc(b.name)}</b><br><span class="mute">You recorded ${num(b.qty)}, poured ${fmtDate(b.date)}.</span></p><div class="fgrid"><label>How many turned out well?<input id="ba_g" type="number" min="0" step="1" inputmode="numeric" value="${num(b.qty)}"></label><label>How many are faulty?<input id="ba_f" type="number" min="0" step="1" inputmode="numeric" value="0"></label></div><p class="note" id="ba_n"></p><button type="button" class="sm ghost" id="ba_x">Entered by mistake? Cancel this batch</button>`,
+  async()=>{const good=num($('#ba_g').value),faulty=num($('#ba_f').value);
+    if([good,faulty].some(n=>n<0||n%1)||good+faulty<=0){toast('Enter whole numbers. To remove the batch, use Cancel this batch.');return false}
+    const p=P(b.productId);if(!p){toast('That product has been deleted. Cancel this batch instead.');return false}
+    await closeBatch(b,{status:'done',good,faulty},async()=>{
+      if(faulty)await save('seconds',{id:'b'+b.id,productId:p.id,name:p.name,qty:faulty,reason:'Faulty',price:+(num(p.price)/2).toFixed(2),date:today(),note:'From the batch poured '+fmtDate(b.date),gone:0});
+      if(good)await save('products',{...P(p.id),stock:num(P(p.id).stock)+good})});
+    toast(`Added ${good} × ${p.name} to stock`)},{label:'Approve'});
+  const note=()=>{const g=num($('#ba_g').value),f=num($('#ba_f').value);$('#ba_n').textContent=`${g} will go into your normal stock.${f?` ${f} will go into Old and faulty stock.`:''}${g+f!==num(b.qty)?` That’s ${g+f} in total, and you recorded ${num(b.qty)}. Materials used won’t change.`:''}`};
+  $('#ba_g').oninput=()=>{const l=num(b.qty)-num($('#ba_g').value);$('#ba_f').value=Math.max(0,l);note()};$('#ba_f').oninput=note;note();
+  $('#ba_x').onclick=()=>confirmBox(`Cancel this batch of ${num(b.qty)} × ${b.name}? The materials go back.`,async()=>{
+    await closeBatch(b,{status:'cancelled'},async()=>{for(const u of b.used||[]){const m=M(u.m);if(m)await save('materials',{...m,qty:+(num(m.qty)+num(u.q)).toFixed(3)})}});toast('Batch cancelled')},'Cancel batch');
+}
+/* Closes the batch before moving any stock, so it can never be approved twice. If the first stock change fails, it reopens. */
+async function closeBatch(b,change,work){
+  if(S.batches.find(x=>x.id===b.id)?.status!=='waiting'){toast('That batch has already been checked');throw 0}
+  await save('batches',{...b,...change,closed:Date.now()});
+  try{await work()}catch(e){try{await save('batches',b)}catch{}throw e}
+}
+
+/* ---------- old and faulty stock: only in HQ, never on the website ---------- */
+const REASONS=['Old','Faulty','Damaged','Label or packaging','Tester','Other'];
+const X=id=>S.seconds.find(x=>'s:'+x.id===id);// order items for these use productId "s:<id>"
+const secondName=x=>x.name+' ('+String(x.reason||'old').toLowerCase()+')';
+function secondsList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const list=S.seconds.filter(x=>num(x.qty)>0).sort((a,b)=>a.name.localeCompare(b.name)),sum=f=>list.reduce((a,x)=>a+f(x),0),gone=S.seconds.reduce((a,x)=>a+num(x.gone),0);
+  if(!list.length)return emptyBox('Nothing here','Move old, faulty or damaged items here to keep them out of your normal stock.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+(gone?`<p class="mute small">${gone} written off so far.</p>`:'');
+  return`<div class="kpis"><div class="kpi hero"><small>Items set aside</small><b>${sum(x=>num(x.qty))}</b></div><div class="kpi"><small>Worth at your marked-down prices</small><b>${money(sum(x=>num(x.qty)*num(x.price)))}</b></div><div class="kpi"><small>Written off so far</small><b>${gone}</b></div></div>
+  <div class="card"><table class="stack"><thead><tr><th>Item</th><th>Reason</th><th class="num">How many</th><th class="num">Price each</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="click" tabindex="0" data-open="s:${esc(x.id)}"><td><b>${esc(x.name)}</b>${x.note?`<br><span class="mute small">${esc(x.note)}</span>`:''}</td><td>${esc(x.reason)}</td><td class="num">${num(x.qty)}</td><td class="num">${money(x.price)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="sellSecond" data-id="${esc(x.id)}">Sell</button><button class="sm ghost" data-a="writeOff" data-id="${esc(x.id)}">Write off</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function secondForm(id){
+  const old=id?S.seconds.find(x=>x.id===id):null,list=S.products.filter(p=>!isPack(p)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!old&&!list.length){toast('Add a product first');return}
+  const spec=[['qty','How many','number'],['reason','Reason','select',REASONS],['price','Marked-down price each ($)','number'],['note','Note','text',0,1]];
+  const x=old||{qty:1,reason:'Old',price:+(num(list[0].price)/2).toFixed(2),note:''};
+  openModal(old?old.name:'Add old or faulty stock',(old?'':`<div class="fgrid"><label class="full">Product<select id="se_p">${opts(list.map(p=>[p.id,p.name+' ('+num(p.stock)+' in stock)']),list[0].id)}</select></label><label class="chk full"><input type="checkbox" id="se_t" checked> Take these out of my normal stock</label></div><div style="height:12px"></div>`)+fields(spec,x)+(old?`<p style="margin-top:14px"><button type="button" class="sm ghost" id="se_back">Put back in normal stock</button></p>`:''),
+  async()=>{const n=read(spec);if(n.qty<0||n.qty%1||(!old&&n.qty<1)){toast('Enter how many, as a whole number');return false}
+    if(old){await save('seconds',{...old,...n});toast('Saved');return}
+    const p=P($('#se_p').value),take=$('#se_t').checked;
+    if(take&&n.qty>num(p.stock)){toast(`HQ only has ${num(p.stock)} of these in normal stock. Untick the box if they were never counted.`);return false}
+    if(take)await save('products',{...p,stock:num(p.stock)-n.qty});
+    await save('seconds',{id:uid(),productId:p.id,name:p.name,date:today(),gone:0,...n});toast('Moved to old and faulty stock')},
+  {label:old?'Save':'Add'});
+  if(!old)$('#se_p').onchange=()=>{$('#f_price').value=+(num(P($('#se_p').value).price)/2).toFixed(2)};
+  else $('#se_back').onclick=()=>howMany('Put back in normal stock',old,'Put back',async n=>{const p=P(old.productId);if(!p){toast('That product has been deleted');throw 0}await save('seconds',{...old,qty:num(old.qty)-n});await save('products',{...p,stock:num(p.stock)+n});toast('Back in normal stock')});
+}
+function howMany(title,x,label,done){
+  openModal(title,`<p><b>${esc(x.name)}</b></p><div class="fgrid"><label>How many? (${num(x.qty)} here)<input id="hm" type="number" min="1" max="${num(x.qty)}" step="1" inputmode="numeric" value="${num(x.qty)}"></label></div>`,
+  async()=>{const n=num($('#hm').value);if(!(n>=1)||n%1||n>num(x.qty)){toast('Enter a number from 1 to '+num(x.qty));return false}await done(n)},{label});
+}
+const writeOff=id=>{const x=S.seconds.find(s=>s.id===id);howMany('Write off',x,'Write off',async n=>{await save('seconds',{...x,qty:num(x.qty)-n,gone:num(x.gone)+n});toast(n+' written off')})};
+const sellSecond=id=>{const x=S.seconds.find(s=>s.id===id);MK.cart['s:'+id]=Math.min(num(x.qty),num(MK.cart['s:'+id])+1);MK.kind=SECONDS;keepSale();location.hash='#market'};
+
+/* ---------- website products: price, sale price, photo and stock ---------- */
+const shopRow=t=>S.shop.find(x=>x.id===t.id)||{id:t.id};
+const webItems=t=>Object.entries(CAT.products).filter(([,p])=>p.type===t.id).map(([id,p])=>({id,scent:p.scent,base:p.price,hq:P(id)}));
+const thumb=t=>{const r=shopRow(t);return r.photo?'/.netlify/functions/photo?id='+encodeURIComponent(r.photo):'../assets/img/'+t.img};
+const normalPrice=t=>num(shopRow(t).price)||t.price;
+function saleText(t){
+  const r=shopRow(t);if(!(num(r.sale)>0))return'';
+  const st=DEALS.statusOf({on:true,start:r.start,end:r.end}),who=(r.scents||[]).length?r.scents.join(', '):'all fragrances';
+  return`<span class="tag${st==='live'?' on':''}">${st==='live'?'On sale':st==='soon'?'Sale starts '+fmtDate(r.start):'Sale ended'}</span> <b>${money(r.sale)}</b> <span class="mute small">${esc(who)}${st==='live'&&r.end?' until '+fmtDate(r.end):''}</span>`;
+}
+function webProductsList(){
+  if(!S.ready||!CAT||!DEALS)return'<p class="mute">Loading…</p>';
+  const all=SHOP.flatMap(webItems),un=all.filter(i=>i.hq&&!i.hq.counted).length,none=all.filter(i=>!i.hq).length;
+  return`${un?`<p class="note" style="margin:0 0 14px">${un===all.length?'None of your stock has':un+' product'+(un===1?' hasn’t':'s haven’t')} been counted yet, so the website keeps selling ${un===1?'it':'them'} even at 0. Once you count a product here or in <a href="#stocktake" style="color:var(--lk)">Stocktake</a>, it shows “Sold out” when it reaches 0.</p>`:''}
+  ${none?`<p class="note" style="margin:0 0 14px">${none} website product${none===1?' isn’t':'s aren’t'} in HQ’s product list yet, so ${none===1?'its':'their'} stock can’t be tracked. Bring your products in from Settings first.</p>`:''}
+  <div class="grid2">${SHOP.map(t=>`<div class="card wp"><img src="${esc(thumb(t))}" alt=""><div><h2>${esc(t.name)} <button class="sm pri" data-a="webProduct" data-id="${esc(t.id)}">Edit</button></h2><p style="margin:0 0 6px"><b>${money(normalPrice(t))}</b> ${saleText(t)}</p>
+  <ul class="list">${webItems(t).map(i=>`<li><span>${esc(i.scent)}</span>${!i.hq?'<span class="mute small">Not in HQ</span>':i.hq.counted?num(i.hq.stock)<=0?'<span class="tag w">Sold out</span>':`<span class="num">${num(i.hq.stock)}</span>`:`<span class="mute small">${num(i.hq.stock)}, not counted</span>`}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+}
+/* Shrinks a photo in the browser and turns it into a JPEG small enough to keep in the database */
+async function shrinkPhoto(file){
+  const pic=await createImageBitmap(file),c=document.createElement('canvas');
+  for(const [side,q] of [[1400,.84],[1200,.78],[1000,.7]]){
+    const k=Math.min(1,side/Math.max(pic.width,pic.height));c.width=Math.round(pic.width*k);c.height=Math.round(pic.height*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(pic,0,0,c.width,c.height);
+    const url=c.toDataURL('image/jpeg',q);if(url.length<700000||side===1000)return url;
+  }
+}
+function webProductForm(tid){
+  const t=SHOP.find(x=>x.id===tid),r=shopRow(t),its=webItems(t),on=r.scents||[];let pic=null,reset=false;
+  const spec=[['price','Normal price ($)','number'],['sale','Sale price ($, blank = no sale)','number']],dates=[['start','Sale starts (blank = now)','date'],['end','Last day (blank = until you stop it)','date']];
+  const differ=its.filter(i=>i.hq&&num(i.hq.price)!==normalPrice(t));
+  openModal(t.name,`<div class="sect" style="margin-top:0">Photo</div><div class="wphoto"><img id="wp_i" src="${esc(thumb(t))}" alt="Current photo"><div><label>Choose a new photo<input type="file" id="wp_f" accept="image/*"></label>${r.photo?'<button type="button" class="sm ghost" id="wp_o" style="margin-top:8px">Use the original photo</button>':''}<p class="mute small">Square photos look best. The website crops the edges to fit.</p></div></div>
+   <div class="sect">Price</div>${fields(spec,{price:normalPrice(t),sale:r.sale||''})}<div style="height:10px"></div>${fields(dates,r)}
+   <p class="mute small" style="margin:12px 0 4px">Which fragrances are on sale?</p><div class="fgrid">${its.map(i=>`<label class="chk"><input type="checkbox" class="wp_s" value="${esc(i.scent)}"${!on.length||on.includes(i.scent)?' checked':''}> ${esc(i.scent)}</label>`).join('')}</div>
+   <p class="note" id="wp_n"></p>
+   <div class="sect">Stock</div><p class="mute small" style="margin:0 0 8px">Type what you actually have. Leave a box alone to keep it as it is. At 0 the website says “Sold out”.</p><div class="fgrid">${its.map(i=>`<label>${esc(i.scent)}<input type="number" min="0" step="1" inputmode="numeric" class="wp_q" data-id="${esc(i.id)}"${i.hq?i.hq.counted?` value="${num(i.hq.stock)}"`:` placeholder="${num(i.hq.stock)}, not counted"`:' disabled placeholder="Not in HQ"'}></label>`).join('')}</div>`,
+  async()=>{const n={...read(spec),...read(dates)},ticked=[...document.querySelectorAll('.wp_s:checked')].map(e=>e.value);
+    if(!(n.price>0)){toast('Enter the normal price');return false}
+    if(n.sale<0||n.sale&&n.sale>=n.price){toast('The sale price needs to be lower than the normal price');return false}
+    if(n.sale&&!ticked.length){toast('Tick at least one fragrance for the sale');return false}
+    if(badDates(n))return false;
+    const counts=[...document.querySelectorAll('.wp_q')].filter(e=>e.value!==''&&e.value!==e.defaultValue).map(e=>[e.dataset.id,num(e.value)]);
+    if(counts.some(([,v])=>v<0||v%1)){toast('Stock needs to be a whole number');return false}
+    const row={...r,price:+n.price.toFixed(2),sale:n.sale?+n.sale.toFixed(2):0,start:n.start,end:n.end,scents:ticked.length===its.length?[]:ticked},old=r.photo;
+    if(pic){row.photo=uid();await save('photos',{id:row.photo,jpg:pic.split(',')[1]})}else if(reset)row.photo='';
+    if(row.photo!==old)row.before=old||'';// the last photo stays a little longer, for pages already open
+    await save('shop',row);
+    if(row.photo!==old&&r.before)remove('photos',r.before).catch(()=>{});
+    for(const i of its){const p=P(i.id),c=counts.find(x=>x[0]===i.id);if(!p||!c&&num(p.price)===row.price)continue;await save('products',{...p,price:row.price,...(c?{stock:c[1],counted:today()}:{})})}
+    toast('Saved. The website updates within a minute or two.')});
+  $('#wp_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pic=await shrinkPhoto(f);reset=false;$('#wp_i').src=pic}catch{pic=null;e.target.value='';toast('That photo couldn’t be opened. Try a JPG or PNG.')}};
+  if($('#wp_o'))$('#wp_o').onclick=()=>{pic=null;reset=true;$('#wp_f').value='';$('#wp_i').src='../assets/img/'+t.img};
+  const note=()=>{const n=read(spec),deals=S.deals.filter(d=>(d.types||[]).includes(t.id)&&DEALS.statusOf(d)==='live');
+    $('#wp_n').innerHTML=[n.sale&&n.price>n.sale?`Shoppers see <s>${money(n.price)}</s> <b>${money(n.sale)}</b>.`:'No sale price, so shoppers pay the normal price.',n.sale&&deals.length?`This is also in your deal “${esc(DEALS.dealLabel(deals[0]))}”. Shoppers pay whichever is cheaper, never both.`:'',differ.length?`Your HQ product list has a different price for some of these. Saving sets them all to ${money(n.price)}.`:'The normal price is used in Market day and orders too.'].filter(Boolean).join('<br>')};
+  $('#mform').addEventListener('input',note);note();
+}
+
+/* ---------- market day ---------- */
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const NEWSALE=()=>({cart:{},deals:true,disc:'',cust:'',given:''});
+const MK={kind:'',...NEWSALE(),...store('hq-market-sale')};
+let MQ=store('hq-market-queue')||[],flushing=false;// sales not fully saved yet, kept on this device
+const keepSale=()=>store('hq-market-sale',{kind:MK.kind,cart:MK.cart,deals:MK.deals,disc:MK.disc,cust:MK.cust,given:MK.given});
+const SECONDS='Old and faulty';
+/* what a market item is: a normal product at today's price, or something from old and faulty stock */
+function mkItem(id){
+  const p=P(id),x=X(id);if(x)return{name:secondName(x),price:num(x.price),stock:num(x.qty)};if(!p)return null;
+  const t=MK.deals&&DEALS&&CAT?.products[id],now=t?DEALS.priceNow(S.shop.find(r=>r.id===t.type),t.scent,num(p.price)):null;
+  return{name:p.name,price:now?.was?Math.min(num(p.price),now.price):num(p.price),stock:num(p.stock)};
+}
+const siteType=pid=>CAT?.products[pid]?.type||'';
+const queuedOf=pid=>MQ.reduce((a,e)=>a+(e.done['p:'+pid]?0:num(e.dp[pid])),0);// stock changes still to be saved
+function marketSums(){
+  const items=Object.entries(MK.cart).filter(([id,q])=>q>0&&mkItem(id)).map(([id,q])=>({productId:id,name:mkItem(id).name,qty:q,price:mkItem(id).price}));
+  const sub=items.reduce((a,i)=>a+i.qty*i.price,0);
+  let deal={saving:0,applied:[]};
+  if(MK.deals&&DEALS)deal=DEALS.applyDeals(items.filter(i=>siteType(i.productId)).map(i=>({type:siteType(i.productId),name:typeName(siteType(i.productId)),price:i.price,qty:i.qty})),S.deals.filter(d=>DEALS.statusOf(d)==='live'));
+  const disc=Math.min(sub-deal.saving,Math.max(0,num(MK.disc)));
+  return{items,sub,deal,disc,total:+(sub-deal.saving-disc).toFixed(2)};
+}
+const todaysSales=()=>{const q=MQ.filter(e=>!S.orders.some(o=>o.id===e.o.id)).map(e=>e.o);return[...S.orders,...q].filter(o=>o.channel==='Market'&&o.date===today()&&live(o)).sort((a,b)=>num(b.no)-num(a.no))};
+function marketView(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const prods=S.products.filter(p=>p.active!==false&&!isPack(p));
+  if(!prods.length)return emptyBox('No products yet','Add your products first, then sell them here.','<a href="#products"><button class="pri">Go to products</button></a>');
+  const kinds=[...new Set(prods.map(p=>p.kind||'Other'))].sort((a,b)=>KINDS.indexOf(a)-KINDS.indexOf(b)),olds=S.seconds.filter(x=>num(x.qty)>0);
+  if(olds.length)kinds.push(SECONDS);
+  if(!kinds.includes(MK.kind))MK.kind=kinds[0];
+  const sales=todaysSales(),took=sales.reduce((a,o)=>a+num(o.total),0),by=k=>sales.filter(o=>o.pay===k).reduce((a,o)=>a+num(o.total),0);
+  const m=marketSums(),given=num(MK.given),n=m.items.reduce((a,i)=>a+i.qty,0);
+  const custs=[...S.customers].sort((a,b)=>a.name.localeCompare(b.name));
+  return`<div class="mkt"><div>
+   <div class="tabs mk-k" role="group" aria-label="Product type">${kinds.map(k=>`<button data-mk="kind" data-v="${esc(k)}" aria-pressed="${k===MK.kind}">${esc(k)}</button>`).join('')}</div>
+   <div class="mk-g">${(MK.kind===SECONDS?olds.map(x=>({id:'s:'+x.id,name:secondName(x)})):prods.filter(p=>(p.kind||'Other')===MK.kind)).sort((a,b)=>(a.scent||a.name).localeCompare(b.scent||b.name)).map(p=>{const q=num(MK.cart[p.id]),it=mkItem(p.id),left=it.stock+queuedOf(p.id)-q;return`<button data-mk="add" data-v="${esc(p.id)}" class="${q?'has':''}"><b>${esc(p.scent||p.name)}</b><span>${money(it.price)} · ${left} left</span>${q?`<i>${q}</i>`:''}</button>`}).join('')}</div>
+  </div>
+  <div class="card mk-s"><h2>This sale ${n?'<button class="sm ghost" data-mk="clear">Clear</button>':''}</h2>
+   ${m.items.length?m.items.map(i=>`<div class="mk-l"><span>${esc(i.name)}</span><span class="mk-q"><button data-mk="less" data-v="${esc(i.productId)}" aria-label="One less ${esc(i.name)}">−</button><b>${i.qty}</b><button data-mk="add" data-v="${esc(i.productId)}" aria-label="One more ${esc(i.name)}">+</button></span><span class="num">${money(i.qty*i.price)}</span></div>`).join(''):'<p class="mute">Tap a fragrance to add it.</p>'}
+   ${m.deal.applied.map(a=>`<div class="mk-l"><span>${esc(a.label)}</span><span></span><span class="num">-${money(a.saving)}</span></div>`).join('')}
+   <div class="mk-t"><span>Total</span><b>${money(m.total)}</b></div>
+   <div class="mk-pay"><button class="pri" data-mk="Cash"${n?'':' disabled'}>Paid cash</button><button class="pri" data-mk="Card"${n?'':' disabled'}>Paid card</button></div>
+   <div class="fgrid" style="margin-top:14px"><label>Cash handed over ($)<input id="mk_given" type="number" inputmode="decimal" min="0" step="any" value="${esc(MK.given)}"></label><label>Extra discount ($)<input id="mk_disc" type="number" inputmode="decimal" min="0" step="any" value="${esc(MK.disc)}"></label></div>
+   ${given&&n?`<p class="mk-c">${given>=m.total?`Change: <b>${money(given-m.total)}</b>`:`Still owing: <b>${money(m.total-given)}</b>`}</p>`:''}
+   <div class="fgrid" style="margin-top:12px"><label class="full">Rewards customer (optional)<select id="mk_cust">${opts([['','No customer'],...custs.map(c=>[c.id,c.name+' · '+num(c.points)+' pts'])],MK.cust)}</select></label><label class="chk full"><input type="checkbox" id="mk_deals"${MK.deals?' checked':''}> Use the website’s deals and sale prices here too</label></div>
+  </div>
+   <div class="card mk-d"><h2>Today <span class="num">${money(took)}</span></h2><p class="mute" style="margin:0">${sales.length} sale${sales.length===1?'':'s'} · cash ${money(by('Cash'))} · card ${money(by('Card'))}</p>
+   ${MQ.length?`<p class="note">${MQ.length} sale${MQ.length===1?' is':'s are'} kept on this device and will save when you’re back online. Don’t sign out until this clears.</p>`:''}
+   ${sales.length?`<ul class="list" style="margin-top:8px">${sales.slice(0,5).map(o=>`<li><span>${esc((o.items||[]).map(i=>i.qty+' × '+i.name).join(', '))}</span><span class="num">${money(o.total)}<br><span class="mute small">${esc(o.pay||'')}</span></span></li>`).join('')}</ul><button class="sm ghost" data-mk="undo" style="margin-top:8px">Undo last sale</button>`:''}</div>
+  </div>`;
+}
+function drawMarket(){const b=$('#body');if(view!=='market'||!b)return;const a=document.activeElement?.id,y=scrollY;b.innerHTML=marketView();if(a&&a.startsWith('mk_'))$('#'+a)?.focus();scrollTo(0,y)}
+function marketInit(){
+  const b=$('#body');
+  b.addEventListener('click',e=>{const x=e.target.closest('[data-mk]');if(!x)return;const a=x.dataset.mk,v=x.dataset.v;
+    if(a==='kind')MK.kind=v;
+    else if(a==='add')MK.cart[v]=num(MK.cart[v])+1;
+    else if(a==='less'){MK.cart[v]=num(MK.cart[v])-1;if(MK.cart[v]<=0)delete MK.cart[v]}
+    else if(a==='clear')Object.assign(MK,NEWSALE(),{deals:MK.deals});
+    else if(a==='undo'){undoSale();return}
+    else{sell(a);return}
+    keepSale();drawMarket()});
+  b.addEventListener('change',e=>{const t=e.target;if(t.id==='mk_given')MK.given=t.value;else if(t.id==='mk_disc')MK.disc=t.value;else if(t.id==='mk_cust')MK.cust=t.value;else if(t.id==='mk_deals')MK.deals=t.checked;else return;keepSale();drawMarket()});
+}
+function sell(pay){
+  const m=marketSums();if(!m.items.length)return;
+  const c=C(MK.cust),no=Math.max(1000,...S.orders.map(o=>num(o.no)),...MQ.map(e=>num(e.o.no)))+1;
+  const o={id:uid(),no,date:today(),channel:'Market',status:'Complete',pay,items:m.items,discount:+(m.deal.saving+m.disc).toFixed(2),shipping:0,redeemed:0,customerId:c?c.id:'',customerName:c?c.name:'',notes:m.deal.applied.map(a=>'Deal: '+a.label).join('\n'),tier:0};
+  const k=calcOrder(o);o.total=+k.total.toFixed(2);o.points=k.earn;
+  const dp={};o.items.forEach(i=>dp[i.productId]=(dp[i.productId]||0)-i.qty);
+  MQ.push({o,dp,done:{}});store('hq-market-queue',MQ);
+  Object.assign(MK,NEWSALE(),{deals:MK.deals});keepSale();drawMarket();toast(`${pay} sale: ${money(o.total)}`);flushSales();
+}
+/* Saves queued sales one step at a time, remembering each step so a dropped connection never counts stock twice */
+async function flushSales(){
+  if(flushing||!MQ.length||!S.ready||!db)return;flushing=true;
+  try{while(MQ.length){const e=MQ[0],mark=k=>{e.done[k]=1;store('hq-market-queue',MQ)};
+    const put=(path,x)=>{const {id,...rest}=x;return db.doc(path+'/'+id).set(JSON.parse(JSON.stringify(rest)))};
+    if(!e.done.order){await put('orders',e.o);mark('order')}
+    for(const [id,d] of Object.entries(e.dp))if(!e.done['p:'+id]){const p=P(id),x=X(id);if(p)await put('products',{...p,stock:num(p.stock)+d});else if(x)await put('seconds',{...x,qty:num(x.qty)+d});mark('p:'+id)}
+    if(!e.done.points){const c=C(e.o.customerId);if(c&&e.o.points)await put('customers',{...c,points:num(c.points)+num(e.o.points)});mark('points')}
+    MQ.shift();store('hq-market-queue',MQ)}
+  }catch(err){}finally{flushing=false;drawMarket()}
+}
+addEventListener('online',flushSales);setInterval(flushSales,15000);
+function undoSale(){
+  const o=todaysSales()[0];if(!o)return;
+  confirmBox(`Undo the last sale (${money(o.total)})? Its stock goes back.`,async()=>{
+    if(flushing){toast('Still saving that sale. Try again in a moment.');throw 0}
+    const i=MQ.findIndex(e=>e.o.id===o.id);
+    if(i>=0){if(Object.keys(MQ[i].done).length){toast('That sale is half saved. Undo it once you’re back online.');throw 0}MQ.splice(i,1);store('hq-market-queue',MQ)}
+    else{await remove('orders',o.id);await applyChange(o,null)}
+    toast('Sale undone');drawMarket()},'Undo sale');
+}
+
+/* ---------- pour planner ---------- */
+const PR={days:'60',weeks:'4',...store('hq-pour')};
+/* how many of each product sold since a day; packages count as what's inside them */
+function soldSince(day,to){const n={};S.orders.filter(o=>live(o)&&(o.date||'')>=day&&(!to||o.date<=to)).forEach(o=>(o.items||[]).forEach(i=>{const b=i.bundle||P(i.productId)?.bundle;if(b&&b.length)b.forEach(x=>n[x.p]=(n[x.p]||0)+num(i.qty)*num(x.q));else n[i.productId]=(n[i.productId]||0)+num(i.qty)}));return n}
+const dayBack=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function pourPlan(){
+  const days=num(PR.days),sold=soldSince(dayBack(days-1)),first=S.orders.filter(live).map(o=>o.date).filter(Boolean).sort()[0];
+  const span=Math.max(7,Math.min(days,first?daysAgo(first)+1:days));// a new shop hasn't been selling the whole time
+  return S.products.filter(p=>p.active!==false&&!isPack(p)).map(p=>{const s=num(sold[p.id]),rate=s/span,have=num(p.stock),wait=waitingOf(p.id);
+    const want=Math.ceil(rate*7*num(PR.weeks)-1e-9)+(rate||have<=num(p.reorder)?num(p.reorder):0);
+    return{p,s,have,wait,left:rate?Math.max(0,have)/rate:Infinity,pour:Math.max(0,want-have-wait)}}).sort((a,b)=>(b.pour>0)-(a.pour>0)||a.left-b.left||b.s-a.s||b.pour-a.pour||a.p.name.localeCompare(b.p.name));
+}
+function pourView(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const plan=pourPlan(),todo=plan.filter(x=>x.pour),need={};
+  todo.forEach(x=>(x.p.recipe||[]).forEach(r=>need[r.m]=(need[r.m]||0)+num(r.q)*x.pour));
+  const short=Object.entries(need).map(([id,q])=>({m:M(id),q})).filter(x=>x.m&&num(x.m.qty)<x.q).sort((a,b)=>a.m.name.localeCompare(b.m.name)),amt=v=>(+num(v).toFixed(v<10?1:0)).toLocaleString('en-AU');
+  const lasts=x=>x.left===Infinity?'No recent sales':x.have<=0?'Out now':x.left<7?`${Math.max(1,Math.round(x.left))} day${Math.round(x.left)>1?'s':''}`:`${Math.round(x.left/7)} week${Math.round(x.left/7)===1?'':'s'}`;
+  return batchesCard()+`<div class="tools" style="margin-bottom:14px"><label class="field">Based on sales in the<select id="pr_days">${opts([['30','last 30 days'],['60','last 60 days'],['90','last 90 days']],PR.days)}</select></label><label class="field">Pour enough for<select id="pr_weeks">${opts([['2','2 weeks'],['4','4 weeks'],['6','6 weeks'],['8','8 weeks'],['12','12 weeks']],PR.weeks)}</select></label></div>
+  ${!plan.some(x=>x.s)?'<p class="note" style="margin-bottom:14px">There are no sales in this time yet, so this only shows products at or under their “Alert me at” level. It gets smarter as you record sales.</p>':''}
+  ${short.length?`<div class="card" style="margin-bottom:16px"><h2>Buy first</h2><p class="mute" style="margin-top:0">You don’t have enough of these to pour everything below.</p><table class="stack"><thead><tr><th>Material</th><th class="num">Needed</th><th class="num">On hand</th><th class="num">Short by</th></tr></thead><tbody>${short.map(x=>`<tr><td><b>${esc(x.m.name)}</b></td><td class="num">${amt(x.q)} ${esc(x.m.unit)}</td><td class="num">${amt(x.m.qty)}</td><td class="num"><span class="tag w">${amt(x.q-num(x.m.qty))} ${esc(x.m.unit)}</span></td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="card"><h2>Pour next</h2>${todo.length?`<table class="stack"><thead><tr><th>Product</th><th class="num">Sold</th><th class="num">In stock</th><th>Lasts about</th><th class="num">Pour</th><th></th></tr></thead><tbody>${todo.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td class="num">${x.s}</td><td class="num">${x.have}${x.wait?` <span class="mute small">+${x.wait} waiting</span>`:''}</td><td>${lasts(x)}</td><td class="num"><b style="font-size:18px">${x.pour}</b></td><td><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="pourOne" data-id="${esc(x.p.id)}" data-n="${x.pour}">Pour this</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nothing needs pouring. You have enough for the time you picked.</p>'}</div>`;
+}
+
+/* ---------- packing ---------- */
+const PK={ticks:{},box:{}};
+const addressOf=o=>o.address||((o.notes||'').match(/^Post to: (?!see Stripe)(.+)$/m)||[])[1]||C(o.customerId)?.address||'';
+const emailOf=o=>o.email||C(o.customerId)?.email||'';
+const wasPickup=o=>/^Local pickup/m.test(o.notes||'');
+const packUnits=o=>{const n={};(o.items||[]).forEach(i=>{const b=i.bundle||P(i.productId)?.bundle;if(b&&b.length)b.forEach(x=>n[x.p]=(n[x.p]||0)+num(i.qty)*num(x.q));else n[i.productId||i.name]=(n[i.productId||i.name]||0)+num(i.qty)});return Object.entries(n).map(([id,qty])=>({id,qty,name:P(id)?.name||(o.items||[]).find(i=>i.productId===id)?.name||id}))};
+function boxFor(o){
+  const u=packUnits(o),key=JSON.stringify(u.map(x=>[x.id,x.qty]));
+  if(!CAT||!u.length||u.some(x=>!CAT.products[x.id]))return'Choose a box yourself: some items aren’t website products';
+  if(!(key in PK.box)){PK.box[key]='Working out the box…';
+    fetch('/.netlify/functions/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:u.map(({id,qty})=>({id,qty}))})}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const b=d.boxes||[];PK.box[key]=!b.length?'A bigger box of your own':b.length===1?b[0]+' box':b.length+' boxes: '+b.join(', ')+' (or one bigger box of your own)';if(view==='packing')refresh()}).catch(()=>{delete PK.box[key]})}
+  return PK.box[key];
+}
+const toPack=()=>S.orders.filter(o=>['New','Paid','Packed'].includes(o.status)&&o.channel!=='Market').sort((a,b)=>(a.date+String(a.no).padStart(6,'0')).localeCompare(b.date+String(b.no).padStart(6,'0')));
+function packingView(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const list=toPack();
+  if(!list.length)return webNotice()+emptyBox('Nothing to pack','New and paid orders show up here, oldest first.');
+  return webNotice()+`<div class="grid2">${list.map(o=>{const ad=addressOf(o),t=PK.ticks[o.id]||{},u=packUnits(o),post=!wasPickup(o);return`<div class="card pk"><h2><span>#${esc(o.no)} ${esc(o.customerName||'Walk-in')}</span><span class="tag${o.status==='Packed'?' on':''}">${o.status==='New'?'New: check it’s paid':esc(o.status)}</span></h2>
+   <p class="mute small" style="margin:0 0 10px">${esc(o.channel)} · ${fmtDate(o.date)}${o.service?` · <b>${esc(o.service)}</b>`:''}</p>
+   ${u.map(x=>`<label class="chk"><input type="checkbox" data-tick="${esc(o.id)}" data-k="${esc(x.id)}"${t[x.id]?' checked':''}> <span><b>${x.qty} ×</b> ${esc(x.name)}</span></label>`).join('')}
+   ${post?`<p class="note"><b>Box:</b> ${esc(boxFor(o))}</p><p style="margin:10px 0">${ad?esc(ad)+` <button class="sm ghost" data-a="copy" data-text="${esc(ad)}">Copy address</button>`:'<span class="mute">No address on this order. Add one to the customer’s record.</span>'}</p>`:'<p class="note">Local pickup: arrange a time with the customer.</p>'}
+   <div class="tools"><button class="sm ghost" data-a="openOrder" data-id="${esc(o.id)}">Open order</button>${o.status!=='Packed'?`<button class="sm" data-a="packed" data-id="${esc(o.id)}">Packed</button>`:''}${post?`<button class="sm pri" data-a="posted" data-id="${esc(o.id)}">Posted</button>`:''}<button class="sm ghost" data-a="handed" data-id="${esc(o.id)}">Handed over</button></div></div>`}).join('')}</div>`;
+}
+/* Asks the server to email the customer. If the sending account isn't connected, offers a ready-made email instead. */
+async function emailOrder(kind,o,subject,text){
+  let j={},ok=false;
+  try{const {data:{session}}=await SB.auth.getSession();const r=await fetch('/.netlify/functions/hq-order-email',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+(session?.access_token||'')},body:JSON.stringify({kind,id:o.id})});ok=r.ok;j=await r.json().catch(()=>({}))}catch{}
+  if(ok){toast('Email sent to '+j.to);return true}
+  setTimeout(()=>openModal('Email not sent yet',`<p>${esc(j.error||'HQ couldn’t reach the email service.')}</p>${emailOf(o)?`<p>You can send it from your own email instead:</p><p><a class="mailbtn" href="${esc(`mailto:${encodeURIComponent(emailOf(o))}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`)}">Open a ready-made email</a></p>`:'<p>Add an email address to the customer’s record.</p>'}`,null),50);
+  return false;
+}
+function postedForm(id){
+  const o=S.orders.find(x=>x.id===id),em=emailOf(o);
+  openModal('Order #'+o.no+' posted',`<div class="fgrid"><label class="full">Australia Post tracking number (optional)<input id="pk_t" autocomplete="off" autocapitalize="characters" value="${esc(o.tracking||'')}"></label><label class="chk full"><input type="checkbox" id="pk_e"${em?' checked':' disabled'}> ${em?'Email the tracking details to '+esc(em):'No email address for this customer'}</label></div>`,
+  async()=>{const tracking=$('#pk_t').value.replace(/\s+/g,'').toUpperCase(),mail=$('#pk_e').checked;
+    if(tracking&&!/^[A-Z0-9]{6,40}$/.test(tracking)){toast('That tracking number doesn’t look right');return false}
+    const n={...o,status:'Shipped',tracking,posted:today()};await save('orders',n);toast('Marked as posted');
+    if(mail)await emailOrder('posted',n,'Your Coco and Lime order is on its way',`Hi ${first(C(o.customerId)?.name||o.customerName)},\n\nGood news: your order is packed and on its way with Australia Post.\n\n${(o.items||[]).map(i=>i.qty+' x '+i.name).join('\n')}\n${tracking?'\nTracking number: '+tracking+'\nTrack it: https://auspost.com.au/track/'+tracking+'\n':''}\nIf anything isn’t right when it arrives, just reply to this email.\n\n${S.settings.business||'Coco and Lime'}`)},{label:'Mark as posted'});
+}
+async function setStatus(id,status,msg){const o=S.orders.find(x=>x.id===id);if(!o)return;try{await save('orders',{...o,status});toast(msg)}catch(e){}}
+
+/* ---------- invoices ---------- */
+let INV=null;import('./invoice.js').then(m=>{INV=m;if(view==='invoices')refresh()}).catch(()=>{});
+const addDays=(s,n)=>{const [y,m,d]=s.split('-');const t=new Date(+y,+m-1,+d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const invoiced=()=>S.orders.filter(o=>o.inv&&live(o)).sort((a,b)=>num(b.inv.no)-num(a.inv.no));
+const invTag=o=>o.inv.paid?'<span class="tag on">Paid</span>':o.inv.due<today()?'<span class="tag w">Overdue</span>':'<span class="tag">Unpaid</span>';
+function invoicesView(){
+  if(!S.ready||!INV)return'<p class="mute">Loading…</p>';
+  const list=invoiced(),owed=list.filter(o=>!o.inv.paid),late=owed.filter(o=>o.inv.due<today()),wait=S.orders.filter(o=>!o.inv&&live(o)&&o.channel==='Wholesale').sort((a,b)=>b.date.localeCompare(a.date)),sum=a=>a.reduce((t,o)=>t+num(o.total),0);
+  return`${S.settings.abn?'':'<p class="note" style="margin:0 0 14px">Add your ABN in <a href="#setup" style="color:var(--lk)">Settings</a> before you send an invoice. Without one, a store may have to hold back part of the payment for tax.</p>'}
+  <div class="kpis"><div class="kpi hero"><small>Owed to you</small><b>${money(sum(owed))}</b></div><div class="kpi"><small>Overdue</small><b${late.length?' style="color:var(--warn)"':''}>${money(sum(late))}</b></div><div class="kpi"><small>Unpaid invoices</small><b>${owed.length}</b></div></div>
+  ${wait.length?`<div class="card" style="margin-bottom:16px"><h2>Wholesale orders without an invoice</h2><ul class="list">${wait.slice(0,20).map(o=>`<li><span>#${esc(o.no)} ${esc(o.customerName||'No customer')}<br><span class="mute small">${fmtDate(o.date)} · ${money(o.total)}</span></span><button class="sm" data-a="makeInvoice" data-id="${esc(o.id)}">Create invoice</button></li>`).join('')}</ul></div>`:''}
+  <div class="card"><h2>Invoices</h2>${list.length?`<table class="stack"><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td><b>${esc(INV.invoiceNo(o))}</b><br><span class="mute small">${fmtDate(o.inv.date)} · order #${esc(o.no)}</span></td><td>${esc(o.customerName||'No customer')}</td><td>${fmtDate(o.inv.due)}</td><td>${invTag(o)}</td><td class="num">${money(o.total)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm ghost" data-a="viewInvoice" data-id="${esc(o.id)}">View</button><button class="sm" data-a="payInvoice" data-id="${esc(o.id)}">${o.inv.paid?'Mark unpaid':'Mark paid'}</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">No invoices yet. Record a wholesale order, then create its invoice here.</p>'}</div>`;
+}
+function invoiceForm(id){
+  const o=S.orders.find(x=>x.id===id);
+  if(!o.customerId){toast('Open the order and choose the store first');orderForm(id);return}
+  const spec=[['date','Invoice date','date'],['due','Payment due','date']];
+  openModal('Create invoice for order #'+o.no,fields(spec,{date:today(),due:addDays(today(),num(S.settings.terms))})+`<p class="note">${esc(o.customerName)} · ${money(o.total)} · ${S.settings.gst?'a tax invoice showing GST':'no GST, because Settings says you’re not registered for it'}</p>`,
+  async()=>{const n=read(spec);if(!n.date||!n.due||n.due<n.date){toast('Check the dates');return false}
+    await save('orders',{...o,inv:{no:Math.max(1000,...S.orders.map(x=>num(x.inv?.no)))+1,date:n.date,due:n.due,paid:'',gst:!!S.settings.gst}});
+    toast('Invoice created');setTimeout(()=>invoiceView(id),50)},{label:'Create invoice'});
+}
+function invoiceView(id){
+  const o=S.orders.find(x=>x.id===id);if(!o?.inv||!INV)return;
+  openModal(INV.invoiceNo(o),`<div class="paper">${INV.invoiceHTML(o,C(o.customerId),S.settings)}</div><div class="tools" style="margin-top:14px"><button type="button" class="pri" id="iv_p">Print or save as PDF</button><button type="button" id="iv_e">Email to customer</button></div>`,null);
+  $('#iv_p').onclick=()=>{$('#printarea').innerHTML=INV.invoiceHTML(o,C(o.customerId),S.settings);const t=document.title;document.title=INV.invoiceNo(o)+' '+(o.customerName||'');print();document.title=t};
+  $('#iv_e').onclick=async e=>{if(!emailOf(o)){toast('This customer has no email address');return}e.target.disabled=true;const ok=await emailOrder('invoice',o,INV.invoiceTitle(o)+' '+INV.invoiceNo(o)+' from '+(S.settings.business||'Coco and Lime'),INV.invoiceText(o,S.settings));e.target.disabled=false;if(ok)closeModal()};
+}
+async function payInvoice(id){const o=S.orders.find(x=>x.id===id);if(!o?.inv)return;const paid=o.inv.paid?'':today();
+  try{await save('orders',{...o,status:paid&&o.status==='New'?'Paid':o.status,inv:{...o.inv,paid}});toast(paid?'Marked paid':'Marked unpaid')}catch(e){}}
+
+/* ---------- dashboard ---------- */
+const DB={per:'month'};
+const goods=o=>num(o.total)-num(o.shipping);// what was sold, without the postage charged
+function profitOf(o){let cost=0,missing=0;(o.items||[]).forEach(i=>{const p=P(X(i.productId)?.productId||i.productId),b=i.bundle||p?.bundle,c=b&&b.length?unitCost({bundle:b,overhead:p?.overhead}):p?unitCost(p):0;if(!c)missing+=num(i.qty);cost+=c*num(i.qty)});const g=goods(o);return{p:g-(S.settings.gst?g/11:0)-cost,missing}}
+const ymBack=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-n);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+function dashView(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const os=S.orders.filter(live);
+  if(!os.length)return emptyBox('No sales yet','Your sales, profit and best sellers show here once you record orders.');
+  const from={month:ymBack(0),last:ymBack(1),three:ymBack(2),year:ymBack(11),all:''}[DB.per],to=DB.per==='last'?ymBack(1):'9999';
+  const sel=os.filter(o=>{const m=(o.date||'').slice(0,7);return m>=from&&m<=to}),sum=(a,f)=>a.reduce((t,o)=>t+f(o),0);
+  const sales=sum(sel,goods),pr=sel.map(profitOf),profit=pr.reduce((a,x)=>a+x.p,0),missing=pr.reduce((a,x)=>a+x.missing,0);
+  const units={};sel.forEach(o=>(o.items||[]).forEach(i=>{const b=i.bundle||P(i.productId)?.bundle;(b&&b.length?b.map(x=>[x.p,num(i.qty)*num(x.q)]):[[i.productId||i.name,num(i.qty)]]).forEach(([id,q])=>units[id]=(units[id]||0)+q)}));
+  const nameOf=id=>P(id)?.name||sel.flatMap(o=>o.items||[]).find(i=>i.productId===id)?.name||id,top=Object.entries(units).sort((a,b)=>b[1]-a[1]),group=f=>{const g={};top.forEach(([id,q])=>{const k=P(id)?.[f];if(k)g[k]=(g[k]||0)+q});return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+  const bars=(rows,fmt)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(([l,v])=>`<div class="hb"><span>${esc(l)}</span><div><i style="width:${Math.max(0,v)/mx*100}%"></i></div><b>${fmt(v)}</b></div>`).join(''):'<p class="mute">Nothing sold in this time.</p>'};
+  const months=[...Array(12)].map((_,i)=>ymBack(11-i)).map(m=>{const a=os.filter(o=>(o.date||'').startsWith(m));const [y,mm]=m.split('-');return{l:new Date(+y,+mm-1,1).toLocaleDateString('en-AU',{month:'short'}),full:new Date(+y,+mm-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'}),n:a.length,s:sum(a,goods),p:a.reduce((t,o)=>t+profitOf(o).p,0)}});
+  return`<div class="tools" style="margin-bottom:14px"><label class="field">Show<select id="db_per">${opts([['month','This month'],['last','Last month'],['three','Last 3 months'],['year','Last 12 months'],['all','All time']],DB.per)}</select></label></div>
+  <div class="kpis"><div class="kpi hero"><small>Sales, without postage</small><b>${money(sales)}</b></div><div class="kpi"><small>Estimated profit</small><b>${money(profit)}</b></div><div class="kpi"><small>Orders</small><b>${sel.length}</b></div><div class="kpi"><small>Average order</small><b>${money(sel.length?sales/sel.length:0)}</b></div></div>
+  <p class="mute small" style="margin:-6px 0 16px">Profit is sales minus what your products cost to make today${S.settings.gst?' and GST':''}. It doesn’t include card fees, stall fees or other running costs.${missing?` <b>${missing} item${missing===1?' has':'s have'} no recipe cost, so profit looks higher than it is.</b>`:''}</p>
+  <div class="grid2"><div class="card"><h2>Best sellers</h2>${bars(top.slice(0,8).map(([id,q])=>[nameOf(id),q]),v=>v)}</div><div class="card"><h2>By fragrance</h2>${bars(group('scent').slice(0,8),v=>v)}</div>
+  <div class="card"><h2>By product type</h2>${bars(group('kind').slice(0,8),v=>v)}</div><div class="card"><h2>By where you sold it</h2>${bars(CH.map(c=>[c,sum(sel.filter(o=>o.channel===c),goods)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),money)}</div></div>
+  <div class="grid2" style="margin-top:16px">${[['s','Sales by month'],['p','Estimated profit by month']].map(([k,t])=>`<div class="card"><h2>${t}</h2>${columns(months,k)}</div>`).join('')}</div>
+  <details class="card" style="margin-top:16px"><summary><b>Month by month, as a table</b></summary><table class="stack"><thead><tr><th>Month</th><th class="num">Orders</th><th class="num">Sales</th><th class="num">Estimated profit</th></tr></thead><tbody>${[...months].reverse().map(m=>`<tr><td>${m.full}</td><td class="num">${m.n}</td><td class="num">${money(m.s)}</td><td class="num">${money(m.p)}</td></tr>`).join('')}</tbody></table></details>`;
+}
+function columns(ms,k){
+  const hi=Math.max(1,...ms.map(m=>m[k])),lo=Math.min(0,...ms.map(m=>m[k])),mag=10**Math.floor(Math.log10(hi)),top=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=hi),bot=lo<0?-Math.ceil(-lo/(top/2))*top/2:0,H=150,y=v=>(top-v)/(top-bot)*H,W=100/12;
+  const ticks=[];for(let v=top;v>=bot-1e-6;v-=top/2)ticks.push(v);
+  return`<div class="cols"><div class="yax">${ticks.map(v=>`<span style="top:${y(v)}px">${v<0?'-':''}$${Math.abs(+v.toFixed(1)).toLocaleString('en-AU')}</span>`).join('')}</div><div class="plot">${ticks.map(v=>`<u style="top:${y(v)}px"></u>`).join('')}${ms.map((m,i)=>{const v=m[k],a=y(Math.max(0,v)),h=Math.abs(y(v)-y(0));return`<div class="col" style="left:${i*W}%;width:${W}%" tabindex="0" role="img" aria-label="${m.full}: ${money(v)}"><i class="${v<0?'neg':''}" style="top:${a}px;height:${v?Math.max(2,h):0}px"></i><em>${m.l}</em><span class="tip${i>8?' r':i<3?' l':''}"><b>${money(v)}</b>${m.full}</span></div>`}).join('')}</div></div>`;
+}
+
 /* ---------- sales and banners (website) ---------- */
-let SHOP=null,DEALS=null;// the website's product types, and its deal rules (assets/deals.js)
-Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js')]).then(([c,d])=>{SHOP=c.types;DEALS=d;if(view==='website')refresh()}).catch(()=>{});
+let SHOP=null,DEALS=null,CAT=null;// the website's product types, and its deal rules (assets/deals.js)
+Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js')]).then(([c,d])=>{CAT=c;SHOP=c.types;DEALS=d;if(['website','webproducts','market','packing'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
 const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
@@ -715,23 +1121,23 @@ function dealForm(id){
   const old=id?S.deals.find(d=>d.id===id):null;
   const d=old?{...old}:{id:uid(),qty:2,price:'',types:[],mix:false,on:true,start:'',end:'',created:Date.now()};
   openModal(old?'Edit deal':'Add deal',`${fields([['qty','How many','number'],['price','For this price in total ($)','number']],d)}
-   <div class="sect">Which products?</div><div class="fgrid">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="d_t" value="${esc(t.id)}"${d.types.includes(t.id)?' checked':''}> ${esc(t.name)} <span class="mute">${money(t.price)}</span></label>`).join('')}</div>
+   <div class="sect">Which products?</div><div class="fgrid">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="d_t" value="${esc(t.id)}"${d.types.includes(t.id)?' checked':''}> ${esc(t.name)} <span class="mute">${money(normalPrice(t))}</span></label>`).join('')}</div>
    <div class="fgrid" style="margin-top:14px"><label class="full">What counts towards the deal?<select id="d_mix">${opts([['','The same product, in any fragrances'],['1','Any mix of the ticked products']],d.mix?'1':'')}</select></label></div>
    <p class="note" id="d_note"></p><div class="sect">When</div>${fields(WHEN,d)}`,
   async()=>{const n=gather();
     if(!(n.qty>=1)||n.qty>100||n.qty%1){toast('Enter how many, as a whole number');return false}
     if(!(n.price>0)){toast('Enter the deal price');return false}
     if(!n.types.length){toast('Tick at least one product');return false}
-    const bad=noSaving(n);if(bad){toast(`${n.qty} × ${bad.name} is normally ${money(n.qty*bad.price)}, so this deal saves nothing`);return false}
+    const bad=noSaving(n);if(bad){toast(`${n.qty} × ${bad.name} is normally ${money(n.qty*normalPrice(bad))}, so this deal saves nothing`);return false}
     if(badDates(n))return false;
     await save('deals',n);toast('Deal saved')},
   {del:old?()=>confirmBox('Delete this deal? It comes off the website.',async()=>{await remove('deals',old.id);toast('Deal deleted')}):null});
   const ticked=()=>[...document.querySelectorAll('.d_t:checked')].map(e=>e.value);
   const gather=()=>{const n={...d,...read([['qty','','number'],['price','','number'],...WHEN]),types:ticked(),mix:$('#d_mix').value==='1'};n.price=+n.price.toFixed(2);return n};
-  const noSaving=n=>SHOP.find(t=>n.types.includes(t.id)&&n.price>=n.qty*t.price-.001);
+  const noSaving=n=>SHOP.find(t=>n.types.includes(t.id)&&n.price>=n.qty*normalPrice(t)-.001);
   const note=()=>{const n=gather(),e=$('#d_note');
     if(!n.types.length||!(n.price>0)||!(n.qty>=1)){e.textContent='Tick the products and enter a price to see what customers save.';return}
-    e.innerHTML=SHOP.filter(t=>n.types.includes(t.id)).map(t=>{const was=n.qty*t.price,sv=was-n.price;return`${n.qty} × ${esc(t.name)}: normally ${money(was)}, ${sv>0?`customers save <b>${money(sv)}</b>`:'<b>no saving at this price</b>'}`}).join('<br>')};
+    e.innerHTML=SHOP.filter(t=>n.types.includes(t.id)).map(t=>{const was=n.qty*normalPrice(t),sv=was-n.price;return`${n.qty} × ${esc(t.name)}: normally ${money(was)}, ${sv>0?`customers save <b>${money(sv)}</b>`:'<b>no saving at this price</b>'}`}).join('<br>')};
   $('#mform').addEventListener('input',note);$('#mform').addEventListener('change',note);note();
 }
 function dealBanner(id){const d=S.deals.find(x=>x.id===id),names=d.types.map(typeName);
@@ -754,6 +1160,7 @@ function bannerForm(id,preset){
 
 /* ---------- settings ---------- */
 const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','Business email','email'],['phone','Business phone','tel'],['web','Website','text',0,1],['gst','Registered for GST (prices include GST)','check',0,1]];
+const ISPEC=[['terms','Payment due after (days)','number'],['bank','How stores pay you (bank name, BSB, account number)','area']];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
 const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['wpoints','Wholesale orders earn points too','check',0,1]];
 function setupShell(){
@@ -762,13 +1169,14 @@ function setupShell(){
    <div class="card"><h2>Business details</h2><div id="s_biz"></div></div>
    <div class="card"><h2>Loyalty program</h2><div id="s_loy"></div><p class="note" id="s_ex"></p></div>
    <div class="card"><h2>Wholesale tiers</h2><div id="s_whs"></div><p class="note small">The tier is worked out from the order’s value at tier 1 prices. Set each product’s tier prices on the product.</p></div>
-   <div class="card"><h2>Save changes</h2><p class="mute">Saves business details, wholesale tiers and loyalty rules.</p><button class="pri" id="s_save">Save settings</button></div>
+   <div class="card"><h2>Invoices</h2><div id="s_inv"></div><p class="note small">These show on every wholesale invoice, with your ABN from Business details.</p></div>
+   <div class="card"><h2>Save changes</h2><p class="mute">Saves business details, invoices, wholesale tiers and loyalty rules.</p><button class="pri" id="s_save">Save settings</button></div>
    <div class="card"><h2>Export</h2><p class="mute">Copy a spreadsheet-ready list (CSV) to paste into Excel, Google Sheets or for your accountant.</p><div class="tools">${['orders','customers','products','materials'].map(k=>`<button class="sm" data-csv="${k}">Copy ${k}</button>`).join('')}</div></div>
    <div class="card"><h2>Move data from the old HQ</h2><p class="mute">Choose the file you downloaded from the old HQ to bring in its products, materials, orders, customers and settings. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
    <div class="card"><h2>Sample data</h2><p class="mute">Load a few example materials, products, customers and orders to try things out. Sample items are tagged and can be removed in one go.</p><div class="tools"><button class="sm" id="s_demo">Load sample data</button><button class="sm del" id="s_undemo">Remove sample data</button></div></div>
   </div>`;
   setupFill(true);
-  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(LSPEC)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
+  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(ISPEC),...read(LSPEC)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
   $('#view').querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>copyCsv(b.dataset.csv));
   $('#s_demo').onclick=loadDemo;
   $('#s_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#s_impmsg');
@@ -785,7 +1193,7 @@ function setupShell(){
 }
 function setupFill(force){
   if(!$('#s_biz'))return;
-  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);
+  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);
   const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%.`:'Set points per dollar and a threshold.'};
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
 }
@@ -837,7 +1245,7 @@ function startData(){
   const loaded=new Set();
   const timer=setTimeout(()=>{if(!S.ready)banner('Still connecting to your data. If this doesn’t clear, check your connection.')},10000);
   db=makeDb(SB);
-  const done=k=>{loaded.add(k);if(loaded.size>COLS.length+SHOPCOLS.length&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
+  const done=k=>{loaded.add(k);if(loaded.size>COLS.length+SHOPCOLS.length&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();flushSales();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
   const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
   [...COLS,...SHOPCOLS].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
   db.collection('carts').onSnapshot(s=>{S.carts=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});

@@ -28,21 +28,31 @@ export function dealText(d, types) {
   return 'Any ' + d.qty + ' for ' + dollars(d.price) + '. Mix the fragrances however you like.';
 }
 
-// Work out the biggest saving for a cart. lines: [{ type, name, price, qty }], where name is
+// What one product costs right now. s is what HQ saved for its product type (may be missing):
+// { price, sale, start, end, scents:[fragrances on sale, empty = all] }. was is set only while it's on sale.
+export function priceNow(s, scent, base, day) {
+  const normal = s && +s.price > 0 ? +s.price : base, sale = s ? +s.sale || 0 : 0;
+  const on = sale > 0 && sale < normal && statusOf({ on: true, start: s.start, end: s.end }, day) === 'live' && (!(s.scents || []).length || s.scents.includes(scent));
+  return on ? { price: sale, was: normal } : { price: normal, was: null };
+}
+
+// Work out the biggest saving for a cart. If something is on sale and in a deal, the shopper simply pays
+// whichever comes out cheaper: a deal is a set price for the group, so the two never stack. lines: [{ type, name, price, qty }], where name is
 // the product type's name. Each item counts towards one deal only. Works in cents.
 export function applyDeals(lines, deals) {
   const stock = new Map();
-  for (const l of lines) {
-    const s = stock.get(l.type) || { type: l.type, name: l.name, cents: Math.round(l.price * 100), qty: 0 };
-    s.qty += l.qty; stock.set(l.type, s);
+  for (const l of lines) {   // the same product can have two prices when only some fragrances are on sale
+    const cents = Math.round(l.price * 100), key = l.type + '@' + cents;
+    const s = stock.get(key) || { type: l.type, name: l.name, cents, qty: 0 };
+    s.qty += l.qty; stock.set(key, s);
   }
   const kinds = [...stock.values()].sort((a, b) => b.cents - a.cents);
-  const at = new Map(kinds.map((k, i) => [k.type, i]));
+  const at = t => kinds.map((k, i) => k.type === t ? i : -1).filter(i => i >= 0);   // dearest first
   // Each offer draws from a pool of product types. A "same product" deal is one offer per product.
   const offers = [];
   for (const d of deals) {
-    const have = d.types.filter(t => at.has(t)).map(t => at.get(t)).sort((a, b) => a - b);
-    const pools = d.mix ? (have.length ? [have] : []) : have.map(i => [i]);
+    const have = [...new Set(d.types)].map(at).filter(p => p.length);
+    const pools = d.mix && have.length ? [have.flat().sort((a, b) => a - b)] : have;
     for (const pool of pools) offers.push({ d, pool, cents: Math.round(d.price * 100) });
   }
   // Offers that share a product compete with each other; the rest are worked out separately.

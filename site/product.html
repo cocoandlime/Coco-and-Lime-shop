@@ -51,7 +51,7 @@
 <div class="wrap cols">
 <div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
-<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
 </div>
 <div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
@@ -64,39 +64,42 @@ let type, scent = 0, qty = 1;
 const $ = id => document.getElementById(id);
 CL.load().then(cat => {
   type = cat.types.find(t => t.id === params.get('type')) || cat.types[0];
-  const want = cat.scents.indexOf(params.get('scent')); if (want >= 0) scent = want;
+  const item = i => { const id = Object.keys(cat.products).find(k => cat.products[k].type === type.id && cat.products[k].scent === cat.scents[i]); return { id, ...cat.products[id] }; };
+  const want = cat.scents.indexOf(params.get('scent')); scent = want >= 0 ? want : Math.max(0, cat.scents.findIndex((_, i) => !item(i).out));   // start on one that's in stock
   document.title = type.name + (type.kind === 'Diffuser' ? '' : ' soy candle') + ' · Coco and Lime';
   // For Google: a description, one address per product (whatever fragrance is picked), and its price
   const page = 'https://cocoandlimecandles.com.au/product.html?type=' + type.id, about = type.blurb + ' ' + type.size + ', in seven fragrances. Hand-poured by Coco and Lime.';
   document.querySelector('meta[name=description]').content = about;
   document.head.append(Object.assign(document.createElement('link'), { rel: 'canonical', href: page }),
     Object.assign(document.createElement('script'), { type: 'application/ld+json', textContent: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Coco and Lime ' + type.name, description: about,
-      image: 'https://cocoandlimecandles.com.au/assets/img/' + type.img, brand: { '@type': 'Brand', name: 'Coco and Lime' },
-      offers: { '@type': 'Offer', url: page, price: type.price.toFixed(2), priceCurrency: 'AUD', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' } }) }));
+      image: new URL(type.src, 'https://cocoandlimecandles.com.au/').href, brand: { '@type': 'Brand', name: 'Coco and Lime' },
+      offers: { '@type': 'Offer', url: page, price: item(scent).price.toFixed(2), priceCurrency: 'AUD', availability: 'https://schema.org/' + (type.out ? 'OutOfStock' : 'InStock'), itemCondition: 'https://schema.org/NewCondition' } }) }));
   $('crumb').textContent = type.name; $('pname').textContent = type.name;
   $('psize').textContent = type.size + ' · gift boxed';
-  $('pprice').textContent = CL.money(type.price);
   $('pblurb').textContent = type.blurb;
-  $('pimg').src = 'assets/img/' + type.img; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + ' with its gift box';
+  $('pimg').src = type.src; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + ' with its gift box';
   $('pdetail').textContent = type.kind === 'Diffuser' ? '200 ml fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + type.size + '. Gift boxed.';
   $('pcare').textContent = type.kind === 'Diffuser' ? 'Place the reeds in the bottle and flip them every few days for a stronger scent. Keep away from children, pets and polished surfaces.' : 'Burn for 2–3 hours the first time so the wax melts to the edge. Trim the wick to 5 mm before each burn. Never leave a burning candle unattended.';
   const draw = () => {
-    $('scents').innerHTML = cat.scents.map((s, i) => `<button type="button" class="pill" aria-pressed="${i === scent}" data-i="${i}">${CL.esc(s)}</button>`).join('');
+    const p = item(scent); if (p.left) qty = Math.min(qty, p.left);
+    $('pprice').innerHTML = CL.price(p);
+    $('add').disabled = !!p.out; $('add').textContent = p.out ? 'Sold out' : 'Add to cart';
+    $('inc').disabled = !!p.out || qty >= (p.left || 500); $('dec').disabled = !!p.out || qty <= 1;
+    $('scents').innerHTML = cat.scents.map((s, i) => `<button type="button" class="pill${item(i).out ? ' out' : ''}" aria-pressed="${i === scent}" data-i="${i}">${CL.esc(s)}${item(i).out ? ' · sold out' : ''}</button>`).join('');
     $('qty').textContent = qty;
-    $('pts').textContent = 'Rewards members earn ' + Math.floor(type.price * qty) + ' points on this.';
+    $('pts').textContent = 'Rewards members earn ' + Math.floor(p.price * qty) + ' points on this.'; $('pts').hidden = !!p.out;
   };
   $('scents').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { scent = +b.dataset.i; draw(); } };
   $('inc').onclick = () => { qty++; draw(); };
   $('dec').onclick = () => { qty = Math.max(1, qty - 1); draw(); };
   $('add').onclick = () => {
-    const id = Object.keys(cat.products).find(k => cat.products[k].type === type.id && cat.products[k].scent === cat.scents[scent]);
-    CL.add(id, qty); CL.toast('Added ' + qty + ' × ' + cat.products[id].name);
+    const p = item(scent); CL.add(p.id, qty); CL.toast('Added ' + qty + ' × ' + p.name);
   };
-  $('more').innerHTML = cat.types.filter(t => t.id !== type.id).slice(0, 4).map(t => `<a class="card" href="product.html?type=${t.id}"><img src="assets/img/${t.img}" alt="${CL.esc(t.name)}" style="object-position:${t.pos}" loading="lazy"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.money(t.price)}</b></div></a>`).join('');
+  $('more').innerHTML = cat.types.filter(t => t.id !== type.id).slice(0, 4).map(t => `<a class="card" href="product.html?type=${t.id}"><img src="${t.src}" alt="${CL.esc(t.name)}" style="object-position:${t.pos}" loading="lazy"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.price(t)}</b></div></a>`).join('');
   draw();
   CL.showPromos().catch(() => {});
   CL.promos().then(async p => {
-    const ds = CL.dealsFor(type.id, p.deals); if (!ds.length) return;
+    const ds = CL.dealsFor(type, p.deals); if (!ds.length) return;
     const { dealLabel, dealText } = await import('./assets/deals.js');
     $('pdeals').innerHTML = ds.map(d => `<p><span class="dealtag">${CL.esc(dealLabel(d))}</span> ${CL.esc(dealText(d, cat.types))}</p>`).join('');
     $('pdeals').hidden = false;

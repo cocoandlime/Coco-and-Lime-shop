@@ -1,8 +1,9 @@
 // Reads the deals and banners Tara sets up in HQ. Only clean, known fields get out to the shop.
 import catalogue from '../../site/assets/products.json';
-import { statusOf, bannerFor } from '../../site/assets/deals.js';
+import { statusOf, bannerFor, priceNow } from '../../site/assets/deals.js';
 import { canSend } from './reminders.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
+import { unimported } from './stock.mjs';
 
 const typeIds = catalogue.types.map(t => t.id);
 const images = catalogue.types.map(t => t.img);
@@ -21,14 +22,34 @@ export function cleanBanner(id, b) {
   return x.title ? x : null;
 }
 
-// What's live right now: { deals, bar, home, remind }. remind: whether the cart offers a reminder email. Throws if the database can't be reached.
+// Prices, photos and stock from HQ, for the products that differ from products.json:
+// { photos:{type id: photo id}, products:{id:{price, was, out, left}} }
+// Sold out only counts once Tara has counted that product in HQ. left is only given when it's low.
+export function shopFrom(rows, sold = {}) {
+  const of = c => Object.fromEntries(rows.filter(x => x.collection === c).map(x => [x.id, x.data || {}])), set = of('shop'), hq = of('products');
+  const shop = { photos: {}, products: {} };
+  for (const t of typeIds) if (/^[a-z0-9]{6,40}$/.test((set[t] || {}).photo || '')) shop.photos[t] = set[t].photo;
+  for (const [id, p] of Object.entries(catalogue.products)) {
+    const { price, was } = priceNow(set[p.type], p.scent, p.price), h = hq[id], x = {};
+    if (price !== p.price || was) x.price = Math.round(price * 100) / 100;
+    if (was) x.was = Math.round(was * 100) / 100;
+    if (h && h.counted) {
+      const left = Math.floor(Number(h.stock) || 0) - (sold[id] || 0);
+      if (left <= 0) x.out = true; else if (left <= 20) x.left = left;
+    }
+    if (Object.keys(x).length) shop.products[id] = x;
+  }
+  return shop;
+}
+
+// What's live right now: { deals, bar, home, remind, shop }. remind: whether the cart offers a reminder email. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false };
-  const r = await fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,config)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) });
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, shop: { photos: {}, products: {} } };
+  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
   const banners = pick('banners', cleanBanner);
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend() };
+  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), shop: shopFrom(rows, sold) };
 }
