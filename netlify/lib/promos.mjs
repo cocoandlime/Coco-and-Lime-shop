@@ -1,6 +1,7 @@
 // Reads the deals and banners Tara sets up in HQ. Only clean, known fields get out to the shop.
 import catalogue from '../../site/assets/products.json';
 import { statusOf, bannerFor } from '../../site/assets/deals.js';
+import { canSend } from './reminders.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 
 const typeIds = catalogue.types.map(t => t.id);
@@ -20,13 +21,14 @@ export function cleanBanner(id, b) {
   return x.title ? x : null;
 }
 
-// What's live right now: { deals, bar, home }. Throws if the database can't be reached.
+// What's live right now: { deals, bar, home, remind }. remind: whether the cart offers a reminder email. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null };
-  const r = await fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) });
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false };
+  const r = await fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,config)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
+  const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
   const banners = pick('banners', cleanBanner);
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners) };
+  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend() };
 }

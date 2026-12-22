@@ -40,7 +40,14 @@ database (`docs` collections `deals` and `banners`). `netlify/functions/promos.m
 the live ones, `site/assets/deals.js` holds the rules, and checkout works the saving out again
 itself before adding it as a Stripe coupon.
 
+## Unfinished cart emails
+
+`cart-reminders.mjs` runs hourly on the live site and emails people who ticked the box in the cart,
+once each, through Resend. Off until Tara turns it on in HQ > Sales and banners, and it also needs
+`RESEND_API_KEY` in Netlify.
+
 ## Forms
 
 The Coco and Lime Rewards sign-up and wholesale/custom enquiry forms use Netlify Forms.
-Submissions appear in Netlify under Forms, and Netlify can email them to you.
+Submissions appear in Netlify under Forms, and Netlify can email them to you. Rewards sign-ups are also
+added to HQ > Customers by `submission-created.mjs`.

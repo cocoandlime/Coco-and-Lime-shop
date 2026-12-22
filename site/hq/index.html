@@ -160,7 +160,7 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],carts:[],cartEmail:null,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners'];// what the website shows; edited in Sales and banners
 const VIEWS=[['overview','Overview'],['orders','Orders'],['products','Products'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['website','Sales and banners'],['setup','Settings']];
@@ -247,7 +247,7 @@ function shell(){
 $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,d:dealForm,b:bannerForm})[t](id)}});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -541,7 +541,7 @@ function customersList(){
   if(!S.customers.length)return emptyBox('No customers yet','Add customers here, or create them on the spot when you record an order.','<button class="pri" data-a="newCustomer">Add customer</button>');
   const q=(F.q||'').toLowerCase(),th=num(S.settings.threshold);
   const rows=S.customers.filter(c=>(!F.ct||c.type===F.ct)&&(!q||[c.name,c.email,c.phone,c.business].join(' ').toLowerCase().includes(q))).map(c=>({c,...custStats(c.id)})).sort((a,b)=>b.spent-a.spent||a.c.name.localeCompare(b.c.name));
-  return`<div class="card"><table class="stack"><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th class="num">Points</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th></tr></thead><tbody>${rows.map(({c,n,spent,last})=>`<tr class="click" tabindex="0" data-open="c:${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.business?`<br><span class="mute small">${esc(c.business)}</span>`:''}${c.sample?' <span class="tag">sample</span>':''}</td><td class="small">${esc(c.email)}${c.email&&c.phone?'<br>':''}${esc(c.phone)}</td><td>${esc(c.type)}${c.consent?'':' <span class="mute small">· no marketing</span>'}</td><td class="num">${num(c.points)>=th?`<span class="tag">${num(c.points)} · reward ready</span>`:num(c.points)}</td><td class="num">${n}</td><td class="num">${money(spent)}</td><td>${last?fmtDate(last):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No customers match.</td></tr>'}</tbody></table></div>`;
+  return`<div class="card"><table class="stack"><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th class="num">Points</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th></tr></thead><tbody>${rows.map(({c,n,spent,last})=>`<tr class="click" tabindex="0" data-open="c:${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.business?`<br><span class="mute small">${esc(c.business)}</span>`:''}${c.rewards?' <span class="tag">Rewards</span>':''}${c.sample?' <span class="tag">sample</span>':''}</td><td class="small">${esc(c.email)}${c.email&&c.phone?'<br>':''}${esc(c.phone)}</td><td>${esc(c.type)}${c.consent?'':' <span class="mute small">· no marketing</span>'}</td><td class="num">${num(c.points)>=th?`<span class="tag">${num(c.points)} · reward ready</span>`:num(c.points)}</td><td class="num">${n}</td><td class="num">${money(spent)}</td><td>${last?fmtDate(last):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No customers match.</td></tr>'}</tbody></table></div>`;
 }
 const CSPEC=[['name','Name','text',0,1],['email','Email','email'],['phone','Mobile','tel'],['type','Customer type','select',CTYPES],['business','Business name (wholesale)','text'],['address','Address','text',0,1],['birthday','Birthday (optional)','date'],['points','Loyalty points','number'],['consent','Happy to receive emails or texts about offers and rewards','check',0,1],['notes','Notes (favourite scents, store details…)','area']];
 function customerForm(id){
@@ -682,7 +682,28 @@ function websiteList(){
   const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${k==='d'?'Deal':'Banner'}" data-id="${esc(x.id)}">${x.on?'Turn off':'Turn on'}</button></div></td></tr>`;
   const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   return`<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
-  <div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>`;
+  <div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>
+  ${cartEmailCard()}`;
+}
+const CE={on:false,hours:4,subject:'Your candles are still in your cart',message:'You left something lovely behind. We’ve kept your cart so you can pick up where you left off.'};
+function cartEmailCard(){
+  const c={...CE,...S.cartEmail},sent=S.carts.filter(x=>x.sentAt).length,wait=S.carts.length-sent;
+  return`<div class="card" style="margin-top:16px"><h2>Unfinished cart emails ${c.on?'<span class="tag on">On</span>':'<span class="tag">Off</span>'}</h2>
+  <p class="mute" style="margin-top:0">Shoppers can tick a box in the cart to get one reminder if they don’t finish their order. It goes out ${num(c.hours)} hour${num(c.hours)===1?'':'s'} later, between 8 am and 8 pm Perth time.</p>
+  <p>${wait} cart${wait===1?'':'s'} being remembered · ${sent} reminder${sent===1?'':'s'} sent in the last 60 days</p>
+  <div class="tools" style="justify-content:flex-start"><button class="sm" data-a="cartEmail">Edit or turn ${c.on?'off':'on'}</button><button class="sm ghost" data-a="cartTest">Send me a test</button></div></div>`;
+}
+function cartEmailForm(){
+  const spec=[['hours','Hours to wait','number'],['subject','Subject','text',0,1],['message','Message','area'],['on','Turned on','check',0,1]];
+  openModal('Unfinished cart emails',fields(spec,{...CE,...S.cartEmail})+'<p class="note small">Their items, a “Finish my order” button, your business details and an unsubscribe link are added for you.</p>',
+  async()=>{const n=read(spec);if(!(n.hours>=1&&n.hours<=48)){toast('Choose between 1 and 48 hours');return false}if(!n.subject||!n.message){toast('Fill in the subject and message');return false}
+    if(!db||!S.ready){toast('Still loading, try again in a moment');return false}
+    try{await db.doc('config/cartEmail').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved')});
+}
+async function cartEmailTest(){
+  try{const {data:{session}}=await SB.auth.getSession();
+    const r=await fetch('/.netlify/functions/hq-cart-test',{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||'')}}),j=await r.json().catch(()=>({}));
+    toast(r.ok?'Test sent to '+j.to:j.error||'Couldn’t send the test')}catch(e){toast('Couldn’t send the test')}
 }
 async function switchShop(col,id){const x=S[col].find(i=>i.id===id);if(!x)return;
   if(!x.on&&DEALS.statusOf({...x,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
@@ -819,6 +840,8 @@ function startData(){
   const done=k=>{loaded.add(k);if(loaded.size>COLS.length+SHOPCOLS.length&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
   const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
   [...COLS,...SHOPCOLS].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
+  db.collection('carts').onSnapshot(s=>{S.carts=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
+  db.doc('config/cartEmail').onSnapshot(s=>{S.cartEmail=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
 }
 /* ---------- sign in ---------- */

@@ -6,6 +6,7 @@
 <title>Your cart · Coco and Lime</title>
 <meta name="description" content="Your Coco and Lime cart.">
 <meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
+<meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,6 +42,10 @@
 <p class="err small" id="qerr" role="alert"></p>
 </div>
 <div id="sum" style="margin-top:24px;border-top:1px solid #e6e6e6;padding-top:18px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;font-size:17px"></div>
+<div id="remind" class="remind" hidden>
+<label style="max-width:420px">Email (optional)<input type="email" id="remail" autocomplete="email" maxlength="200"></label>
+<label class="tick"><input type="checkbox" id="ragree"><span>Email me one reminder from Coco and Lime if I don’t finish my order. You can unsubscribe at any time.</span></label>
+</div>
 <p class="err" id="cerr" role="alert"></p>
 <button class="btn" id="go" style="margin-top:12px;width:100%;min-height:56px;font-size:18px" hidden>Checkout</button>
 <p class="small mute" style="text-align:center">Secure payment by Stripe. Prices include GST where applicable.</p>
@@ -50,7 +55,7 @@
 <div class="wrap cols">
 <div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
-<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="info.html#returns">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
 </div>
 <div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
@@ -60,6 +65,7 @@
 
 const $ = id => document.getElementById(id);
 let cat, method = 'ship', options = [], service = '', quotedFor = '';
+let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
 let deals = [], applyDeals = null;   // live deals from HQ and the function that works out the saving
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
 const lines = () => CL.read().filter(l => cat.products[l.id]);
@@ -67,7 +73,7 @@ function draw() {
   const ls = lines();
   if (!ls.length) {
     $('lines').innerHTML = '<p class="mute">Your cart is empty.</p><a class="btn" href="index.html#shop">Shop the range</a>';
-    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; $('nudge').hidden = true; return;
+    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; $('nudge').hidden = true; $('remind').hidden = true; return;
   }
   $('lines').innerHTML = ls.map(l => { const p = cat.products[l.id], t = cat.types.find(t => t.id === p.type); return `
     <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6e6">
@@ -85,6 +91,7 @@ function draw() {
   const sel = options.find(o => o.code === service);
   const ship = method === 'pickup' ? 0 : sel ? sel.price : null;
   $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${method === 'pickup' ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
+  $('remind').hidden = !remind; if (remind) saveCart(ls);
   $('go').hidden = false; $('go').disabled = ship === null;
 }
 // The deal saving for this cart: { saving, applied:[{label, saving}] }
@@ -95,7 +102,21 @@ function dealsOn(ls) {
 async function loadDeals(fresh) {
   const p = await CL.promos(fresh);
   if (p.deals.length) applyDeals = (await import('./assets/deals.js')).applyDeals;
-  deals = p.deals; draw();
+  deals = p.deals; remind = !!p.remind; draw();
+}
+// Remember the cart for one reminder email, but only while the box is ticked
+function saveCart(ls) {
+  const email = $('remail').value.trim(), agree = $('ragree').checked, now = agree && $('remail').checkValidity() && email ? JSON.stringify([email, ls]) : '';
+  if (now === savedCart) return;
+  const before = savedCart && JSON.parse(savedCart)[0]; savedCart = now;
+  if (before && before !== email || before && !now) api('save-cart', { email: before, agree: false }).catch(() => {});
+  if (now) api('save-cart', { email, items: ls, agree: true }).catch(() => {});
+}
+// A link from a reminder email brings the cart back, unless there's already one here
+function restoreCart() {
+  const m = location.hash.match(/^#cart=([\w:,-]+)$/); if (!m) return;
+  if (!CL.count()) CL.write(m[1].split(',').map(x => x.split(':')).filter(([id, q]) => cat.products[id] && +q > 0).map(([id, q]) => ({ id, qty: Math.floor(+q) })));
+  history.replaceState(null, '', 'cart.html');
 }
 async function api(name, body) {
   let r;
@@ -136,13 +157,14 @@ async function getQuote() {
   $('getq').disabled = false; $('getq').textContent = 'Get shipping price'; draw();
 }
 CL.load().then(c => {
-  cat = c; draw(); loadDeals().catch(() => {});
+  cat = c; restoreCart(); draw(); loadDeals().catch(() => {});
   $('lines').onclick = e => { const u = e.target.closest('[data-u]'), d = e.target.closest('[data-d]');
     if (u || d) { const id = (u || d).dataset[u ? 'u' : 'd']; const l = CL.read().find(x => x.id === id); CL.setQty(id, l.qty + (u ? 1 : -1)); options = []; service = ''; draw(); } };
   $('nudge').onclick = e => { const b = e.target.closest('[data-more]'); if (!b) return;
     const id = b.closest('li').querySelector('select').value, quoted = options.length > 0;
     CL.add(id, 1); CL.toast('Added ' + cat.products[id].name);
     options = []; draw(); if (quoted) getQuote(); };
+  $('remind').addEventListener('change', () => saveCart(lines()));
   $('m-ship').onclick = () => { method = 'ship'; draw(); };
   $('m-pick').onclick = () => { method = 'pickup'; draw(); };
   $('getq').onclick = getQuote;
@@ -150,7 +172,7 @@ CL.load().then(c => {
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, saving: dealsOn(lines()).saving }); location.href = d.url; }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, saving: dealsOn(lines()).saving, email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
     catch (e) { $('cerr').textContent = e.message; if (e.changed) await loadDeals(true).catch(() => {}); $('go').disabled = false; $('go').textContent = 'Checkout'; }
   };
 });

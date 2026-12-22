@@ -3,6 +3,8 @@
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, SETTINGS } from '../lib/shop.mjs';
 import { livePromos } from '../lib/promos.mjs';
+import { cleanEmail } from '../lib/db.mjs';
+import { cartId } from '../lib/reminders.mjs';
 import { applyDeals } from '../../site/assets/deals.js';
 
 const cents = n => String(Math.round(n * 100));
@@ -36,6 +38,7 @@ export default async (req) => {
     f.set('cancel_url', site + '/cart.html');
     f.set('phone_number_collection[enabled]', 'true');
     f.set('metadata[source]', 'website');
+    if (cleanEmail(body.email)) f.set('metadata[cart]', cartId(cleanEmail(body.email)));   // so a finished order cancels its reminder
     cart.lines.forEach((l, i) => {
       f.set(`line_items[${i}][quantity]`, String(l.qty));
       f.set(`line_items[${i}][price_data][currency]`, 'aud');
