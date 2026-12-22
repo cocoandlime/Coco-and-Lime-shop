@@ -8,8 +8,8 @@ export const SETTINGS = {
   maxParcelGrams: 22000,    // Australia Post's limit for one parcel
   // Parcel size is worked out from each product's boxed size (dims in products.json):
   // the longest item sets the length, the rest is fitted by volume with room for bubble wrap.
-  padCm: 2,                 // extra space on each side for padding
-  packFactor: 1.35,         // allows for gaps and bubble wrap between items
+  padCm: 1,                 // extra space on each side for padding
+  packFactor: 1.1,          // allows for gaps and bubble wrap between items
   services: {               // which Australia Post services to offer
     AUS_PARCEL_REGULAR: 'Australia Post Parcel Post',
     AUS_PARCEL_EXPRESS: 'Australia Post Express Post'
