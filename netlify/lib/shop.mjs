@@ -12,7 +12,7 @@ export const SETTINGS = {
   // Australia Post usually changes these prices each July: update them here.
   boxes: [
     { name: 'Small',        length: 22,   width: 16,   height: 7,    cost: 2.55, regular: 11.70, express: 15.20 },
-    { name: 'Medium (BX2)', length: 31,   width: 22.5, height: 10.2, cost: 2.40, regular: 16.00, express: 20.00 },
+    { name: 'Medium',       length: 24,   width: 19,   height: 12,   cost: 2.40, regular: 16.00, express: 20.00 },
     { name: 'Large',        length: 39,   width: 28,   height: 14,   cost: 3.70, regular: 20.25, express: 24.75 }
   ],
   fillLimit: 0.85,          // items may fill at most this share of a box (room for bubble wrap)
