@@ -8,11 +8,12 @@ export const SETTINGS = {
   maxParcelGrams: 22000,    // Australia Post's limit for one parcel
   // Australia Post boxes, smallest first. The shop picks the smallest box the whole
   // order fits in. Sizes are inside measurements in cm; cost is what you pay per box.
-  // Change these if your boxes or prices differ.
+  // regular/express are Australia Post's flat-rate postage for that size (up to 5 kg).
+  // Australia Post usually changes these prices each July: update them here.
   boxes: [
-    { name: 'Small (BX1)',  length: 22,   width: 16,   height: 7.7,  cost: 1.80 },
-    { name: 'Medium (BX2)', length: 31,   width: 22.5, height: 10.2, cost: 2.40 },
-    { name: 'Large (BX5)',  length: 40.5, width: 30,   height: 26,   cost: 4.30 }
+    { name: 'Small (BX1)',  length: 22,   width: 16,   height: 7.7,  cost: 1.80, regular: 11.70, express: 15.20 },
+    { name: 'Medium (BX2)', length: 31,   width: 22.5, height: 10.2, cost: 2.40, regular: 16.00, express: 20.00 },
+    { name: 'Large (BX5)',  length: 40.5, width: 30,   height: 26,   cost: 4.30, regular: 20.25, express: 24.75 }
   ],
   fillLimit: 0.85,          // items may fill at most this share of a box (room for bubble wrap)
   flatRateMaxGrams: 5000,   // Australia Post boxes get size-based postage up to 5 kg
@@ -87,12 +88,21 @@ export function validPostcode(pc) {
   return /^\d{4}$/.test(String(pc || '').trim());
 }
 
-// Ask Australia Post for live prices for that box, then add the box and bubble wrap.
+// Price the parcel: Australia Post boxes up to 5 kg use their flat rate; anything
+// bigger gets a live price from Australia Post. Then add the box and bubble wrap.
+const money = n => Math.round(n * 100) / 100;
 export async function quote(toPostcode, grams, box) {
+  if (!validPostcode(toPostcode)) throw new Error('Please enter a 4-digit Australian postcode.');
+  if (box && box.regular) {
+    const extra = SETTINGS.bubbleWrap + (box.cost || 0);
+    return [
+      { code: 'AUS_PARCEL_REGULAR', name: SETTINGS.services.AUS_PARCEL_REGULAR, price: money(box.regular + extra) },
+      { code: 'AUS_PARCEL_EXPRESS', name: SETTINGS.services.AUS_PARCEL_EXPRESS, price: money(box.express + extra) }
+    ];
+  }
   const from = process.env.FROM_POSTCODE;
   const key = process.env.AUSPOST_API_KEY;
   if (!from || !key) throw new Error('Shipping quotes are not set up yet.');
-  if (!validPostcode(toPostcode)) throw new Error('Please enter a 4-digit Australian postcode.');
   if (grams > SETTINGS.maxParcelGrams) throw new Error('This order is too heavy for one parcel. Please contact us for a delivery quote.');
   if (!box || box.length > 105) throw new Error('This order is too big for one parcel. Please contact us for a delivery quote.');
   const q = new URLSearchParams({
