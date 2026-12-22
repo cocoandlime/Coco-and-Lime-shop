@@ -9,3 +9,13 @@
 #   STRIPE_SECRET_KEY  your Stripe secret key (starts sk_live_ or sk_test_)
 #   AUSPOST_API_KEY    your free Australia Post Postage Assessment Calculator key
 #   FROM_POSTCODE      the postcode you post parcels from
+#   SUPABASE_URL              HQ database address
+#   SUPABASE_PUBLISHABLE_KEY  HQ database public key
+#   SUPABASE_SECRET_KEY       HQ database secret key (server only)
+
+[[headers]]
+  for = "/hq/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coco and Lime HQ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="C&amp;L HQ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--card:light-dark(#fff,#151515);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5e5e5e,#a6a6a6);--line:light-dark(#e6e6e6,#2b2b2b);--leaf:#000000;--lime:light-dark(#111111,#f2f2f2);--pri-ink:light-dark(#ffffff,#111111);--lk:light-dark(#111111,#f2f2f2);--soft:light-dark(#f3f3f3,#1e1e1e);--warn:light-dark(#b3261e,#ff8a80);--warnbg:light-dark(#fdecea,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jost,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--soft);color:var(--ink)}
+button.pri{background:var(--lime);color:var(--pri-ink)}button.ghost{background:none;border:1px solid var(--line)}button.del{background:none;color:var(--warn);border:1px solid currentColor}
+button.sm{min-height:34px;padding:5px 12px;font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th{font-weight:600;color:var(--mute);font-size:13px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--lk);font-weight:600;white-space:nowrap}
+.tag.w{background:var(--warnbg);color:var(--warn)}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:var(--leaf);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}.brand img{width:132px;height:132px;display:block}.brand span{font-size:12px;letter-spacing:.02em;color:#bdbdbd}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{color:#d9d9d9;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;display:flex;align-items:center;gap:10px;min-height:44px}
+nav a:hover{background:#ffffff1f}nav a.on{background:#fff;color:#000}aside :focus-visible{outline-color:#fff}
+nav a i{font-style:normal;margin-left:auto;font-size:12px;background:#fff;color:#000;border-radius:999px;padding:0 7px;font-weight:700}
+aside .foot{margin-top:auto;font-size:12px;opacity:.65;padding:0 8px}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+#banner{display:none;background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-weight:500}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.head h1{font-size:clamp(28px,4vw,40px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools input,.tools select{width:auto;min-width:150px;flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.empty{text-align:center;padding:44px 20px;color:var(--mute)}.empty h3{color:var(--ink);font-size:20px;margin-bottom:6px}
+@media(max-width:900px){.brand img{width:52px;height:52px}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}aside{position:sticky;height:auto;padding:12px;gap:10px;z-index:5;flex-direction:row;align-items:center;overflow-x:auto}aside .foot,.brand span{display:none}.brand b{font-size:17px}nav{flex-direction:row}nav a{white-space:nowrap;padding:8px 12px;flex:none}nav,.brand{flex:none}.brand b{white-space:nowrap}}
+</style>
+<div id="login" hidden>
+ <form id="lf" class="lcard" novalidate>
+  <img src="../assets/img/logo-white.png" alt="Coco and Lime" style="width:120px;height:120px;display:block;margin:0 auto 6px">
+  <h1 id="l_t" style="text-align:center;font-size:26px;margin-bottom:6px">Sign in to HQ</h1>
+  <p id="l_s" class="small" style="text-align:center;color:#bdbdbd;margin:0 0 18px">Your stock, orders and customers.</p>
+  <label class="lf">Email<input id="l_e" type="email" autocomplete="username" required></label>
+  <label class="lf" id="l_pw">Password<input id="l_p" type="password" autocomplete="current-password" required></label>
+  <label class="lf" id="l_pw2" hidden>Type the password again<input id="l_p2" type="password" autocomplete="new-password"></label>
+  <p id="l_msg" role="alert" class="small" style="min-height:20px;margin:4px 0 10px;color:#ffb4a8"></p>
+  <button class="pri" id="l_go" type="submit" style="width:100%;background:#fff;color:#000">Sign in</button>
+  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap">
+   <button type="button" class="sm ghost lk" id="l_first">First time? Set your password</button>
+   <button type="button" class="sm ghost lk" id="l_forgot">Forgot password?</button>
+  </div>
+ </form>
+</div>
+<style>
+#login{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:grid;place-items:center;padding:20px;overflow:auto}
+#login[hidden],.lf[hidden],#login [hidden]{display:none}
+.lcard{width:min(100%,380px)}
+.lf{display:grid;gap:6px;margin-bottom:12px;font-weight:600;font-size:14px}
+#login input{background:#111;border-color:#333;color:#fff}
+.lk{color:#d9d9d9;border-color:#333!important}
+</style>
+<div class="app">
+<aside>
+  <div class="brand"><img src="../assets/img/logo-white.png" alt="Coco and Lime"><span>HQ</span></div>
+  <nav id="nav"></nav>
+  <div class="foot">Soy wax candles &amp; reed diffusers<br><button class="sm ghost" id="signout" style="margin-top:10px;color:inherit;border-color:#444" hidden>Sign out</button></div>
+</aside>
+<main>
+  <div id="banner" role="status"></div>
+  <div id="view"></div>
+</main>
+</div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi.hero{background:#000;color:#fff;border:1px solid #333}.kpi.hero small{color:#bdbdbd}
+.kpi small{color:var(--mute);font-size:13px;display:block}.kpi b{font-family:Jost,system-ui,sans-serif;font-size:32px;display:block;margin-top:4px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.card h2{font-size:19px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bar div{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}.bar div span{display:block;height:100%;background:var(--ink);border-radius:99px}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}
+</style>
+
+<style>
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
+#modal.open{display:flex}
+.mbox{background:var(--card);border-radius:16px;width:min(720px,100%);padding:22px;box-shadow:0 20px 60px #0005}
+.mbox h2{font-size:24px;margin-bottom:16px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 14px}
+.fgrid label,.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+.fgrid label.full{grid-column:1/-1}
+.fgrid label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:15px}.chk input{width:22px;height:22px}
+.mact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}.mact .left{margin-right:auto}
+.rows{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.row{display:grid;grid-template-columns:minmax(0,3fr) minmax(70px,1fr) minmax(80px,1fr) 44px;gap:8px;align-items:center}
+.row.r3{grid-template-columns:minmax(0,3fr) minmax(90px,1fr) 44px}
+.row button{padding:0;min-height:40px;width:40px;background:none;border:1px solid var(--line);color:var(--mute)}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px 18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.sum .t{font-family:Jost,system-ui,sans-serif;font-size:22px;font-weight:600}
+.sect{font-family:Jost,system-ui,sans-serif;font-size:16px;margin:18px 0 4px;color:var(--ink)}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:12px 20px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+#toast.on{opacity:1}
+.stk{border-collapse:separate;border-spacing:0}.stk th,.stk td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}.stk th:first-child,.stk td:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:150px}
+.stk input{width:84px;padding:8px;text-align:right;-moz-appearance:textfield}.stk input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}@media(max-width:600px){.stk th:first-child,.stk td:first-child{min-width:118px}.stk input{width:70px}}.stk input.ch{border-color:var(--ink);border-width:2px;font-weight:700}.stk .cur{display:block;font-size:12px;color:var(--mute);text-align:right;margin-top:2px}
+.stbar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px;z-index:3}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.msg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}@media(max-width:800px){.msg{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.preview{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font-size:15px}
+.rcp{max-height:360px;overflow-y:auto}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=n=>(n<0?'-$':'$')+Math.abs(num(n)).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-');return new Date(+y,+m-1,+d).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const daysAgo=s=>{if(!s)return 1e9;const [y,m,d]=s.split('-');return Math.floor((Date.now()-new Date(+y,+m-1,+d))/864e5)};
+
+const CH=['Online','Market','Wholesale','Custom'];
+const STATUS=['New','Paid','Packed','Shipped','Complete','Cancelled'];
+const KINDS=['Medium tin','Large tin','Black Monaco','Rose gold','Reed diffuser','Wholesale package','Gift set','Wax melts','Room spray','Candle','Other'];
+const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','Reeds','Bottle','Label / packaging','Other'];
+const UNITS=['g','kg','ml','L','each'];
+const CTYPES=['Retail','Wholesale','Custom'];
+const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000};
+const S={products:[],materials:[],orders:[],customers:[],settings:{...DEF},ready:false};
+const COLS=['products','materials','orders','customers'];
+const VIEWS=[['overview','Overview'],['orders','Orders'],['products','Products'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['setup','Settings']];
+let db=null,view='overview',onSave=null;
+const F={};// filters
+
+/* ---------- helpers ---------- */
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const banner=t=>{const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'};
+const P=id=>S.products.find(x=>x.id===id),M=id=>S.materials.find(x=>x.id===id),C=id=>S.customers.find(x=>x.id===id);
+const live=o=>o.status!=='Cancelled';
+const isPack=p=>!!(p&&p.bundle&&p.bundle.length);
+const unitCost=(p,d=0)=>isPack(p)?(d>3?0:p.bundle.reduce((a,b)=>{const c=P(b.p);return a+(c?unitCost(c,d+1)*num(b.q):0)},0)):(p.recipe||[]).reduce((a,r)=>{const m=M(r.m);return a+(m?num(m.cost)*num(r.q):0)},0)+num(p.overhead);
+const wprice=(p,t)=>num(p['w'+t])||num(p.wholesale)||num(p.price);
+const tierOf=v=>v>=num(S.settings.t3)?3:v>=num(S.settings.t2)?2:1;
+const lowFlag=(have,at)=>num(at)>0&&num(have)<=num(at);
+const lowP=()=>S.products.filter(p=>p.active!==false&&!isPack(p)&&lowFlag(p.stock,p.reorder));
+const lowM=()=>S.materials.filter(m=>lowFlag(m.qty,m.reorder));
+const custStats=id=>{const os=S.orders.filter(o=>o.customerId===id&&live(o));return{n:os.length,spent:os.reduce((a,o)=>a+num(o.total),0),last:os.map(o=>o.date).sort().pop()||''}};
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
+const opts=(arr,sel)=>arr.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(l)}</option>`}).join('');
+
+async function save(col,o){
+  if(!db){toast('Not connected, so this wasn’t saved');throw 0}
+  if(!S.ready){toast('Still loading your data, try again in a moment');throw 0}
+  const {id,...rest}=o;
+  try{await db.doc(col+'/'+id).set(JSON.parse(JSON.stringify(rest)))}
+  catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}
+}
+async function remove(col,id){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Couldn’t delete: '+(e?.message||'error'));throw e}}
+
+/* ---------- modal ---------- */
+function openModal(title,html,saveFn,opt={}){
+  onSave=saveFn;
+  $('#mbox').innerHTML=`<h2>${esc(title)}</h2><form id="mform" novalidate>${html}<div class="mact">${opt.del?'<button type="button" class="del left" id="mdel">Delete</button>':''}<button type="button" class="ghost" id="mcancel">${saveFn?'Cancel':'Close'}</button>${saveFn?`<button class="pri" type="submit">${esc(opt.label||'Save')}</button>`:''}</div></form>`;
+  $('#modal').classList.add('open');
+  $('#mcancel').onclick=closeModal;
+  if(opt.del)$('#mdel').onclick=opt.del;
+  $('#mform').onsubmit=async e=>{e.preventDefault();if(!onSave)return;const b=e.submitter;if(b)b.disabled=true;try{if(await onSave()!==false)closeModal()}catch(err){}finally{if(b)b.disabled=false}};
+  setTimeout(()=>$('#mbox').querySelector('input,select,textarea')?.focus(),30);
+}
+function closeModal(){$('#modal').classList.remove('open');onSave=null}
+function confirmBox(msg,yes,label='Delete'){openModal('Are you sure?',`<p>${esc(msg)}</p>`,async()=>{await yes()},{label})}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* generic fields: [key,label,type,options,full] */
+function fields(spec,o){return'<div class="fgrid">'+spec.map(([k,l,t,op,full])=>{
+  const v=o[k]??'';
+  if(t==='check')return`<label class="chk${full?' full':''}"><input type="checkbox" id="f_${k}"${v?' checked':''}> ${esc(l)}</label>`;
+  if(t==='select')return`<label${full?' class="full"':''}>${esc(l)}<select id="f_${k}">${opts(op,v)}</select></label>`;
+  if(t==='area')return`<label class="full">${esc(l)}<textarea id="f_${k}">${esc(v)}</textarea></label>`;
+  return`<label${full?' class="full"':''}>${esc(l)}<input id="f_${k}" type="${t||'text'}"${t==='number'?' step="any" inputmode="decimal"':''} value="${esc(v)}"></label>`;
+}).join('')+'</div>'}
+function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t==='check'?e.checked:t==='number'?num(e.value):e.value.trim()});return o}
+
+/* ---------- navigation ---------- */
+function nav(){
+  const lp=lowP().length+lowM().length,nw=S.orders.filter(o=>o.status==='New'||o.status==='Paid').length+WEB.pending;
+  $('#nav').innerHTML=VIEWS.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:'';return`<a href="#${k}" class="${k===view?'on':''}">${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('');
+}
+function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';shell();nav()}
+addEventListener('hashchange',route);
+
+const head=(t,sub,btns='')=>`<div class="head"><div><h1>${t}</h1>${sub?`<p class="mute" style="margin:6px 0 0">${sub}</p>`:''}</div><div class="tools">${btns}</div></div>`;
+const emptyBox=(t,s,btn)=>`<div class="card empty"><h3>${t}</h3><p>${s}</p>${btn||''}</div>`;
+
+function shell(){
+  const v=$('#view');
+  if(view==='overview')v.innerHTML=head('Good day, Coco and Lime',new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}),'<button class="pri" data-a="newOrder">New order</button><button data-a="batch">Pour a batch</button>')+'<div id="body"></div>';
+  if(view==='orders')v.innerHTML=head('Orders','Online, market, wholesale and custom sales in one list','<button data-a="importWeb">Import website orders</button><button class="pri" data-a="newOrder">New order</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search orders or customers" value="${esc(F.q||'')}"><select id="fch"><option value="">All channels</option>${opts(CH,F.ch)}</select><select id="fst"><option value="">Any status</option>${opts(STATUS,F.st)}</select></div><div id="body"></div>`;
+  if(view==='products')v.innerHTML=head('Products','Finished stock, prices and what each one costs you to make','<button data-a="batch">Pour a batch</button><button class="pri" data-a="newProduct">Add product</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search products or scents" value="${esc(F.q||'')}"><select id="fkind"><option value="">All types</option>${opts(KINDS.filter(k=>S.products.some(p=>p.kind===k)),F.kind)}</select></div><div id="body"></div>`;
+  if(view==='materials')v.innerHTML=head('Raw materials','Wax, oils, wicks, jars and packaging, with reorder alerts','<button class="pri" data-a="newMaterial">Add material</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search materials or suppliers" value="${esc(F.q||'')}"></div><div id="body"></div>`;
+  if(view==='customers')v.innerHTML=head('Customers','Contacts, loyalty points and order history','<button class="pri" data-a="newCustomer">Add customer</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search name, email, phone or business" value="${esc(F.q||'')}"><select id="fct"><option value="">All types</option>${opts(CTYPES,F.ct)}</select></div><div id="body"></div>`;
+  if(view==='stocktake')v.innerHTML=head('Stocktake','Type in what you actually have. Leave a box empty to keep the current count. Only changes are saved.')+`<div class="tabs" role="group" aria-label="What to count"><button class="sm" data-st="products" aria-pressed="${ST.tab==='products'}">Products</button><button class="sm" data-st="materials" aria-pressed="${ST.tab==='materials'}">Materials</button></div><div id="stbody"></div><div class="stbar"><span id="stcount" class="mute"></span><button class="ghost" id="stclear">Clear</button><button class="pri" id="stsave">Save counts</button></div>`;
+  if(view==='messages')messagesShell();
+  if(view==='setup')setupShell();
+  if(view==='stocktake')stocktakeInit();
+  const q=$('#q');if(q)q.oninput=()=>{F.q=q.value;refresh()};
+  [['fch','ch'],['fst','st'],['fct','ct'],['fkind','kind']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.onchange=()=>{F[k]=e.value;refresh()}});
+  refresh();
+}
+$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm})[t](id)}});
+$('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
+F.q='';
+const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),batch:id=>batchForm(id),
+  copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
+
+function refresh(){
+  nav();const b=$('#body');
+  if(view==='overview'&&b)b.innerHTML=webNotice()+overview();
+  if(view==='orders'&&b)b.innerHTML=webNotice()+ordersList();
+  if(view==='products'&&b)b.innerHTML=productsList();
+  if(view==='materials'&&b)b.innerHTML=materialsList();
+  if(view==='customers'&&b)b.innerHTML=customersList();
+  if(view==='messages')messagesRefresh();
+  if(view==='stocktake')stocktakeUpdate();
+  if(view==='setup'&&!$('#view').contains(document.activeElement))setupFill();
+}
+
+/* ---------- overview ---------- */
+function overview(){
+  if(!S.ready)return'<div class="card empty"><p>Loading your data…</p></div>';
+  const ym=today().slice(0,7),mo=S.orders.filter(o=>live(o)&&(o.date||'').startsWith(ym));
+  const total=mo.reduce((a,o)=>a+num(o.total),0);
+  const by=CH.map(c=>[c,mo.filter(o=>o.channel===c).reduce((a,o)=>a+num(o.total),0)]),max=Math.max(1,...by.map(x=>x[1]));
+  const members=S.customers.filter(c=>num(c.points)>0).length;
+  const lp=lowP(),lm=lowM();
+  const recent=[...S.orders].sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no)).slice(0,6);
+  const top=S.customers.map(c=>({c,...custStats(c.id)})).filter(x=>x.spent>0).sort((a,b)=>b.spent-a.spent).slice(0,5);
+  const todo=S.orders.filter(o=>o.status==='New'||o.status==='Paid'||o.status==='Packed');
+  if(!S.products.length&&!S.orders.length&&!S.materials.length)return emptyBox('Welcome to your HQ','Start by adding your raw materials, then your products and the recipe for each. Or load some sample data from Settings to look around first.','<div class="tools" style="justify-content:center"><a href="#materials"><button>Add materials</button></a><a href="#setup"><button class="ghost">Load sample data</button></a></div>');
+  return`<div class="kpis">
+   <div class="kpi hero"><small>Sales this month</small><b>${money(total)}</b></div>
+   <div class="kpi"><small>Orders this month</small><b>${mo.length}</b></div>
+   <div class="kpi"><small>Orders to fulfil</small><b>${todo.length}</b></div>
+   <div class="kpi"><small>Need restocking</small><b style="color:${lp.length+lm.length?'var(--warn)':'inherit'}">${lp.length+lm.length}</b></div>
+   <div class="kpi"><small>Loyalty members</small><b>${members}</b></div></div>
+  <div class="grid2">
+   <div class="card"><h2>This month by channel</h2>${by.map(([c,v])=>`<div class="bar"><span>${c}</span><div><span style="width:${v/max*100}%"></span></div><span class="num">${money(v)}</span></div>`).join('')}</div>
+   <div class="card"><h2>Running low <a href="#products" class="small" style="color:var(--lk)">Products</a></h2>${lp.length||lm.length?`<ul class="list">${lp.map(p=>`<li><span>${esc(p.name)} <span class="mute small">product</span></span><span class="tag w">${num(p.stock)} left</span></li>`).join('')}${lm.map(m=>`<li><span>${esc(m.name)} <span class="mute small">material</span></span><span class="tag w">${num(m.qty)} ${esc(m.unit)}</span></li>`).join('')}</ul>`:'<p class="mute">Everything is above its reorder level.</p>'}</div>
+   <div class="card"><h2>Recent orders <a href="#orders" class="small" style="color:var(--lk)">All orders</a></h2>${recent.length?`<ul class="list">${recent.map(o=>`<li><span>#${esc(o.no)} ${esc(o.customerName||'Walk-in')}<br><span class="mute small">${esc(o.channel)} · ${fmtDate(o.date)}</span></span><span class="num">${money(o.total)}<br><span class="tag${o.status==='Cancelled'?' w':''}">${esc(o.status)}</span></span></li>`).join('')}</ul>`:'<p class="mute">No orders yet.</p>'}</div>
+   <div class="card"><h2>Top customers</h2>${top.length?`<ul class="list">${top.map(x=>`<li><span>${esc(x.c.name)}<br><span class="mute small">${x.n} order${x.n===1?'':'s'} · ${num(x.c.points)} pts</span></span><span class="num">${money(x.spent)}</span></li>`).join('')}</ul>`:'<p class="mute">Customers appear here once they order.</p>'}</div>
+  </div>`;
+}
+
+/* ---------- orders ---------- */
+function ordersList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const q=(F.q||'').toLowerCase();
+  const rows=S.orders.filter(o=>(!F.ch||o.channel===F.ch)&&(!F.st||o.status===F.st)&&(!q||(String(o.no)+' '+(o.customerName||'')+' '+(o.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(q))).sort((a,b)=>(b.date+String(b.no).padStart(6,'0')).localeCompare(a.date+String(a.no).padStart(6,'0')));
+  if(!S.orders.length)return emptyBox('No orders yet','Record a sale from any channel. Stock comes off automatically and customers earn loyalty points.','<button class="pri" data-a="newOrder">New order</button>');
+  return`<div class="card"><table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Channel</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>${rows.map(o=>`<tr class="click" tabindex="0" data-open="o:${esc(o.id)}"><td><b>#${esc(o.no)}</b>${o.sample?' <span class="tag">sample</span>':''}</td><td>${fmtDate(o.date)}</td><td>${esc(o.customerName||'Walk-in')}</td><td>${esc(o.channel)}</td><td>${(o.items||[]).reduce((a,i)=>a+num(i.qty),0)}</td><td><span class="tag${o.status==='Cancelled'?' w':''}">${esc(o.status)}</span></td><td class="num">${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No orders match.</td></tr>'}</tbody></table></div>`;
+}
+function calcOrder(o){
+  const sub=(o.items||[]).reduce((a,i)=>a+num(i.qty)*num(i.price),0);
+  const red=o.redeemed?num(S.settings.reward):0;
+  const after=Math.max(0,sub-num(o.discount)-red);
+  const total=after+num(o.shipping);
+  const c=o.customerId||o._newCust;const earn=c&&(o.channel!=='Wholesale'||S.settings.wpoints)&&o.status!=='Cancelled'?Math.floor(after*num(S.settings.ppd)):0;
+  return{sub,red,total,earn};
+}
+function orderForm(id){
+  const old=id?S.orders.find(o=>o.id===id):null;
+  const o=old?JSON.parse(JSON.stringify(old)):{id:uid(),no:Math.max(1000,...S.orders.map(x=>num(x.no)))+1,date:today(),channel:'Online',status:'New',items:[],discount:0,shipping:0,customerId:'',notes:''};
+  if(!o.items.length)o.items.push({productId:'',qty:1,price:0});
+  const prods=S.products.filter(p=>p.active!==false||o.items.some(i=>i.productId===p.id));
+  const kinds=[...new Set(prods.map(p=>p.kind||'Other'))].sort((a,b)=>KINDS.indexOf(a)-KINDS.indexOf(b));
+  const pOpts=sel=>kinds.map(k=>`<optgroup label="${esc(k)}">${opts(prods.filter(p=>(p.kind||'Other')===k).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.id,p.name+(isPack(p)?'':' ('+num(p.stock)+' in stock)')]),sel)}</optgroup>`).join('');
+  const itemRow=i=>`<div class="row it"><select class="ip" aria-label="Product"><option value="">Choose product…</option>${pOpts(i.productId)}</select><input class="iq" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${esc(i.qty)}"><input class="ipr" type="number" step="any" inputmode="decimal" aria-label="Unit price" value="${esc(i.price)}"><button type="button" class="rm" aria-label="Remove line">✕</button></div>`;
+  const custOpts=[['','Walk-in / no customer'],['__new','+ New customer…'],...[...S.customers].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.id,c.name+(c.business?' ('+c.business+')':'')+' · '+num(c.points)+' pts'])];
+  openModal(old?'Order #'+o.no:'New order',`
+   <div class="fgrid">
+    <label>Date<input id="o_date" type="date" value="${esc(o.date)}"></label>
+    <label>Channel<select id="o_ch">${opts(CH,o.channel)}</select></label>
+    <label>Status<select id="o_st">${opts(STATUS,o.status)}</select></label>
+    <label class="full">Customer<select id="o_c">${opts(custOpts,o.customerId)}</select></label>
+   </div>
+   <div id="o_new" class="fgrid" style="display:none;margin-top:12px">
+    <label>Name<input id="n_name"></label><label>Email<input id="n_email" type="email"></label><label>Mobile<input id="n_phone" type="tel"></label>
+    <label class="chk full"><input type="checkbox" id="n_ok"> Happy to receive emails or texts about offers and rewards</label>
+   </div>
+   <div class="sect">Items</div>
+   <div class="row small mute" style="font-weight:600"><span>Product</span><span>Qty</span><span>Price each</span><span></span></div>
+   <div class="rows" id="items">${o.items.map(itemRow).join('')}</div>
+   <button type="button" class="sm ghost" id="addItem">+ Add item</button>
+   <div class="fgrid" style="margin-top:14px">
+    <label>Discount ($)<input id="o_disc" type="number" step="any" inputmode="decimal" value="${esc(o.discount||0)}"></label>
+    <label>Shipping ($)<input id="o_ship" type="number" step="any" inputmode="decimal" value="${esc(o.shipping||0)}"></label>
+    <label class="chk full" id="redWrap"><input type="checkbox" id="o_red"${o.redeemed?' checked':''}> <span id="redLbl"></span></label>
+    <label class="full">Notes (scent requests, delivery details, wedding date…)<textarea id="o_notes" style="min-height:70px">${esc(o.notes||'')}</textarea></label>
+   </div>
+   <div class="sum" id="osum"></div>`,
+  async()=>{
+    const n=gather();
+    if(!n.items.length){toast('Add at least one item');return false}
+    let newCust=null;
+    if(n.customerId==='__new'){
+      const name=$('#n_name').value.trim();if(!name){toast('Enter the new customer’s name');return false}
+      newCust={id:uid(),name,email:$('#n_email').value.trim(),phone:$('#n_phone').value.trim(),type:n.channel==='Wholesale'?'Wholesale':n.channel==='Custom'?'Custom':'Retail',consent:$('#n_ok').checked,points:0,created:today()};
+      n.customerId=newCust.id;
+    }
+    const cu=n.customerId?(newCust||C(n.customerId)):null;
+    n.customerName=cu?cu.name+(cu.business?' ('+cu.business+')':''):'';
+    n._newCust=!!newCust;const k=calcOrder(n);delete n._newCust;
+    n.total=+k.total.toFixed(2);n.points=k.earn;n.redeemed=n.redeemed?num(S.settings.threshold):0;
+    n.items=n.items.map(i=>{const p=P(i.productId);const x={...i,name:p?.name||i.name||'Item'};if(isPack(p))x.bundle=p.bundle;else delete x.bundle;return x});
+    n.tier=n.channel==='Wholesale'?curTier().t:0;
+    if(newCust)await save('customers',newCust);
+    await save('orders',n);
+    await applyChange(old,n,newCust);
+    toast(old?'Order updated':'Order #'+n.no+' saved'+(n.points?` · ${n.points} points earned`:''));
+  },{label:old?'Save order':'Save order',del:old?()=>confirmBox('Delete order #'+o.no+'? Its stock goes back on the shelf and loyalty points are reversed.',async()=>{await remove('orders',o.id);await applyChange(old,null);toast('Order deleted')}):null});
+
+  const items=$('#items');
+  function gather(){
+    return{...o,date:$('#o_date').value||today(),channel:$('#o_ch').value,status:$('#o_st').value,customerId:$('#o_c').value,discount:num($('#o_disc').value),shipping:num($('#o_ship').value),redeemed:$('#o_red').checked&&$('#redWrap').style.display!=='none',notes:$('#o_notes').value.trim(),
+      items:[...items.querySelectorAll('.it')].map(r=>({productId:r.querySelector('.ip').value,qty:num(r.querySelector('.iq').value),price:num(r.querySelector('.ipr').value)})).filter(i=>i.productId&&i.qty>0)};
+  }
+  function update(){
+    const cid=$('#o_c').value;$('#o_new').style.display=cid==='__new'?'grid':'none';
+    const cu=C(cid);
+    const avail=cu?num(cu.points)+(old&&old.customerId===cid&&old.status!=='Cancelled'?num(old.redeemed)-num(old.points):0):0;
+    const show=cu&&(avail>=num(S.settings.threshold)||(old&&old.redeemed&&old.customerId===cid));
+    $('#redWrap').style.display=show?'flex':'none';
+    $('#redLbl').textContent=`Redeem loyalty reward: ${money(S.settings.reward)} off (uses ${num(S.settings.threshold)} of ${cu?num(cu.points):0} points)`;
+    const n=gather();n._newCust=cid==='__new';const k=calcOrder(n);
+    const gst=S.settings.gst?k.total/11:0;
+    $('#osum').innerHTML=`<span>Subtotal</span><span class="num">${money(k.sub)}</span>${n.discount?`<span>Discount</span><span class="num">-${money(n.discount)}</span>`:''}${k.red?`<span>Loyalty reward</span><span class="num">-${money(k.red)}</span>`:''}${n.shipping?`<span>Shipping</span><span class="num">${money(n.shipping)}</span>`:''}<span class="t">Total</span><span class="t num">${money(k.total)}</span>${n.channel==='Wholesale'?(()=>{const c=curTier();return`<span class="small">Wholesale tier ${c.t}</span><span class="small num">${c.t<3?`${money((c.t===1?num(S.settings.t2):num(S.settings.t3))-c.base)} more for tier ${c.t+1}`:'best price'}</span>${c.base<num(S.settings.wmin)?`<span class="small" style="color:var(--warn);grid-column:1/-1">Below the ${money(S.settings.wmin)} wholesale minimum</span>`:''}`})():''}${S.settings.gst?`<span class="mute small">Includes GST</span><span class="mute small num">${money(gst)}</span>`:''}${k.earn?`<span class="mute small">Points earned</span><span class="small num" style="color:var(--lk)">+${k.earn}</span>`:''}`;
+  }
+  function curTier(){let base=0;items.querySelectorAll('.it').forEach(r=>{const p=P(r.querySelector('.ip').value);if(p)base+=num(r.querySelector('.iq').value)*wprice(p,1)});return{base,t:tierOf(base)}}
+  function setPrices(){const ch=$('#o_ch').value,t=curTier().t;items.querySelectorAll('.it').forEach(r=>{const p=P(r.querySelector('.ip').value);if(p)r.querySelector('.ipr').value=ch==='Wholesale'?wprice(p,t):num(p.price)});update()}
+  items.addEventListener('change',e=>{if(e.target.matches('.ip'))setPrices();else update()});
+  items.addEventListener('input',e=>{if(e.target.matches('.iq')&&$('#o_ch').value==='Wholesale')setPrices();else update()});
+  items.addEventListener('click',e=>{if(e.target.matches('.rm')){e.target.closest('.it').remove();setPrices()}});
+  $('#addItem').onclick=()=>{items.insertAdjacentHTML('beforeend',itemRow({productId:'',qty:1,price:0}));update()};
+  $('#o_ch').onchange=setPrices;
+  ['o_c','o_disc','o_ship','o_red','o_st'].forEach(i=>{$('#'+i).addEventListener('input',update);$('#'+i).addEventListener('change',update)});
+  update();
+}
+/* stock & points effects of an order change */
+async function applyChange(oldO,newO,newCust){
+  const dp={},dc={};
+  const eff=(o,s)=>{if(!o||o.status==='Cancelled')return;(o.items||[]).forEach(i=>{const b=i.bundle||(isPack(P(i.productId))?P(i.productId).bundle:null);if(b&&b.length)b.forEach(x=>dp[x.p]=(dp[x.p]||0)-s*num(i.qty)*num(x.q));else dp[i.productId]=(dp[i.productId]||0)-s*num(i.qty)});if(o.customerId)dc[o.customerId]=(dc[o.customerId]||0)+s*(num(o.points)-num(o.redeemed))};
+  eff(oldO,-1);eff(newO,1);
+  for(const [id,d] of Object.entries(dp)){const p=P(id);if(p&&d)await save('products',{...p,stock:num(p.stock)+d})}
+  for(const [id,d] of Object.entries(dc)){const c=newCust&&newCust.id===id?newCust:C(id);if(c&&d)await save('customers',{...c,points:Math.max(0,num(c.points)+d)})}
+}
+
+/* ---------- website orders (Stripe) ---------- */
+const parsePayload=r=>{let p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch{}}if((!p||typeof p!=='object')&&r&&Array.isArray(r.content)){const t=r.content.find(c=>c.type==='text');if(t)try{p=JSON.parse(t.text)}catch{}}return p};
+const localDate=ts=>{const d=new Date(ts*1000);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const WEB={pending:0,checked:0};
+async function stripeMcp(){
+  if(!SB)return null;
+  const post=async body=>{const {data:{session}}=await SB.auth.getSession();if(!session)throw Object.assign(new Error('Please sign in again.'),{code:'auth'});
+    const r=await fetch('/.netlify/functions/hq-stripe',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('error '+r.status)),{code:r.status});return j};
+  return{callTool:async(server,tool,input)=>{
+    if(tool==='list_available_accounts_or_orgs'){const j=await post({op:'sessions',params:{limit:1}});return{payload:{accounts:[{stripe_context:'site',livemode:!!j.livemode}]}}}
+    if(input?.stripe_api_operation_id==='GetCheckoutSessions')return{payload:await post({op:'sessions',params:input.parameters})};
+    if(input?.stripe_api_operation_id==='GetCheckoutSessionsSessionLineItems')return{payload:await post({op:'lineitems',id:input.parameters.id})};
+    throw new Error('Not supported')}};
+}
+async function stripeCtx(mcp){
+  const call=async(tool,input)=>parsePayload(await mcp.callTool('Stripe',tool,input));
+  const acc=await call('list_available_accounts_or_orgs',{});
+  const a=(acc?.accounts||[]).find(x=>x.livemode)||(acc?.accounts||[])[0];
+  return a?{call,ctx:{stripe_context:a.stripe_context,livemode:!!a.livemode}}:null;
+}
+async function checkNewWebOrders(){
+  if(!S.ready)return;
+  try{
+    const mcp=await stripeMcp();if(!mcp)return;
+    const sc=await stripeCtx(mcp);if(!sc)return;
+    const r=await sc.call('stripe_api_read',{...sc.ctx,stripe_api_operation_id:'GetCheckoutSessions',parameters:{status:'complete',limit:30}});
+    const seen=new Set(S.orders.map(o=>o.stripeId).filter(Boolean));
+    WEB.pending=(r?.data||[]).filter(s=>!seen.has(s.id)&&s.payment_status==='paid'&&s.metadata?.source==='website').length;
+    WEB.checked=Date.now();refresh();
+    if(WEB.pending)toast(WEB.pending+' new website order'+(WEB.pending===1?'':'s')+' to import');
+  }catch(e){}
+}
+function webNotice(){return WEB.pending?`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--ink)"><span><b>${WEB.pending} new website order${WEB.pending===1?'':'s'}</b> paid and waiting to be imported.</span><button class="pri" data-a="importWeb">Import now</button></div>`:''}
+async function importWebOrders(){
+  openModal('Import website orders','<div id="imp"><p>Checking Stripe for new paid orders…</p></div>',null);
+  const out=t=>{const e=$('#imp');if(e)e.innerHTML=t};
+  if(!S.ready){out('<p>Still loading your data. Try again in a moment.</p>');return}
+  let mcp=null;try{mcp=await stripeMcp()}catch{}
+  if(!mcp){out('<p>HQ can’t reach Stripe right now. Sign out and back in, then try again.</p>');return}
+  const call=async(tool,input)=>parsePayload(await mcp.callTool('Stripe',tool,input));
+  try{
+    const acc=await call('list_available_accounts_or_orgs',{});
+    const a=(acc?.accounts||[]).find(x=>x.livemode)||(acc?.accounts||[])[0];
+    if(!a){out('<p>Stripe didn’t answer. Check the Stripe key in Netlify and try again.</p>');return}
+    const ctx={stripe_context:a.stripe_context,livemode:!!a.livemode};
+    const seen=new Set(S.orders.map(o=>o.stripeId).filter(Boolean));
+    let sessions=[],after=null;
+    for(let page=0;page<3;page++){
+      const r=await call('stripe_api_read',{...ctx,stripe_api_operation_id:'GetCheckoutSessions',parameters:{status:'complete',limit:100,...(after?{starting_after:after}:{})}});
+      const d=r?.data||[];sessions.push(...d);
+      if(!r?.has_more||!d.length||d.some(s=>seen.has(s.id)))break;after=d[d.length-1].id;
+    }
+    const fresh=sessions.filter(s=>!seen.has(s.id)&&s.payment_status==='paid'&&(s.metadata?.source==='website')).sort((x,y)=>x.created-y.created);
+    if(!fresh.length){WEB.pending=0;nav();out(`<p><b>You’re up to date.</b> No new paid website orders${a.livemode?'':' (test mode)'}.</p>`);return}
+    let n=0,no=Math.max(1000,...S.orders.map(o=>num(o.no))),pts=0;const notes=[];
+    for(const s of fresh){
+      out(`<p>Importing ${n+1} of ${fresh.length}…</p>`);
+      const li=await call('stripe_api_read',{...ctx,stripe_api_operation_id:'GetCheckoutSessionsSessionLineItems',parameters:{id:s.id,limit:100,expand:['data.price.product']}});
+      const items=(li?.data||[]).map(x=>{const pid=x.price?.product?.metadata?.hq_id||'';const p=P(pid);const qty=num(x.quantity)||1;return{productId:p?pid:'',name:p?p.name:(x.description||'Website item'),qty,price:+(num(x.price?.unit_amount)/100||num(x.amount_total)/100/qty).toFixed(2)}});
+      const cd=s.customer_details||{};const email=(cd.email||'').trim();
+      let cust=email?S.customers.find(c=>(c.email||'').toLowerCase()===email.toLowerCase()):null,newCust=null;
+      if(!cust&&(email||cd.name)){newCust={id:uid(),name:cd.name||email,email,phone:cd.phone||'',type:'Retail',consent:false,points:0,created:localDate(s.created),notes:'Added from a website order'};await save('customers',newCust);S.customers.push(newCust);cust=newCust}
+      const ship=num(s.shipping_cost?.amount_total??s.total_details?.amount_shipping)/100;
+      const sd=s.collected_information?.shipping_details||s.shipping_details;const ad=sd?.address;
+      const addr=ad?[sd.name,ad.line1,ad.line2,[ad.city,ad.state,ad.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
+      const pickup=s.metadata?.delivery==='pickup';
+      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:0,shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,
+        notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
+      if(!o.items.length&&items.length)o.items=items.map(i=>({...i,productId:''}));
+      o.total=+(num(s.amount_total)/100).toFixed(2);
+      const sub=o.items.reduce((t,i)=>t+num(i.qty)*num(i.price),0);
+      o.points=cust?Math.floor(sub*num(S.settings.ppd)):0;pts+=o.points;
+      o.items=o.items.map(i=>({productId:i.productId,name:i.name,qty:i.qty,price:i.price}));
+      await save('orders',o);await applyChange(null,{...o,items:o.items.filter(i=>i.productId)},newCust);
+      if(items.some(i=>!i.productId))notes.push('#'+o.no);n++;
+    }
+    WEB.pending=0;nav();
+    out(`<p><b>Imported ${n} website order${n===1?'':'s'}.</b> Stock has been taken off and ${pts} loyalty point${pts===1?'':'s'} added.</p>${notes.length?`<p class="note">Some items in ${notes.join(', ')} didn’t match an HQ product, so their stock wasn’t changed. Check the order notes.</p>`:''}<p class="mute small">They’re marked Paid. Change them to Packed or Shipped as you send them.</p>`);
+  }catch(e){
+    const c=e?.code||'';
+    out(`<p>Stripe didn’t answer${c?` (${esc(c)})`:''}. ${esc(e?.message||'Please try again in a minute.')}</p>`);
+  }
+}
+
+/* ---------- products ---------- */
+function productsList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  if(!S.products.length)return emptyBox('No products yet','Add each candle and diffuser with its price and recipe. The recipe lets the app take raw materials off when you pour a batch, and work out your cost per item.','<button class="pri" data-a="newProduct">Add product</button>');
+  const q=(F.q||'').toLowerCase();
+  const rows=S.products.filter(p=>(!F.kind||p.kind===F.kind)&&(!q||[p.name,p.scent,p.kind,p.sku].join(' ').toLowerCase().includes(q))).sort((a,b)=>(KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind))||a.name.localeCompare(b.name));
+  return`<div class="card"><table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="num">In stock</th><th class="num">Price</th><th class="num">Wholesale T1 / T2 / T3</th><th class="num">Cost to make</th><th class="num">Margin</th><th></th></tr></thead><tbody>${rows.map(p=>{const c=unitCost(p),low=lowFlag(p.stock,p.reorder),pk=isPack(p);return`<tr class="click" tabindex="0" data-open="p:${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.size?` <span class="mute">${esc(p.size)}</span>`:''}${p.active===false?' <span class="tag">hidden</span>':''}${p.sample?' <span class="tag">sample</span>':''}</td><td>${esc(p.kind)}</td><td class="num">${pk?'<span class="mute small">package</span>':`<span class="tag${low?' w':''}">${num(p.stock)}</span>`}</td><td class="num">${money(p.price)}</td><td class="num small">${pk?money(p.wholesale||p.price):num(p.wholesale)?[1,2,3].map(t=>money(wprice(p,t))).join(' / '):'–'}</td><td class="num">${c?money(c):'–'}</td><td class="num">${c&&num(p.price)?Math.round((1-c/num(p.price))*100)+'%':'–'}</td><td>${pk?'':`<button class="sm" data-a="batch" data-id="${esc(p.id)}">Pour</button>`}</td></tr>`}).join('')||'<tr><td colspan="8" class="mute">No products match.</td></tr>'}</tbody></table></div><p class="mute small">Cost to make comes from each product’s recipe, your material costs and any other per-item costs (like shipping and handling). It doesn’t include your time. Margin is against the retail price.</p>`;
+}
+const PSPEC=[['name','Product name','text',0,1],['kind','Type','select',KINDS],['scent','Scent','text'],['size','Size','text'],['sku','SKU / code','text'],['price','Retail price / RRP ($)','number'],['wholesale','Wholesale tier 1 ($)','number'],['w2','Wholesale tier 2 ($)','number'],['w3','Wholesale tier 3 ($)','number'],['overhead','Other costs per item ($)','number'],['stock','In stock','number'],['reorder','Alert me at (0 = off)','number'],['active','Available to sell','check',0,1]];
+function productForm(id){
+  const old=id?P(id):null;
+  const p=old?{...old}:{id:uid(),kind:'Medium tin',active:true,recipe:[],bundle:[],stock:0,reorder:5};
+  const brow=b=>`<div class="row r3 br"><select class="bp" aria-label="Product in package"><option value="">Choose product…</option>${opts(S.products.filter(x=>x.id!==p.id&&!isPack(x)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name]),b.p)}</select><input class="bq" type="number" step="1" min="0" inputmode="numeric" aria-label="How many" value="${esc(b.q)}"><button type="button" class="bx" aria-label="Remove">✕</button></div>`;
+  const rrow=r=>`<div class="row r3 rr"><select class="rm_" aria-label="Material"><option value="">Choose material…</option>${opts(S.materials.map(m=>[m.id,m.name+' ('+m.unit+')']),r.m)}</select><input class="rq" type="number" step="any" inputmode="decimal" aria-label="Amount per item" value="${esc(r.q)}"><button type="button" class="rx" aria-label="Remove">✕</button></div>`;
+  openModal(old?old.name:'Add product',fields(PSPEC,p)+`<div class="sect">Recipe for one item</div><p class="mute small" style="margin:0">e.g. 270 g soy wax, 27 ml fragrance oil, 1 wick, 1 jar, 1 label.${S.materials.length?'':' Add your raw materials first to build recipes.'}</p><div class="rows" id="rec">${(p.recipe||[]).map(rrow).join('')}</div><button type="button" class="sm ghost" id="addR"${S.materials.length?'':' disabled'}>+ Add material</button><div class="sect">Package contents</div><p class="mute small" style="margin:0">Only for packages and kits, e.g. 6 × Caramel Vanilla diffusers. Selling a package takes these items out of stock.</p><div class="rows" id="bun">${(p.bundle||[]).map(brow).join('')}</div><button type="button" class="sm ghost" id="addB">+ Add item to package</button><p class="mute small">Other costs per item covers things that aren’t stock, like shipping and handling.</p><div class="note" id="costNote"></div>`,
+  async()=>{const n={...p,...read(PSPEC)};if(!n.name){toast('Give the product a name');return false}n.recipe=gatherR();n.bundle=gatherB();await save('products',n);toast('Product saved')},
+  {del:old?()=>confirmBox('Delete '+old.name+'? Past orders keep their details.',async()=>{await remove('products',old.id);toast('Product deleted')}):null});
+  const rec=$('#rec');
+  const gatherR=()=>[...rec.querySelectorAll('.rr')].map(r=>({m:r.querySelector('.rm_').value,q:num(r.querySelector('.rq').value)})).filter(r=>r.m&&r.q>0);
+  const bun=$('#bun');const gatherB=()=>[...bun.querySelectorAll('.br')].map(r=>({p:r.querySelector('.bp').value,q:num(r.querySelector('.bq').value)})).filter(b=>b.p&&b.q>0);
+  const pct=(c,v)=>v?Math.round((1-c/v)*100)+'%':'–';
+  const cost=()=>{const b=gatherB(),c=unitCost(b.length?{bundle:b}:{recipe:gatherR(),overhead:num($('#f_overhead').value)}),pr=num($('#f_price').value);$('#costNote').innerHTML=c?`Costs <b>${money(c)}</b> to make. Margin at RRP <b>${pct(c,pr)}</b> · tier 1 <b>${pct(c,num($('#f_wholesale').value))}</b> · tier 2 <b>${pct(c,num($('#f_w2').value))}</b> · tier 3 <b>${pct(c,num($('#f_w3').value))}</b>`:'Add a recipe to see your cost and margin.'};
+  [rec,bun].forEach(x=>{x.addEventListener('input',cost);x.addEventListener('change',cost)});['f_price','f_wholesale','f_w2','f_w3','f_overhead'].forEach(i=>$('#'+i).oninput=cost);
+  bun.addEventListener('click',e=>{if(e.target.matches('.bx')){e.target.closest('.br').remove();cost()}});
+  $('#addB').onclick=()=>{bun.insertAdjacentHTML('beforeend',brow({p:'',q:6}));cost()};
+  rec.addEventListener('click',e=>{if(e.target.matches('.rx')){e.target.closest('.rr').remove();cost()}});
+  $('#addR').onclick=()=>{rec.insertAdjacentHTML('beforeend',rrow({m:'',q:''}));cost()};
+  cost();
+}
+function batchForm(pid){
+  const list=S.products.filter(p=>p.active!==false&&!isPack(p)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length){toast('Add a product first');return}
+  openModal('Pour a batch',`<div class="fgrid"><label class="full">Product<select id="b_p">${opts(list.map(p=>[p.id,p.name+(p.size?' · '+p.size:'')]),pid||list[0].id)}</select></label><label>How many?<input id="b_n" type="number" min="1" step="1" inputmode="numeric" value="12"></label></div><div class="sect">Materials used</div><div id="b_use"></div>`,
+  async()=>{const p=P($('#b_p').value),n=num($('#b_n').value);if(!p||n<=0){toast('Enter how many you made');return false}
+    await save('products',{...p,stock:num(p.stock)+n});
+    for(const r of p.recipe||[]){const m=M(r.m);if(m)await save('materials',{...m,qty:+(num(m.qty)-num(r.q)*n).toFixed(3)})}
+    toast(`Added ${n} × ${p.name} to stock`)},{label:'Add to stock'});
+  const upd=()=>{const p=P($('#b_p').value),n=num($('#b_n').value);const rec=p?.recipe||[];
+    $('#b_use').innerHTML=rec.length?`<table><thead><tr><th>Material</th><th class="num">Needed</th><th class="num">On hand</th></tr></thead><tbody>${rec.map(r=>{const m=M(r.m);const need=num(r.q)*n,have=m?num(m.qty):0;return`<tr><td>${esc(m?.name||'Missing material')}</td><td class="num">${+need.toFixed(2)} ${esc(m?.unit||'')}</td><td class="num"><span class="tag${have<need?' w':''}">${+have.toFixed(2)}</span></td></tr>`}).join('')}</tbody></table><p class="mute small">Batch cost ${money(unitCost(p)*n)}</p>`:'<p class="mute">This product has no recipe, so only the stock count changes. Add a recipe on the product to track materials.</p>'};
+  $('#b_p').onchange=upd;$('#b_n').oninput=upd;upd();
+}
+
+/* ---------- materials ---------- */
+function materialsList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  if(!S.materials.length)return emptyBox('No raw materials yet','Add your wax, fragrance oils, wicks, jars, reeds and packaging. Set an alert level and they’ll show on the overview when it’s time to reorder.','<button class="pri" data-a="newMaterial">Add material</button>');
+  const q=(F.q||'').toLowerCase();
+  const rows=S.materials.filter(m=>!q||[m.name,m.cat,m.supplier].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.cat+a.name).localeCompare(b.cat+b.name));
+  return`<div class="card"><table class="stack"><thead><tr><th>Material</th><th>Category</th><th class="num">On hand</th><th class="num">Alert at</th><th class="num">Cost per unit</th><th>Supplier</th></tr></thead><tbody>${rows.map(m=>{const low=lowFlag(m.qty,m.reorder);return`<tr class="click" tabindex="0" data-open="m:${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.sample?' <span class="tag">sample</span>':''}</td><td>${esc(m.cat)}</td><td class="num"><span class="tag${low?' w':''}">${+num(m.qty).toFixed(2)} ${esc(m.unit)}</span></td><td class="num">${num(m.reorder)} ${esc(m.unit)}</td><td class="num">$${num(m.cost).toFixed(4).replace(/0{1,2}$/,'')}/${esc(m.unit)}</td><td>${esc(m.supplier)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No materials match.</td></tr>'}</tbody></table></div>`;
+}
+const MSPEC=[['name','Material name','text',0,1],['cat','Category','select',MCATS],['unit','Measured in','select',UNITS],['qty','On hand','number'],['reorder','Alert me at (0 = off)','number'],['cost','Cost per unit ($)','number'],['supplier','Supplier','text'],['notes','Notes (product code, lead time…)','area']];
+function materialForm(id){
+  const old=id?M(id):null;const m=old?{...old}:{id:uid(),cat:'Wax',unit:'g',qty:0,reorder:0,cost:0};
+  openModal(old?old.name:'Add material',fields(MSPEC,m)+`<div class="sect">Received a delivery?</div><div class="fgrid"><label>Amount received<input id="m_add" type="number" step="any" inputmode="decimal" placeholder="0"></label><label>Total paid ($)<input id="m_paid" type="number" step="any" inputmode="decimal" placeholder="optional"></label></div><p class="mute small">The amount is added to what’s on hand. If you enter what you paid, the cost per unit updates too.</p><p class="note">Tip: buy wax by the kilo? Track it in grams and enter the price per gram (e.g. $0.012) so recipes are easy.</p>`,
+  async()=>{const n={...m,...read(MSPEC)};if(!n.name){toast('Give the material a name');return false}const add=num($('#m_add').value),paid=num($('#m_paid').value);if(add){if(paid)n.cost=+(paid/add).toFixed(5);n.qty=+(n.qty+add).toFixed(3)}await save('materials',n);toast(add?'Delivery added':'Material saved')},
+  {del:old?()=>confirmBox('Delete '+old.name+'? It will be removed from product recipes’ costings.',async()=>{await remove('materials',old.id);toast('Material deleted')}):null});
+}
+
+/* ---------- customers ---------- */
+function customersList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  if(!S.customers.length)return emptyBox('No customers yet','Add customers here, or create them on the spot when you record an order.','<button class="pri" data-a="newCustomer">Add customer</button>');
+  const q=(F.q||'').toLowerCase(),th=num(S.settings.threshold);
+  const rows=S.customers.filter(c=>(!F.ct||c.type===F.ct)&&(!q||[c.name,c.email,c.phone,c.business].join(' ').toLowerCase().includes(q))).map(c=>({c,...custStats(c.id)})).sort((a,b)=>b.spent-a.spent||a.c.name.localeCompare(b.c.name));
+  return`<div class="card"><table class="stack"><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th class="num">Points</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th></tr></thead><tbody>${rows.map(({c,n,spent,last})=>`<tr class="click" tabindex="0" data-open="c:${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.business?`<br><span class="mute small">${esc(c.business)}</span>`:''}${c.sample?' <span class="tag">sample</span>':''}</td><td class="small">${esc(c.email)}${c.email&&c.phone?'<br>':''}${esc(c.phone)}</td><td>${esc(c.type)}${c.consent?'':' <span class="mute small">· no marketing</span>'}</td><td class="num">${num(c.points)>=th?`<span class="tag">${num(c.points)} · reward ready</span>`:num(c.points)}</td><td class="num">${n}</td><td class="num">${money(spent)}</td><td>${last?fmtDate(last):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No customers match.</td></tr>'}</tbody></table></div>`;
+}
+const CSPEC=[['name','Name','text',0,1],['email','Email','email'],['phone','Mobile','tel'],['type','Customer type','select',CTYPES],['business','Business name (wholesale)','text'],['address','Address','text',0,1],['birthday','Birthday (optional)','date'],['points','Loyalty points','number'],['consent','Happy to receive emails or texts about offers and rewards','check',0,1],['notes','Notes (favourite scents, store details…)','area']];
+function customerForm(id){
+  const old=id?C(id):null;const c=old?{...old}:{id:uid(),type:'Retail',points:0,consent:false,created:today()};
+  const st=old?custStats(old.id):null;
+  const hist=old?S.orders.filter(o=>o.customerId===old.id).sort((a,b)=>b.date.localeCompare(a.date)):[];
+  openModal(old?old.name:'Add customer',(old?`<div class="kpis" style="margin-bottom:14px"><div class="kpi"><small>Spent</small><b>${money(st.spent)}</b></div><div class="kpi"><small>Orders</small><b>${st.n}</b></div><div class="kpi"><small>Points</small><b>${num(old.points)}</b></div></div>`:'')+fields(CSPEC,c)+(hist.length?`<div class="sect">Order history</div><ul class="list">${hist.map(o=>`<li><span>#${esc(o.no)} · ${fmtDate(o.date)} · ${esc(o.channel)}<br><span class="mute small">${esc((o.items||[]).map(i=>i.qty+'× '+i.name).join(', '))}</span></span><span class="num">${money(o.total)}</span></li>`).join('')}</ul>`:''),
+  async()=>{const n={...c,...read(CSPEC)};if(!n.name){toast('Enter a name');return false}await save('customers',n);
+    for(const o of S.orders.filter(o=>o.customerId===n.id)){const nm=n.name+(n.business?' ('+n.business+')':'');if(o.customerName!==nm)await save('orders',{...o,customerName:nm})}
+    toast('Customer saved')},
+  {del:old?()=>confirmBox('Delete '+old.name+'? Their past orders stay, without the link to this customer.',async()=>{await remove('customers',old.id);toast('Customer deleted')}):null});
+}
+
+/* ---------- stocktake ---------- */
+const ST={tab:'products',v:{}};
+function stItems(){
+  if(ST.tab==='materials')return S.materials.map(m=>({id:'m:'+m.id,doc:m,col:'materials',field:'qty',unit:m.unit,group:m.cat||'Other',name:m.name}));
+  return S.products.filter(p=>!isPack(p)).map(p=>({id:'p:'+p.id,doc:p,col:'products',field:'stock',unit:'',group:p.kind||'Other',name:p.name,scent:p.scent||''}));
+}
+function stocktakeRender(){
+  const b=$('#stbody');if(!b)return;
+  if(!S.ready){b.innerHTML='<p class="mute">Loading…</p>';return}
+  const items=stItems();
+  if(!items.length){b.innerHTML=emptyBox('Nothing to count yet','Add '+ST.tab+' first.');return}
+  const cell=it=>`<input type="number" inputmode="decimal" step="any" min="0" data-k="${esc(it.id)}" aria-label="${esc(it.name)}" value="${esc(ST.v[it.id]??'')}"><span class="cur" data-cur="${esc(it.id)}"></span>`;
+  if(ST.tab==='products'){
+    const kinds=KINDS.filter(k=>items.some(i=>i.group===k&&i.scent));
+    const scents=[...new Set(items.filter(i=>i.scent&&kinds.includes(i.group)).map(i=>i.scent))].sort();
+    const grid=`<div class="card scroll" style="padding:0"><table class="stk"><thead><tr><th>Fragrance</th>${kinds.map(k=>`<th class="num">${esc(k)}</th>`).join('')}</tr></thead><tbody>${scents.map(s=>`<tr><td><b>${esc(s)}</b></td>${kinds.map(k=>{const it=items.find(i=>i.group===k&&i.scent===s);return`<td>${it?cell(it):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const rest=items.filter(i=>!i.scent||!kinds.includes(i.group));
+    b.innerHTML=grid+(rest.length?`<div class="card" style="margin-top:14px"><h2>Other products</h2><table class="stk"><tbody>${rest.map(it=>`<tr><td>${esc(it.name)}</td><td>${cell(it)}</td></tr>`).join('')}</tbody></table></div>`:'');
+  }else{
+    const groups=[...new Set(items.map(i=>i.group))].sort((a,b)=>MCATS.indexOf(a)-MCATS.indexOf(b));
+    b.innerHTML=groups.map(g=>`<div class="card" style="margin-bottom:14px"><h2>${esc(g)}</h2><table class="stk" style="width:100%"><tbody>${items.filter(i=>i.group===g).sort((a,b)=>a.name.localeCompare(b.name)).map(it=>`<tr><td>${esc(it.name)} <span class="mute small">${esc(it.unit)}</span></td><td style="text-align:right">${cell(it)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+  }
+  stocktakeUpdate();
+}
+function stChanges(){
+  const map=Object.fromEntries(stItems().map(i=>[i.id,i]));
+  return Object.entries(ST.v).filter(([k,v])=>v!==''&&map[k]&&num(v)!==num(map[k].doc[map[k].field])).map(([k,v])=>({it:map[k],val:num(v)}));
+}
+function stocktakeUpdate(){
+  if(!$('#stbody'))return;
+  const map=Object.fromEntries(stItems().map(i=>[i.id,i]));
+  document.querySelectorAll('[data-cur]').forEach(e=>{const it=map[e.dataset.cur];if(!it)return;const v=ST.v[it.id];const c=+num(it.doc[it.field]).toFixed(2);e.textContent=v!==undefined&&v!==''&&num(v)!==c?'was '+c:'now '+c});
+  document.querySelectorAll('#stbody input[data-k]').forEach(i=>{const it=map[i.dataset.k];if(it){i.classList.toggle('ch',i.value!==''&&num(i.value)!==num(it.doc[it.field]))}});
+  const n=stChanges().length,all=Object.values(ST.v).filter(v=>v!=='').length;
+  $('#stcount').textContent=n?n+' change'+(n===1?'':'s')+' to save':(all?'Counts match what HQ has':'No changes yet');
+  $('#stsave').disabled=!n;
+}
+function stocktakeInit(){
+  stocktakeRender();
+  const v=$('#view');
+  v.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.st;v.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));stocktakeRender()});
+  $('#stbody').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){ST.v[k]=e.target.value;stocktakeUpdate()}});
+  $('#stbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k){e.preventDefault();const all=[...document.querySelectorAll('#stbody input[data-k]')];const td=e.target.closest('td'),tr=td.closest('tr'),ci=[...tr.children].indexOf(td);let nx=tr.nextElementSibling?.children[ci]?.querySelector('input');if(!nx)nx=all[all.indexOf(e.target)+1];nx?.focus();nx?.select?.()}});
+  $('#stclear').onclick=()=>{ST.v={};stocktakeRender()};
+  $('#stsave').onclick=async()=>{
+    const ch=stChanges();if(!ch.length)return;
+    const b=$('#stsave');b.disabled=true;b.textContent='Saving…';let ok=0;
+    try{for(const {it,val} of ch){await save(it.col,{...it.doc,[it.field]:val,counted:today()});delete ST.v[it.id];ok++}toast('Saved '+ok+' count'+(ok===1?'':'s'))}
+    catch(e){toast('Saved '+ok+' of '+ch.length+'. Try saving again.')}
+    b.textContent='Save counts';stocktakeRender();
+  };
+}
+
+/* ---------- messages ---------- */
+const TPL={
+ 'Reward ready':{s:'You’ve earned a reward at Coco and Lime',b:'Hi {first},\n\nThank you for being part of the Coco and Lime family! You now have {points} loyalty points, which means {reward} off your next order. Just mention it at checkout or at our next market.\n\nWarmly,\nCoco and Lime'},
+ 'New scent':{s:'A new scent has arrived',b:'Hi {first},\n\nWe’ve just poured a brand new scent and you’re one of the first to hear about it. It’s available now online and at our next market.\n\nWarmly,\nCoco and Lime'},
+ 'Market this weekend':{s:'Come and see us this weekend',b:'Hi {first},\n\nWe’ll be at the market this weekend with the full range of candles and reed diffusers. Come and say hello. You currently have {points} loyalty points.\n\nCoco and Lime'},
+ 'Thank you':{s:'Thank you for your order',b:'Hi {first},\n\nThank you so much for your recent order. We hope you love it! You earned points with this purchase and now have {points} in total.\n\nCoco and Lime'},
+ 'Wholesale restock':{s:'Time to restock?',b:'Hi {first},\n\nJust checking in to see if your shelves need a top-up before the busy season. Reply with your order and we’ll get it poured and packed.\n\nThanks,\nCoco and Lime'}
+};
+function messagesShell(){
+  $('#view').innerHTML=head('Messages','Email or text your customers and loyalty members')+`
+  <div class="msg">
+   <div class="card">
+    <div class="fgrid">
+     <label>Send to<select id="g_seg">${opts([['all','Everyone who opted in'],['reward','Loyalty reward ready'],['members','Loyalty members (any points)'],['Retail','Retail customers'],['Wholesale','Wholesale customers'],['Custom','Custom-order customers'],['lapsed','No order in 90+ days'],['birthday','Birthday this month'],['product','Bought a particular product']],F.seg||'all')}</select></label>
+     <label>Send by<select id="g_ch">${opts([['email','Email'],['sms','Text message (SMS)']],F.mch||'email')}</select></label>
+     <label class="full" id="g_pw" style="display:none">Product<select id="g_p">${opts(S.products.map(p=>[p.id,p.name]),F.mp)}</select></label>
+     <label class="full" id="g_sw">Subject<input id="g_subj" value="${esc(F.subj??TPL['Reward ready'].s)}"></label>
+     <label class="full">Message<textarea id="g_body" style="min-height:200px">${esc(F.body??TPL['Reward ready'].b)}</textarea></label>
+    </div>
+    <p class="mute small" style="margin:6px 0">Starting points:</p>
+    <div class="chips">${Object.keys(TPL).map(k=>`<button type="button" class="sm ghost" data-tpl="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    <p class="mute small">Use {first}, {points} and {reward} to personalise each message.</p>
+   </div>
+   <div><div class="card" style="margin-bottom:16px"><h2>Preview</h2><div class="preview" id="g_prev"></div></div><div class="card"><h2 id="g_cnt">Recipients</h2><div id="g_tools" class="tools" style="margin-bottom:10px"></div><div class="rcp" id="g_list"></div><p class="note small">Only customers who agreed to marketing are included. Australian spam law needs that consent, plus your business name and an easy way to opt out. The app adds an opt-out line for you.</p></div></div>
+  </div>`;
+  ['g_seg','g_ch','g_p','g_subj','g_body'].forEach(i=>$('#'+i).addEventListener('input',()=>{F.seg=$('#g_seg').value;F.mch=$('#g_ch').value;F.mp=$('#g_p').value;F.subj=$('#g_subj').value;F.body=$('#g_body').value;messagesRefresh()}));
+  $('#view').querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.tpl];$('#g_subj').value=F.subj=t.s;$('#g_body').value=F.body=t.b;messagesRefresh()});
+}
+function recipients(){
+  const seg=$('#g_seg').value,ch=$('#g_ch').value,th=num(S.settings.threshold),m=String(new Date().getMonth()+1).padStart(2,'0');
+  return S.customers.filter(c=>c.consent&&(ch==='email'?c.email:c.phone)).filter(c=>{
+    if(seg==='reward')return num(c.points)>=th;if(seg==='members')return num(c.points)>0;
+    if(CTYPES.includes(seg))return c.type===seg;if(seg==='lapsed')return daysAgo(custStats(c.id).last)>=90;
+    if(seg==='birthday')return(c.birthday||'').slice(5,7)===m;
+    if(seg==='product'){const pid=$('#g_p').value;return S.orders.some(o=>o.customerId===c.id&&live(o)&&(o.items||[]).some(i=>i.productId===pid))}
+    return true}).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function personal(t,c){return t.replace(/\{first\}/g,first(c?.name)).replace(/\{points\}/g,num(c?.points)).replace(/\{reward\}/g,money(S.settings.reward))}
+function messagesRefresh(){
+  if(!$('#g_seg'))return;
+  const ch=$('#g_ch').value,sms=ch==='sms';
+  $('#g_pw').style.display=$('#g_seg').value==='product'?'flex':'none';$('#g_sw').style.display=sms?'none':'flex';
+  if(!$('#g_p').options.length&&S.products.length)$('#g_p').innerHTML=opts(S.products.map(p=>[p.id,p.name]));
+  const list=recipients(),biz=S.settings.business||'Coco and Lime';
+  const foot=sms?`\n${biz}: reply STOP to opt out`:`\n\n—\nYou’re receiving this because you signed up with ${biz}. Reply “unsubscribe” and we’ll remove you.`;
+  const body=c=>personal($('#g_body').value,c)+foot;
+  const ex=list[0]||{name:'Sam Citizen',points:120};
+  $('#g_prev').textContent=(sms?'':'Subject: '+personal($('#g_subj').value,ex)+'\n\n')+body(ex);
+  if(sms){const len=body(ex).length;$('#g_prev').insertAdjacentHTML('beforeend',`<div class="mute small" style="margin-top:8px">${len} characters · about ${Math.ceil(len/153)} SMS each</div>`)}
+  $('#g_cnt').textContent=list.length+' recipient'+(list.length===1?'':'s');
+  const all=list.map(c=>sms?c.phone:c.email).join(sms?', ':'; ');
+  $('#g_tools').innerHTML=list.length?`<button class="sm" data-a="copy" data-text="${esc(all)}">Copy all ${sms?'numbers':'emails'}</button><button class="sm ghost" data-a="copy" data-text="${esc(personal($('#g_body').value,{name:'',points:''}).replace('Hi there','Hi')+foot)}">Copy message</button>`:'';
+  $('#g_list').innerHTML=list.length?`<ul class="list">${list.map(c=>{const to=sms?c.phone:c.email;const href=sms?`sms:${encodeURIComponent(c.phone)}?&body=${encodeURIComponent(body(c))}`:`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(personal($('#g_subj').value,c))}&body=${encodeURIComponent(body(c))}`;return`<li><span>${esc(c.name)}<br><span class="mute small">${esc(to)} · ${num(c.points)} pts</span></span><a href="${esc(href)}" style="color:var(--lk);font-weight:600;white-space:nowrap">Open ${sms?'text':'email'}</a></li>`}).join('')}</ul>`:'<p class="mute">Nobody matches yet. Customers need to have agreed to marketing and have '+(sms?'a mobile number.':'an email address.')+'</p>';
+}
+
+/* ---------- settings ---------- */
+const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','Business email','email'],['phone','Business phone','tel'],['web','Website','text',0,1],['gst','Registered for GST (prices include GST)','check',0,1]];
+const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
+const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['wpoints','Wholesale orders earn points too','check',0,1]];
+function setupShell(){
+  $('#view').innerHTML=head('Settings','Business details, loyalty rules and your data')+`
+  <div class="grid2">
+   <div class="card"><h2>Business details</h2><div id="s_biz"></div></div>
+   <div class="card"><h2>Loyalty program</h2><div id="s_loy"></div><p class="note" id="s_ex"></p></div>
+   <div class="card"><h2>Wholesale tiers</h2><div id="s_whs"></div><p class="note small">The tier is worked out from the order’s value at tier 1 prices. Set each product’s tier prices on the product.</p></div>
+   <div class="card"><h2>Save changes</h2><p class="mute">Saves business details, wholesale tiers and loyalty rules.</p><button class="pri" id="s_save">Save settings</button></div>
+   <div class="card"><h2>Export</h2><p class="mute">Copy a spreadsheet-ready list (CSV) to paste into Excel, Google Sheets or for your accountant.</p><div class="tools">${['orders','customers','products','materials'].map(k=>`<button class="sm" data-csv="${k}">Copy ${k}</button>`).join('')}</div></div>
+   <div class="card"><h2>Move data from the old HQ</h2><p class="mute">Choose the file you downloaded from the old HQ to bring in its products, materials, orders, customers and settings. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
+   <div class="card"><h2>Sample data</h2><p class="mute">Load a few example materials, products, customers and orders to try things out. Sample items are tagged and can be removed in one go.</p><div class="tools"><button class="sm" id="s_demo">Load sample data</button><button class="sm del" id="s_undemo">Remove sample data</button></div></div>
+  </div>`;
+  setupFill(true);
+  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(LSPEC)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
+  $('#view').querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>copyCsv(b.dataset.csv));
+  $('#s_demo').onclick=loadDemo;
+  $('#s_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#s_impmsg');
+    try{const d=JSON.parse(await f.text());const rows=[];
+      for(const c of COLS)for(const x of (d[c]||[])){const {id,...rest}=x;if(id)rows.push({collection:c,id:String(id),data:rest,updated_at:new Date().toISOString()})}
+      if(d.settings&&typeof d.settings==='object')rows.push({collection:'config',id:'settings',data:d.settings,updated_at:new Date().toISOString()});
+      if(!rows.length){m.textContent='That file has nothing to import.';return}
+      m.textContent='Importing '+rows.length+' records…';
+      for(let i=0;i<rows.length;i+=200){const {error}=await SB.from('docs').upsert(rows.slice(i,i+200));if(error)throw error}
+      await db.reloadAll();m.textContent='Done: '+COLS.map(c=>(d[c]||[]).length+' '+c).join(', ')+(d.settings?', and your settings':'')+'.';toast('Data imported')}
+    catch(err){m.textContent='Couldn’t import: '+(err?.message||'that file isn’t from HQ')}
+    e.target.value=''};
+  $('#s_undemo').onclick=()=>confirmBox('Remove all items tagged “sample”?',async()=>{for(const c of COLS)for(const x of S[c].filter(x=>x.sample))await remove(c,x.id);toast('Sample data removed')},'Remove');
+}
+function setupFill(force){
+  if(!$('#s_biz'))return;
+  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);
+  const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%.`:'Set points per dollar and a threshold.'};
+  ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
+}
+async function copyCsv(k){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const map={orders:[['Order','no'],['Date','date'],['Channel','channel'],['Status','status'],['Customer','customerName'],['Items',o=>(o.items||[]).map(i=>i.qty+'x '+i.name).join('; ')],['Discount','discount'],['Shipping','shipping'],['Total','total'],['Points','points']],
+    customers:[['Name','name'],['Email','email'],['Phone','phone'],['Type','type'],['Business','business'],['Points','points'],['Marketing OK',c=>c.consent?'Yes':'No'],['Spent',c=>custStats(c.id).spent.toFixed(2)]],
+    products:[['Name','name'],['Type','kind'],['Scent','scent'],['Size','size'],['SKU','sku'],['RRP','price'],['Wholesale T1','wholesale'],['Wholesale T2','w2'],['Wholesale T3','w3'],['Stock','stock'],['Cost to make',p=>unitCost(p).toFixed(2)]],
+    materials:[['Name','name'],['Category','cat'],['Unit','unit'],['On hand','qty'],['Alert at','reorder'],['Cost per unit','cost'],['Supplier','supplier']]}[k];
+  const csv=[map.map(m=>q(m[0])).join(','),...S[k].map(r=>map.map(([,f])=>q(typeof f==='function'?f(r):r[f])).join(','))].join('\n');
+  try{await navigator.clipboard.writeText(csv);toast(`Copied ${S[k].length} ${k}`)}catch{toast('Copy was blocked by the browser')}
+}
+async function loadDemo(){
+  if(!S.ready){toast('Still loading');return}
+  const m=[['Soy wax (container blend)','Wax','g',16500,5000,0.012,'Candle supplies wholesaler'],['Fragrance oil: Coconut & Lime','Fragrance oil','ml',640,250,0.09,'Fragrance house'],['Fragrance oil: Lemongrass & Ginger','Fragrance oil','ml',210,250,0.085,'Fragrance house'],['Cotton wick (150 mm)','Wick','each',140,50,0.22,'Candle supplies wholesaler'],['Amber glass jar 300 ml','Vessel / jar','each',36,24,2.6,'Packaging co.'],['Reed diffuser base','Reed diffuser base','ml',4200,1000,0.028,'Fragrance house'],['Glass diffuser bottle 100 ml','Bottle','each',30,20,2.1,'Packaging co.'],['Rattan reeds (set of 8)','Reeds','each',45,20,0.8,'Packaging co.'],['Labels','Label / packaging','each',300,100,0.28,'Local printer']].map(([name,cat,unit,qty,reorder,cost,supplier])=>({id:uid(),name,cat,unit,qty,reorder,cost,supplier,sample:true}));
+  const id=n=>m.find(x=>x.name.startsWith(n)).id;
+  const p=[{name:'Coconut & Lime candle',kind:'Candle',scent:'Coconut & Lime',size:'300 g',sku:'CL-C300',price:39,wholesale:19.5,stock:22,reorder:10,recipe:[{m:id('Soy'),q:270},{m:id('Fragrance oil: Coco'),q:27},{m:id('Cotton'),q:1},{m:id('Amber'),q:1},{m:id('Labels'),q:1}]},
+    {name:'Lemongrass & Ginger candle',kind:'Candle',scent:'Lemongrass & Ginger',size:'300 g',sku:'LG-C300',price:39,wholesale:19.5,stock:6,reorder:10,recipe:[{m:id('Soy'),q:270},{m:id('Fragrance oil: Lemon'),q:27},{m:id('Cotton'),q:1},{m:id('Amber'),q:1},{m:id('Labels'),q:1}]},
+    {name:'Coconut & Lime reed diffuser',kind:'Reed diffuser',scent:'Coconut & Lime',size:'100 ml',sku:'CL-D100',price:34,wholesale:17,stock:15,reorder:8,recipe:[{m:id('Reed diffuser'),q:80},{m:id('Fragrance oil: Coco'),q:20},{m:id('Glass'),q:1},{m:id('Rattan'),q:1},{m:id('Labels'),q:1}]}].map(x=>({id:uid(),active:true,sample:true,...x}));
+  const c=[{name:'Mia Thompson',email:'mia@example.com',phone:'0400 000 001',type:'Retail',consent:true,points:112},{name:'Jordan Lee',email:'jordan@example.com',phone:'0400 000 002',type:'Retail',consent:true,points:39},{name:'Priya Nair',email:'priya@example.com',phone:'0400 000 003',type:'Wholesale',business:'Little Gift Co.',consent:true,points:0},{name:'Sam Walker',email:'sam@example.com',phone:'',type:'Custom',consent:false,points:0}].map(x=>({id:uid(),created:today(),sample:true,...x}));
+  const d=k=>{const t=new Date();t.setDate(t.getDate()-k);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+  const it=(pi,q,w)=>({productId:p[pi].id,name:p[pi].name,qty:q,price:w?p[pi].wholesale:p[pi].price});
+  const base=Math.max(1000,...S.orders.map(x=>num(x.no)));
+  const o=[{date:d(1),channel:'Online',status:'New',customerId:c[0].id,items:[it(0,2),it(2,1)],shipping:12},{date:d(3),channel:'Market',status:'Complete',customerId:c[1].id,items:[it(1,1)],shipping:0},{date:d(5),channel:'Wholesale',status:'Shipped',customerId:c[2].id,items:[it(0,12,1),it(2,6,1)],shipping:25},{date:d(8),channel:'Custom',status:'Paid',customerId:c[3].id,items:[it(0,30)],discount:120,shipping:0},{date:d(9),channel:'Market',status:'Complete',customerId:'',items:[it(0,1),it(1,1)],shipping:0}]
+   .map((x,i)=>{const cu=c.find(y=>y.id===x.customerId);const sub=x.items.reduce((a,i)=>a+i.qty*i.price,0)-(x.discount||0);return{id:uid(),no:base+i+1,discount:0,notes:'',redeemed:0,...x,customerName:cu?cu.name+(cu.business?' ('+cu.business+')':''):'',total:sub+x.shipping,points:cu&&x.channel!=='Wholesale'?Math.floor(sub):0,sample:true}});
+  try{for(const x of m)await save('materials',x);for(const x of p)await save('products',x);for(const x of c)await save('customers',x);for(const x of o)await save('orders',x);toast('Sample data loaded');location.hash='#overview'}catch(e){}
+}
+
+/* ---------- data (Supabase) ---------- */
+let SB=null;
+function makeDb(sb){
+  const cols={};
+  const col=c=>cols[c]||(cols[c]={rows:new Map(),subs:[]});
+  const emit=c=>{const st=col(c);const docs=[...st.rows.entries()].map(([id,d])=>({id,data:()=>d}));st.subs.forEach(f=>f({docs,metadata:{fromCache:false}}))};
+  const load=async c=>{const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('id,data').eq('collection',c).range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+    col(c).rows=new Map(all.map(r=>[r.id,r.data]));emit(c)};
+  let first=true;
+  sb.channel('hq-docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!cols[r.collection])return;
+      if(p.eventType==='DELETE')cols[r.collection].rows.delete(r.id);else cols[r.collection].rows.set(r.id,r.data);emit(r.collection)})
+    .subscribe(st=>{if(st==='SUBSCRIBED'){if(!first)Object.keys(cols).forEach(c=>load(c).catch(()=>{}));first=false}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)Object.keys(cols).forEach(c=>load(c).catch(()=>{}))});
+  const doc=path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
+    set:async data=>{const {error}=await sb.from('docs').upsert({collection:c,id,data,updated_at:new Date().toISOString()});if(error)throw error;col(c).rows.set(id,data);emit(c)},
+    delete:async()=>{const {error}=await sb.from('docs').delete().eq('collection',c).eq('id',id);if(error)throw error;col(c).rows.delete(id);emit(c)},
+    onSnapshot:(cb,fail)=>{col(c).subs.push(s=>{const d=s.docs.find(x=>x.id===id);cb({exists:!!d,data:()=>d?d.data():undefined,metadata:s.metadata})});load(c).catch(fail)}}};
+  return{doc,collection:c=>({onSnapshot:(cb,fail)=>{col(c).subs.push(cb);load(c).catch(fail)}}),reloadAll:()=>Promise.all(Object.keys(cols).map(load))};
+}
+function startData(){
+  const loaded=new Set();
+  const timer=setTimeout(()=>{if(!S.ready)banner('Still connecting to your data. If this doesn’t clear, check your connection.')},10000);
+  db=makeDb(SB);
+  const done=k=>{loaded.add(k);if(loaded.size>=5&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
+  const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
+  COLS.forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
+  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
+}
+/* ---------- sign in ---------- */
+const L={mode:'in'};
+function loginMode(m){L.mode=m;$('#l_msg').textContent='';
+  const t={in:['Sign in to HQ','Your stock, orders and customers.','Sign in'],first:['Set your password','First time here? Choose a password of at least 10 characters.','Set password and sign in'],
+    forgot:['Reset your password','We’ll email you a link to choose a new password.','Email me a link'],reset:['Choose a new password','At least 10 characters.','Save password']}[m];
+  $('#l_t').textContent=t[0];$('#l_s').textContent=t[1];$('#l_go').textContent=t[2];
+  $('#l_pw').hidden=m==='forgot';$('#l_pw2').hidden=!(m==='first'||m==='reset');$('#l_e').closest('label').hidden=m==='reset';
+  $('#l_p').autocomplete=m==='in'?'current-password':'new-password';
+  $('#l_first').textContent=m==='in'?'First time? Set your password':'Back to sign in';$('#l_forgot').hidden=m!=='in';}
+function showLogin(m){$('#login').hidden=false;$('#signout').hidden=true;loginMode(m||'in');setTimeout(()=>($('#l_e').closest('label').hidden?$('#l_p'):$('#l_e')).focus(),50)}
+let started=false;
+function signedIn(){$('#login').hidden=true;$('#signout').hidden=false;if(!started){started=true;startData()}}
+$('#l_first').onclick=()=>loginMode(L.mode==='in'?'first':'in');
+$('#l_forgot').onclick=()=>loginMode('forgot');
+$('#signout').onclick=async()=>{await SB.auth.signOut();location.reload()};
+$('#lf').onsubmit=async e=>{e.preventDefault();const msg=t=>$('#l_msg').textContent=t;
+  const email=$('#l_e').value.trim(),pw=$('#l_p').value,pw2=$('#l_p2').value;const go=$('#l_go');go.disabled=true;msg('');
+  try{
+    if(L.mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(email)){msg('Type your email address.');return}
+    if(L.mode==='first'||L.mode==='reset'){if(pw.length<10){msg('Use at least 10 characters.');return}if(pw!==pw2){msg('The two passwords don’t match.');return}}
+    if(L.mode==='first'){const r=await fetch('/.netlify/functions/hq-signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json().catch(()=>({}));if(!r.ok){msg(j.error||'Something went wrong.');return}}
+    if(L.mode==='forgot'){const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/hq/'});if(error){msg(error.message);return}msg('');$('#l_s').textContent='Check your email for a link. It may take a minute, and check junk mail too.';return}
+    if(L.mode==='reset'){const {error}=await SB.auth.updateUser({password:pw});if(error){msg(error.message);return}toast('Password saved');signedIn();return}
+    const {error}=await SB.auth.signInWithPassword({email,password:pw});
+    if(error){msg(/invalid/i.test(error.message)?'That email and password don’t match. First time here? Tap “First time? Set your password”.':error.message);return}
+    $('#l_p').value='';$('#l_p2').value='';signedIn();
+  }catch(err){msg('Couldn’t connect. Check your internet and try again.')}finally{go.disabled=false}};
+route();
+(async()=>{
+  try{const r=await fetch('/.netlify/functions/hq-config');const c=await r.json();if(!r.ok)throw new Error(c.error);
+    SB=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+  catch(e){banner('HQ can’t connect to its database yet ('+esc(e?.message||'error')+').');return}
+  SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){showLogin('reset');return}if(ev==='SIGNED_OUT'){started&&location.reload()}});
+  const {data:{session}}=await SB.auth.getSession();
+  if(location.hash.includes('type=recovery'))return;
+  if(session)signedIn();else showLogin('in');
+})();
+}
+</script>
+</body>
+</html>
