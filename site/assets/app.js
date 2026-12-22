@@ -30,6 +30,9 @@ const CL = (() => {
     if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); }
     e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600);
   }
+  // Anything marked class="tbc" is a guess Tara still needs to confirm. It is highlighted
+  // everywhere except the live shop, where it stays hidden (see style.css).
+  if (!/(^|\.)cocoandlimecandles\.com\.au$/.test(location.hostname)) document.documentElement.classList.add('preview');
   document.addEventListener('DOMContentLoaded', badge);
   return { load, read, write, add, setQty, count, money, esc, toast, clear: () => write([]) };
 })();

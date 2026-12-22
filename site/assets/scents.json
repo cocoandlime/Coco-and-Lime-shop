@@ -1,0 +1,28 @@
+{
+  "questions": [
+    { "key": "love", "ask": "Which smell would make you stop and breathe in?", "options": [
+      ["berry", "A punnet of ripe berries"], ["bakery", "Caramel and vanilla from the oven"], ["citrus", "A freshly cut lime"], ["tropical", "Tropical fruit in summer"], ["spa", "Walking into a day spa"] ] },
+    { "key": "mood", "ask": "How do you want the room to feel?", "options": [
+      ["cosy", "Warm and cosy"], ["calm", "Calm and quiet"], ["fresh", "Clean and fresh"], ["happy", "Bright and cheerful"] ] },
+    { "key": "room", "ask": "Where will it live?", "options": [
+      ["living", "Living room"], ["bedroom", "Bedroom"], ["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["gift", "It’s a gift"] ] },
+    { "key": "sweet", "ask": "How sweet do you like your scents?", "options": [
+      ["very", "The sweeter the better"], ["some", "A little sweet"], ["none", "Not sweet at all"] ] }
+  ],
+  "scents": [
+    { "name": "Black Raspberry", "check": true, "about": "Dark, juicy raspberries. Rich, fruity and sweet.",
+      "score": { "berry": 6, "tropical": 1, "cosy": 2, "happy": 1, "living": 2, "gift": 1, "bedroom": 1, "very": 2, "some": 2 } },
+    { "name": "Caramel Vanilla", "check": true, "about": "Buttery caramel with smooth vanilla. Our warmest, sweetest scent.",
+      "score": { "bakery": 6, "berry": 1, "cosy": 3, "calm": 1, "living": 2, "bedroom": 2, "gift": 1, "very": 3, "some": 1 } },
+    { "name": "Grapefruit and Lime", "check": true, "about": "Tangy grapefruit with a squeeze of lime. Zesty and bright.",
+      "score": { "citrus": 5, "tropical": 1, "fresh": 2, "happy": 3, "kitchen": 2, "bathroom": 1, "some": 2, "none": 1 } },
+    { "name": "Island Spa", "check": true, "about": "Clean and relaxing, like a day spa by the sea.",
+      "score": { "spa": 6, "calm": 3, "fresh": 1, "bathroom": 3, "bedroom": 2, "none": 1, "some": 1 } },
+    { "name": "Lychee and Black Tea", "check": true, "about": "Delicate, sweet lychee over smooth black tea. Soft and a little unusual.",
+      "score": { "tropical": 3, "spa": 3, "berry": 2, "calm": 3, "cosy": 1, "bedroom": 2, "gift": 3, "living": 1, "some": 3 } },
+    { "name": "Passionfruit and Lime", "check": true, "about": "Ripe passionfruit lifted with lime. Summery, sweet and tangy.",
+      "score": { "tropical": 6, "citrus": 2, "happy": 3, "fresh": 1, "kitchen": 1, "living": 1, "gift": 1, "very": 1, "some": 2 } },
+    { "name": "Persian Lime and Lemongrass", "check": true, "about": "Sharp lime with grassy, lemony lemongrass. Our crispest scent.",
+      "score": { "citrus": 5, "spa": 2, "fresh": 3, "calm": 1, "kitchen": 2, "bathroom": 2, "none": 3 } }
+  ]
+}

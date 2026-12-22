@@ -28,6 +28,9 @@ Site configuration > Environment variables:
   Australia Post services to offer, the packaging weight.
 - `site/assets/products.json`: prices and the estimated weight of each product
   type: boxed weight in grams (`weight`) and boxed size in cm (`dims`).
+- `site/assets/scents.json`: the scent descriptions and the scoring behind the scent finder.
+- Anything with `class="tbc"` or `"check": true` is a guess waiting to be confirmed. It shows
+  in yellow on previews and is hidden on the live site. Remove the marker once it's right.
 - Text in square brackets [like this] across the pages.
 
 ## Forms

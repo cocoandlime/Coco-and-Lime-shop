@@ -45,3 +45,27 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){header.site img{width:56px;height:56px}header.site nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:20px}header.site nav a{white-space:nowrap;flex:none}}
+.tbc{display:none!important}
+.preview .tbc{display:revert!important;background:#fff2a8;color:#111;border-radius:6px;padding:2px 8px}
+.nudge{margin-top:24px;border:1px solid #111;border-radius:18px;padding:20px}
+.nudge ul{list-style:none;margin:14px 0 0;padding:0}
+.nudge li{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,230px) auto;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.nudge img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.nudge .btn{padding:10px 22px}
+@media(max-width:640px){.nudge li{grid-template-columns:64px minmax(0,1fr) auto}.nudge select{order:1;grid-column:1/-1}}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:22px 0 24px}
+.answers button{min-height:76px;padding:16px 22px;border:1px solid #cfcfcf;border-radius:18px;background:#fff;font-size:17px;font-weight:500;text-align:left;cursor:pointer}
+.answers button:hover,.answers button[aria-pressed=true]{background:#000;border-color:#000;color:#fff}
+.picks{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.carehero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px;align-items:center;padding-top:56px;padding-bottom:56px}
+.carehero img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:22px}
+.care{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 56px;padding-top:64px;padding-bottom:64px}
+.care h2{font-size:30px;margin-bottom:12px}
+.care p,.care ul{margin:0;color:#444}
+.care ul{padding-left:20px}
+.care li+li{margin-top:8px}
+.burn{width:100%;border-collapse:collapse;margin-top:14px}
+.burn th,.burn td{text-align:left;padding:12px 8px;border-bottom:1px solid #d8cc84}
+.faq details{border-top:1px solid var(--line);padding:16px 0}
+.faq summary{font-weight:600;cursor:pointer}
+.faq details p{margin:10px 0 0;color:#444}

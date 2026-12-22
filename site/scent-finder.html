@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scent finder · Coco and Lime</title>
+<meta name="description" content="Four quick questions to find your Coco and Lime fragrance.">
+<meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="bar">Hand-poured soy wax candles · Join Coco and Lime Rewards and earn points on every order</div>
+<header class="site"><div class="wrap">
+<a href="index.html"><img src="assets/img/logo.png" alt="Coco and Lime home"></a>
+<nav aria-label="Main">
+<a href="index.html#shop">Shop</a><a href="product.html?type=reed-diffuser">Reed diffusers</a><a href="index.html#fragrances">Fragrances</a><a href="scent-finder.html">Scent finder</a><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="care.html">Candle care</a><a href="info.html">Help</a>
+</nav>
+<a class="cartlink" href="cart.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart (<span data-cart-count>0</span>)</a>
+</div></header>
+<main>
+
+<section class="wrap" style="padding-top:48px;padding-bottom:80px;max-width:980px;min-height:560px">
+<div id="quiz">
+<h1 style="font-size:clamp(36px,6vw,46px)">Find your scent</h1>
+<p class="mute" id="step" style="margin:10px 0 28px">Four quick questions</p>
+<h2 id="ask" tabindex="-1" style="font-size:28px;outline:none"></h2>
+<div id="answers" class="answers"></div>
+<button type="button" class="pill" id="back" hidden>Back</button>
+</div>
+<div id="result" hidden></div>
+</section>
+</main>
+<footer class="site">
+<div class="wrap cols">
+<div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
+<div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping &amp; pickup</a><a href="info.html#returns">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
+</div>
+<div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
+</footer>
+<script src="assets/app.js"></script>
+<script>{
+
+const $ = id => document.getElementById(id);
+Promise.all([CL.load(), fetch('assets/scents.json').then(r => r.json())]).then(([cat, data]) => {
+  const { questions, scents } = data;
+  let at = 0, picked = [];
+  const guess = s => s.check ? ' <span class="tbc small">Guessed description: please check</span>' : '';
+  function ask(focus) {
+    const q = questions[at];
+    $('quiz').hidden = false; $('result').hidden = true;
+    $('step').textContent = 'Question ' + (at + 1) + ' of ' + questions.length;
+    $('ask').textContent = q.ask;
+    $('answers').innerHTML = q.options.map(([k, label]) => `<button type="button" data-k="${k}" aria-pressed="${picked[at] === k}">${CL.esc(label)}</button>`).join('');
+    $('back').hidden = at === 0;
+    if (focus) $('ask').focus();
+  }
+  function show() {
+    const ranked = scents.map(s => ({ s, n: picked.reduce((a, k) => a + (s.score[k] || 0), 0) })).sort((a, b) => b.n - a.n).map(r => r.s);
+    const [best, next] = ranked, link = (t, s) => 'product.html?type=' + t.id + '&scent=' + encodeURIComponent(s.name);
+    $('quiz').hidden = true; $('result').hidden = false;
+    $('result').innerHTML = `<p class="mute" style="margin:0 0 8px">Your scent is</p>
+      <h1 id="best" tabindex="-1" style="font-size:clamp(38px,7vw,60px);outline:none">${CL.esc(best.name)}</h1>
+      <p style="font-size:19px;max-width:560px;margin:16px 0 0">${CL.esc(best.about)}${guess(best)}</p>
+      <h2 style="font-size:26px;margin:40px 0 18px">Choose how you’d like it</h2>
+      <div class="grid picks">${cat.types.map(t => `<a class="card" href="${link(t, best)}"><img src="assets/img/${t.img}" alt="" style="object-position:${t.pos}"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.money(t.price)}</b></div></a>`).join('')}</div>
+      <div class="notice" style="margin-top:36px;padding:22px"><b>You might also love ${CL.esc(next.name)}</b><p class="mute" style="margin:6px 0 12px">${CL.esc(next.about)}${guess(next)}</p><a href="${link(cat.types[0], next)}">See ${CL.esc(next.name)}</a></div>
+      <button type="button" class="pill" id="again" style="margin-top:24px">Start again</button>`;
+    $('again').onclick = () => { at = 0; picked = []; ask(true); };
+    $('best').focus(); scrollTo(0, 0);
+  }
+  $('answers').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
+    picked[at] = b.dataset.k; at++; if (at < questions.length) ask(true); else show(); };
+  $('back').onclick = () => { at--; ask(true); };
+  ask();
+}).catch(() => { $('step').innerHTML = 'The scent finder couldn’t load. <a href="index.html#shop">Browse the range instead</a>.'; });
+
+}</script>
+</body>
+</html>

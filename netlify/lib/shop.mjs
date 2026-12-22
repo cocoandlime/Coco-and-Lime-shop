@@ -48,7 +48,7 @@ export function priceCart(items) {
   if (!lines.length) throw new Error('Your cart is empty.');
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
   const grams = lines.reduce((a, l) => a + l.grams * l.qty, 0) + SETTINGS.packagingGrams;
-  return { lines, subtotal, grams, box: parcelSize(lines, grams) };
+  return { lines, subtotal, grams, box: parcelSize(lines) };
 }
 
 const sorted = d => [...d].sort((x, y) => y - x);
@@ -84,7 +84,7 @@ const unitGrams = units => units.reduce((a, u) => a + u.grams, 0) + SETTINGS.pac
 
 // Pack the order into as few Australia Post boxes as possible (each up to the
 // flat-rate weight), then use the smallest box size for each parcel.
-export function parcelSize(lines, grams) {
+export function parcelSize(lines) {
   const units = [];
   for (const l of lines) for (let i = 0; i < l.qty; i++) units.push({ id: l.id.split('-')[0] + ':' + l.dims.join('x'), dims: l.dims, grams: l.grams });
   units.sort((x, y) => (y.dims[0] * y.dims[1] * y.dims[2]) - (x.dims[0] * x.dims[1] * x.dims[2]) || y.grams - x.grams);
@@ -107,6 +107,17 @@ export function parcelSize(lines, grams) {
     };
   }
   return ownBox(lines);
+}
+
+// Which product types could the customer add one more of without paying any more postage?
+// Only for orders in a single flat-rate box: there the price depends on the box alone,
+// so staying in the same box means the same postage to every postcode.
+export function roomFor(cart) {
+  if (!cart.box.regular || cart.box.parcels !== 1) return [];
+  return catalogue.types.filter(t => {
+    const box = parcelSize([...cart.lines, { id: t.key, qty: 1, grams: t.weight, dims: t.dims }]);
+    return box.regular && box.parcels === 1 && box.name === cart.box.name;
+  }).map(t => t.id);
 }
 
 // One bigger parcel for the whole order, priced by Australia Post on weight and size.
