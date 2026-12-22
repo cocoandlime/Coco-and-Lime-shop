@@ -65,7 +65,7 @@ CL.load().then(cat => {
   $('pprice').textContent = CL.money(type.price);
   $('pblurb').textContent = type.blurb;
   $('pimg').src = 'assets/img/' + type.img; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + ' with its gift box';
-  const gal = type.gallery || [type.img], alts = [' with its gift box', '', ' close up'];
+  const gal = type.gallery || [type.img], alts = [' with its gift box', ''];
   const show = i => { $('pimg').src = 'assets/img/' + gal[i]; $('pimg').alt = type.name + (alts[i] || ''); [...$('thumbs').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)); };
   $('thumbs').innerHTML = gal.length > 1 ? gal.map((g, i) => `<button type="button" aria-label="Photo ${i + 1} of ${gal.length}" aria-pressed="${i === 0}"><img src="assets/img/${g}" alt=""></button>`).join('') : '';
   [...$('thumbs').children].forEach((b, i) => b.onclick = () => show(i));
