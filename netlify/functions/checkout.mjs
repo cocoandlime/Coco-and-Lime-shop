@@ -31,7 +31,7 @@ export default async (req) => {
       ship = { name: SETTINGS.pickupLabel, price: 0 };
       f.set('metadata[delivery]', 'pickup');
     } else {
-      const options = await quote(body.postcode, cart.grams);
+      const options = await quote(body.postcode, cart.grams, cart.box);
       ship = options.find(o => o.code === body.service) || options[0];
       f.set('shipping_address_collection[allowed_countries][0]', 'AU');
       f.set('metadata[delivery]', 'ship');

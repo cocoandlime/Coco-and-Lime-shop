@@ -6,7 +6,7 @@ export default async (req) => {
   try {
     const body = await req.json();
     const cart = priceCart(body.items);
-    const options = await quote(body.postcode, cart.grams);
+    const options = await quote(body.postcode, cart.grams, cart.box);
     return json({ options, subtotal: cart.subtotal });
   } catch (e) {
     return json({ error: e.message || 'Something went wrong.' }, 400);
