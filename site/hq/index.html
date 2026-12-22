@@ -133,6 +133,9 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .preview{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font-size:15px}
 .rcp{max-height:360px;overflow-y:auto}
+.tag.on{background:var(--ink);color:var(--bg)}
+.bstrip{background:#000;color:#fff;text-align:center;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #333}.bstrip u{font-weight:600;margin-left:6px}
+.bprev{background:#f4f4f4;color:#111;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}.bprev>div{flex:1 1 220px}.bprev b{font-family:Jost,sans-serif;font-weight:400;font-size:28px;line-height:1.1}.bprev p{margin:8px 0 0}.bprev span{display:inline-block;margin-top:12px;background:#000;color:#fff;border-radius:999px;padding:8px 20px;font-weight:600}.bprev img{width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
@@ -157,9 +160,10 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000};
-const S={products:[],materials:[],orders:[],customers:[],settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
-const VIEWS=[['overview','Overview'],['orders','Orders'],['products','Products'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['setup','Settings']];
+const SHOPCOLS=['deals','banners'];// what the website shows; edited in Sales and banners
+const VIEWS=[['overview','Overview'],['orders','Orders'],['products','Products'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['website','Sales and banners'],['setup','Settings']];
 let db=null,view='overview',onSave=null;
 const F={};// filters
 
@@ -233,16 +237,17 @@ function shell(){
   if(view==='customers')v.innerHTML=head('Customers','Contacts, loyalty points and order history','<button class="pri" data-a="newCustomer">Add customer</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search name, email, phone or business" value="${esc(F.q||'')}"><select id="fct"><option value="">All types</option>${opts(CTYPES,F.ct)}</select></div><div id="body"></div>`;
   if(view==='stocktake')v.innerHTML=head('Stocktake','Type in what you actually have. Leave a box empty to keep the current count. Only changes are saved.')+`<div class="tabs" role="group" aria-label="What to count"><button class="sm" data-st="products" aria-pressed="${ST.tab==='products'}">Products</button><button class="sm" data-st="materials" aria-pressed="${ST.tab==='materials'}">Materials</button></div><div id="stbody"></div><div class="stbar"><span id="stcount" class="mute"></span><button class="ghost" id="stclear">Clear</button><button class="pri" id="stsave">Save counts</button></div>`;
   if(view==='messages')messagesShell();
+  if(view==='website')v.innerHTML=head('Sales and banners','What shoppers see on the website. Changes show there within a minute or two.','<button data-a="newBanner">Add banner</button><button class="pri" data-a="newDeal">Add deal</button>')+'<div id="body"></div>';
   if(view==='setup')setupShell();
   if(view==='stocktake')stocktakeInit();
   const q=$('#q');if(q)q.oninput=()=>{F.q=q.value;refresh()};
   [['fch','ch'],['fst','st'],['fct','ct'],['fkind','kind']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.onchange=()=>{F[k]=e.value;refresh()}});
   refresh();
 }
-$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm})[t](id)}});
+$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,d:dealForm,b:bannerForm})[t](id)}});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),batch:id=>batchForm(id),
+const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -253,6 +258,7 @@ function refresh(){
   if(view==='materials'&&b)b.innerHTML=materialsList();
   if(view==='customers'&&b)b.innerHTML=customersList();
   if(view==='messages')messagesRefresh();
+  if(view==='website'&&b)b.innerHTML=websiteList();
   if(view==='stocktake')stocktakeUpdate();
   if(view==='setup'&&!$('#view').contains(document.activeElement))setupFill();
 }
@@ -453,12 +459,12 @@ async function importWebOrders(){
       const sd=s.collected_information?.shipping_details||s.shipping_details;const ad=sd?.address;
       const addr=ad?[sd.name,ad.line1,ad.line2,[ad.city,ad.state,ad.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
       const pickup=s.metadata?.delivery==='pickup';
-      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:0,shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,
-        notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
+      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,
+        notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',s.metadata?.deals?'Deal: '+s.metadata.deals:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
       if(!o.items.length&&items.length)o.items=items.map(i=>({...i,productId:''}));
       o.total=+(num(s.amount_total)/100).toFixed(2);
       const sub=o.items.reduce((t,i)=>t+num(i.qty)*num(i.price),0);
-      o.points=cust?Math.floor(sub*num(S.settings.ppd)):0;pts+=o.points;
+      o.points=cust?Math.floor(Math.max(0,sub-o.discount)*num(S.settings.ppd)):0;pts+=o.points;
       o.items=o.items.map(i=>({productId:i.productId,name:i.name,qty:i.qty,price:i.price}));
       await save('orders',o);await applyChange(null,{...o,items:o.items.filter(i=>i.productId)},newCust);
       if(items.some(i=>!i.productId))notes.push('#'+o.no);n++;
@@ -657,6 +663,74 @@ function messagesRefresh(){
   $('#g_list').innerHTML=list.length?`<ul class="list">${list.map(c=>{const to=sms?c.phone:c.email;const href=sms?`sms:${encodeURIComponent(c.phone)}?&body=${encodeURIComponent(body(c))}`:`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(personal($('#g_subj').value,c))}&body=${encodeURIComponent(body(c))}`;return`<li><span>${esc(c.name)}<br><span class="mute small">${esc(to)} · ${num(c.points)} pts</span></span><a href="${esc(href)}" style="color:var(--lk);font-weight:600;white-space:nowrap">Open ${sms?'text':'email'}</a></li>`}).join('')}</ul>`:'<p class="mute">Nobody matches yet. Customers need to have agreed to marketing and have '+(sms?'a mobile number.':'an email address.')+'</p>';
 }
 
+/* ---------- sales and banners (website) ---------- */
+let SHOP=null,DEALS=null;// the website's product types, and its deal rules (assets/deals.js)
+Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js')]).then(([c,d])=>{SHOP=c.types;DEALS=d;if(view==='website')refresh()}).catch(()=>{});
+const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
+const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
+function shopTag(x){
+  const st=DEALS.statusOf(x);
+  if(st==='live'&&x.place&&DEALS.bannerFor(x.place,S.banners)?.id!==x.id)return'<span class="tag">Waiting: a newer banner is showing</span>';
+  return`<span class="tag${st==='live'?' on':''}">${{live:'On the website now',soon:'Starts '+fmtDate(x.start),ended:'Ended',off:'Off'}[st]}</span>`;
+}
+function websiteList(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  if(!SHOP||!DEALS)return'<p class="mute">Loading the website’s products…</p>';
+  const order={live:0,soon:1,off:2,ended:3},sort=a=>[...a].sort((x,y)=>order[DEALS.statusOf(x)]-order[DEALS.statusOf(y)]||num(y.created)-num(x.created));
+  const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${k==='d'?'Deal':'Banner'}" data-id="${esc(x.id)}">${x.on?'Turn off':'Turn on'}</button></div></td></tr>`;
+  const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  return`<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
+  <div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>`;
+}
+async function switchShop(col,id){const x=S[col].find(i=>i.id===id);if(!x)return;
+  if(!x.on&&DEALS.statusOf({...x,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
+  try{await save(col,{...x,on:!x.on});toast(x.on?'Turned off':'Turned on')}catch(e){}}
+const WHEN=[['start','Starts (blank = straight away)','date'],['end','Last day (blank = until you turn it off)','date'],['on','Turned on','check',0,1]];
+const badDates=n=>{if(n.start&&n.end&&n.end<n.start){toast('The last day is before the start date');return true}return false};
+function dealForm(id){
+  if(!SHOP||!DEALS){toast('Still loading, try again in a moment');return}
+  const old=id?S.deals.find(d=>d.id===id):null;
+  const d=old?{...old}:{id:uid(),qty:2,price:'',types:[],mix:false,on:true,start:'',end:'',created:Date.now()};
+  openModal(old?'Edit deal':'Add deal',`${fields([['qty','How many','number'],['price','For this price in total ($)','number']],d)}
+   <div class="sect">Which products?</div><div class="fgrid">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="d_t" value="${esc(t.id)}"${d.types.includes(t.id)?' checked':''}> ${esc(t.name)} <span class="mute">${money(t.price)}</span></label>`).join('')}</div>
+   <div class="fgrid" style="margin-top:14px"><label class="full">What counts towards the deal?<select id="d_mix">${opts([['','The same product, in any fragrances'],['1','Any mix of the ticked products']],d.mix?'1':'')}</select></label></div>
+   <p class="note" id="d_note"></p><div class="sect">When</div>${fields(WHEN,d)}`,
+  async()=>{const n=gather();
+    if(!(n.qty>=1)||n.qty>100||n.qty%1){toast('Enter how many, as a whole number');return false}
+    if(!(n.price>0)){toast('Enter the deal price');return false}
+    if(!n.types.length){toast('Tick at least one product');return false}
+    const bad=noSaving(n);if(bad){toast(`${n.qty} × ${bad.name} is normally ${money(n.qty*bad.price)}, so this deal saves nothing`);return false}
+    if(badDates(n))return false;
+    await save('deals',n);toast('Deal saved')},
+  {del:old?()=>confirmBox('Delete this deal? It comes off the website.',async()=>{await remove('deals',old.id);toast('Deal deleted')}):null});
+  const ticked=()=>[...document.querySelectorAll('.d_t:checked')].map(e=>e.value);
+  const gather=()=>{const n={...d,...read([['qty','','number'],['price','','number'],...WHEN]),types:ticked(),mix:$('#d_mix').value==='1'};n.price=+n.price.toFixed(2);return n};
+  const noSaving=n=>SHOP.find(t=>n.types.includes(t.id)&&n.price>=n.qty*t.price-.001);
+  const note=()=>{const n=gather(),e=$('#d_note');
+    if(!n.types.length||!(n.price>0)||!(n.qty>=1)){e.textContent='Tick the products and enter a price to see what customers save.';return}
+    e.innerHTML=SHOP.filter(t=>n.types.includes(t.id)).map(t=>{const was=n.qty*t.price,sv=was-n.price;return`${n.qty} × ${esc(t.name)}: normally ${money(was)}, ${sv>0?`customers save <b>${money(sv)}</b>`:'<b>no saving at this price</b>'}`}).join('<br>')};
+  $('#mform').addEventListener('input',note);$('#mform').addEventListener('change',note);note();
+}
+function dealBanner(id){const d=S.deals.find(x=>x.id===id),names=d.types.map(typeName);
+  const what=names.length>3?'selected candles and diffusers':names.join(d.mix?' or ':' and ');
+  return{title:d.qty===1?`Sale: ${what} now ${DEALS.dollars(d.price)}`:`Any ${d.qty} for ${DEALS.dollars(d.price)}: ${what}`,button:'Shop the deal',link:d.types.length===1?'product.html?type='+d.types[0]:'index.html#shop',img:SHOP.find(t=>t.id===d.types[0])?.img||'',start:d.start||'',end:d.end||''}}
+function bannerForm(id,preset){
+  if(!SHOP||!DEALS){toast('Still loading, try again in a moment');return}
+  const old=id?S.banners.find(b=>b.id===id):null;
+  const b=old?{...old}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',on:true,start:'',end:'',created:Date.now(),...preset};
+  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line (big banner only)','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['img','Photo (big banner only)','select',[['','No photo'],...SHOP.map(t=>[t.img,t.name])]]];
+  openModal(old?'Edit banner':'Add banner',fields(spec,b)+'<div class="sect">Preview</div><div id="b_prev"></div><div class="sect">When</div>'+fields(WHEN,b),
+  async()=>{const n={...b,...read(spec),...read(WHEN)};if(!n.title){toast('Type a heading');return false}if(badDates(n))return false;await save('banners',n);toast('Banner saved')},
+  {del:old?()=>confirmBox('Delete this banner?',async()=>{await remove('banners',old.id);toast('Banner deleted')}):null});
+  $('#f_title').maxLength=120;$('#f_text').maxLength=300;$('#f_button').maxLength=40;
+  const show=()=>{const n=read(spec),btn=n.link?esc(n.button||'Shop now'):'',home=n.place==='home';
+    ['text','img'].forEach(k=>$('#f_'+k).closest('label').style.display=home?'':'none');
+    $('#b_prev').innerHTML=home?`<div class="bprev"><div><b>${esc(n.title||'Your heading')}</b>${n.text?`<p>${esc(n.text)}</p>`:''}${btn?`<span>${btn}</span>`:''}</div>${n.img?`<img src="../assets/img/${esc(n.img)}" alt="">`:''}</div>`:`<div class="bstrip">${esc(n.title||'Your heading')}${btn?` <u>${btn}</u>`:''}</div>`};
+  $('#mform').addEventListener('input',show);show();
+}
+
 /* ---------- settings ---------- */
 const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','Business email','email'],['phone','Business phone','tel'],['web','Website','text',0,1],['gst','Registered for GST (prices include GST)','check',0,1]];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
@@ -742,9 +816,9 @@ function startData(){
   const loaded=new Set();
   const timer=setTimeout(()=>{if(!S.ready)banner('Still connecting to your data. If this doesn’t clear, check your connection.')},10000);
   db=makeDb(SB);
-  const done=k=>{loaded.add(k);if(loaded.size>=5&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
+  const done=k=>{loaded.add(k);if(loaded.size>COLS.length+SHOPCOLS.length&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
   const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
-  COLS.forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
+  [...COLS,...SHOPCOLS].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
   db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
 }
 /* ---------- sign in ---------- */

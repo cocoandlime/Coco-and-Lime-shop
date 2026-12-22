@@ -60,6 +60,7 @@
 
 const $ = id => document.getElementById(id);
 let cat, method = 'ship', options = [], service = '', quotedFor = '';
+let deals = [], applyDeals = null;   // live deals from HQ and the function that works out the saving
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
 const lines = () => CL.read().filter(l => cat.products[l.id]);
 function draw() {
@@ -80,17 +81,28 @@ function draw() {
   $('shipbox').hidden = method !== 'ship'; $('picknote').hidden = method !== 'pickup';
   $('opts').innerHTML = method === 'ship' ? options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('') : '';
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
+  const deal = dealsOn(ls), goods = sub - deal.saving;
   const sel = options.find(o => o.code === service);
   const ship = method === 'pickup' ? 0 : sel ? sel.price : null;
-  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span><span>${method === 'pickup' ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(sub + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(sub)}</span>`;
+  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${method === 'pickup' ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
   $('go').hidden = false; $('go').disabled = ship === null;
+}
+// The deal saving for this cart: { saving, applied:[{label, saving}] }
+function dealsOn(ls) {
+  if (!applyDeals || !deals.length) return { saving: 0, applied: [] };
+  return applyDeals(ls.map(l => { const p = cat.products[l.id]; return { type: p.type, name: cat.types.find(t => t.id === p.type).name, price: p.price, qty: l.qty }; }), deals);
+}
+async function loadDeals(fresh) {
+  const p = await CL.promos(fresh);
+  if (p.deals.length) applyDeals = (await import('./assets/deals.js')).applyDeals;
+  deals = p.deals; draw();
 }
 async function api(name, body) {
   let r;
   try { r = await fetch('/.netlify/functions/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
   catch { throw new Error('Checkout isn’t switched on yet. This is a preview of the shop.'); }
   const d = await r.json().catch(() => ({ error: 'Checkout isn’t switched on yet. This is a preview of the shop.' }));
-  if (!r.ok || d.error) throw new Error(d.error || 'Something went wrong.');
+  if (!r.ok || d.error) throw Object.assign(new Error(d.error || 'Something went wrong.'), { changed: d.changed });
   return d;
 }
 // "Add one more": ask the server what else fits in the same box, then offer it.
@@ -124,7 +136,7 @@ async function getQuote() {
   $('getq').disabled = false; $('getq').textContent = 'Get shipping price'; draw();
 }
 CL.load().then(c => {
-  cat = c; draw();
+  cat = c; draw(); loadDeals().catch(() => {});
   $('lines').onclick = e => { const u = e.target.closest('[data-u]'), d = e.target.closest('[data-d]');
     if (u || d) { const id = (u || d).dataset[u ? 'u' : 'd']; const l = CL.read().find(x => x.id === id); CL.setQty(id, l.qty + (u ? 1 : -1)); options = []; service = ''; draw(); } };
   $('nudge').onclick = e => { const b = e.target.closest('[data-more]'); if (!b) return;
@@ -138,8 +150,8 @@ CL.load().then(c => {
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service }); location.href = d.url; }
-    catch (e) { $('cerr').textContent = e.message; $('go').disabled = false; $('go').textContent = 'Checkout'; }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, saving: dealsOn(lines()).saving }); location.href = d.url; }
+    catch (e) { $('cerr').textContent = e.message; if (e.changed) await loadDeals(true).catch(() => {}); $('go').disabled = false; $('go').textContent = 'Checkout'; }
   };
 });
 

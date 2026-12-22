@@ -28,6 +28,7 @@
 <div style="flex:1 1 460px"><img id="pimg" src="" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#f4f4f4"></div>
 <div style="flex:1 1 400px;display:flex;flex-direction:column;gap:20px">
 <div><p class="mute" id="psize" style="margin:0 0 6px"></p><h1 id="pname" style="font-size:48px"></h1><p id="pprice" style="font-family:Jost;font-size:30px;margin:12px 0 0"></p></div>
+<div id="pdeals" hidden></div>
 <p id="pblurb" class="mute" style="margin:0;font-size:17px"></p>
 <div><p style="font-weight:600;margin:0 0 10px">Fragrance</p><div id="scents" style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Fragrance"></div></div>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
@@ -81,6 +82,13 @@ CL.load().then(cat => {
   };
   $('more').innerHTML = cat.types.filter(t => t.id !== type.id).slice(0, 4).map(t => `<a class="card" href="product.html?type=${t.id}"><img src="assets/img/${t.img}" alt="${CL.esc(t.name)}" style="object-position:${t.pos}" loading="lazy"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.money(t.price)}</b></div></a>`).join('');
   draw();
+  CL.showPromos().catch(() => {});
+  CL.promos().then(async p => {
+    const ds = CL.dealsFor(type.id, p.deals); if (!ds.length) return;
+    const { dealLabel, dealText } = await import('./assets/deals.js');
+    $('pdeals').innerHTML = ds.map(d => `<p><span class="dealtag">${CL.esc(dealLabel(d))}</span> ${CL.esc(dealText(d, cat.types))}</p>`).join('');
+    $('pdeals').hidden = false;
+  }).catch(() => {});
 });
 
 }</script>

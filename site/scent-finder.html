@@ -71,6 +71,7 @@ Promise.all([CL.load(), fetch('assets/scents.json').then(r => r.json())]).then((
       <div class="notice" style="margin-top:36px;padding:22px"><b>You might also love ${CL.esc(next.name)}</b><p class="mute" style="margin:6px 0 12px">${CL.esc(next.about)}${guess(next)}</p><a href="${link(cat.types[0], next)}">See ${CL.esc(next.name)}</a></div>
       <button type="button" class="pill" id="again" style="margin-top:24px">Start again</button>`;
     $('again').onclick = () => { at = 0; picked = []; ask(true); };
+    CL.showPromos().catch(() => {});
     $('best').focus(); scrollTo(0, 0);
   }
   $('answers').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;

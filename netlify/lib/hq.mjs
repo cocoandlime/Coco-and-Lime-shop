@@ -1,6 +1,6 @@
 // Shared helpers for the HQ functions
-const URL_ = () => (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-const secretHeaders = () => {
+export const URL_ = () => (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+export const secretHeaders = () => {
   const k = process.env.SUPABASE_SECRET_KEY || '';
   // New sb_secret_ keys go in apikey only; older service_role keys (JWTs) also need Authorization
   return k.startsWith('eyJ') ? { apikey: k, Authorization: 'Bearer ' + k } : { apikey: k };

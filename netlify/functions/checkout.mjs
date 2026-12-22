@@ -1,8 +1,25 @@
-// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service}
+// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, saving}
+// saving is the deal discount the customer was shown. If it no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, SETTINGS } from '../lib/shop.mjs';
+import { livePromos } from '../lib/promos.mjs';
+import { applyDeals } from '../../site/assets/deals.js';
 
 const cents = n => String(Math.round(n * 100));
+
+// A Stripe coupon for this amount off. The same coupon is reused for every order with the same saving.
+async function couponFor(amount, secret) {
+  const id = 'website-deal-' + cents(amount);
+  const r = await fetch('https://api.stripe.com/v1/coupons', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + secret, 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ id, amount_off: cents(amount), currency: 'aud', duration: 'once', name: 'Deal savings' })
+  });
+  if (r.ok) return id;
+  const s = await r.json().catch(() => ({}));
+  if (s.error && s.error.code === 'resource_already_exists') return id;
+  throw new Error('The deal couldn’t be added just now. Please try again in a minute.');
+}
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
@@ -26,6 +43,15 @@ export default async (req) => {
       f.set(`line_items[${i}][price_data][product_data][name]`, l.name);
       f.set(`line_items[${i}][price_data][product_data][metadata][hq_id]`, l.id);
     });
+    const shown = Math.round((Number(body.saving) || 0) * 100);
+    let promos = { deals: [] };
+    try { promos = await livePromos(); } catch { if (shown) throw new Error('We couldn’t confirm your deal just now. Please try again in a minute.'); }
+    const deal = applyDeals(cart.lines.map(l => ({ ...l, name: l.typeName })), promos.deals);
+    if (Math.round(deal.saving * 100) !== shown) return json({ error: 'Our deals have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
+    if (deal.saving > 0) {
+      f.set('discounts[0][coupon]', await couponFor(deal.saving, secret));
+      f.set('metadata[deals]', deal.applied.map(a => a.label).join('; ').slice(0, 490));
+    }
     let ship;
     if (body.delivery === 'pickup') {
       ship = { name: SETTINGS.pickupLabel, price: 0 };

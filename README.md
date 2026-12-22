@@ -33,6 +33,13 @@ Site configuration > Environment variables:
   in yellow on previews and is hidden on the live site. Remove the marker once it's right.
 - Text in square brackets [like this] across the pages.
 
+## Deals and banners
+
+Tara manages these in HQ > Sales and banners, with no publishing needed. They're saved in the HQ
+database (`docs` collections `deals` and `banners`). `netlify/functions/promos.mjs` gives the shop
+the live ones, `site/assets/deals.js` holds the rules, and checkout works the saving out again
+itself before adding it as a Stripe coupon.
+
 ## Forms
 
 The Coco and Lime Rewards sign-up and wholesale/custom enquiry forms use Netlify Forms.

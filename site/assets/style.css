@@ -1,5 +1,6 @@
 :root{--ink:#111;--mute:#5e5e5e;--line:#e6e6e6;--soft:#f4f4f4;--max:1240px}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:90px}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Jost,Inter,sans-serif;font-weight:400;line-height:1.08;margin:0}
@@ -64,8 +65,20 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 .care p,.care ul{margin:0;color:#444}
 .care ul{padding-left:20px}
 .care li+li{margin-top:8px}
-.burn{width:100%;border-collapse:collapse;margin-top:14px}
-.burn th,.burn td{text-align:left;padding:12px 8px;border-bottom:1px solid #d8cc84}
 .faq details{border-top:1px solid var(--line);padding:16px 0}
 .faq summary{font-weight:600;cursor:pointer}
 .faq details p{margin:10px 0 0;color:#444}
+.bar a{color:inherit;font-weight:600;margin-left:6px}
+.card{position:relative}
+.dealtag{display:inline-block;background:#000;color:#fff;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+.card .dealtag{position:absolute;top:12px;left:12px}
+#pdeals p{margin:0;font-size:16px}
+#pdeals p+p{margin-top:10px}
+#pdeals .dealtag{margin-right:6px}
+#homebanner{background:#f4f4f4}
+#homebanner .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:28px 48px;padding-top:36px;padding-bottom:36px}
+#homebanner .wrap>div{flex:1 1 320px}
+#homebanner h2{font-size:clamp(32px,5vw,48px)}
+#homebanner p{font-size:18px;margin:12px 0 0;max-width:560px}
+#homebanner .btn{margin-top:20px}
+#homebanner img{flex:0 1 320px;width:320px;aspect-ratio:4/3;object-fit:cover;border-radius:18px}
