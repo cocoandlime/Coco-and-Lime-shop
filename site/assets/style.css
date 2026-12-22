@@ -45,9 +45,3 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){header.site img{width:56px;height:56px}header.site nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:20px}header.site nav a{white-space:nowrap;flex:none}}
-
-.thumbs{display:flex;gap:12px;margin-top:12px}
-.thumbs button{flex:0 0 auto;width:84px;height:84px;padding:0;border:2px solid transparent;border-radius:14px;overflow:hidden;background:#f4f4f4;cursor:pointer}
-.thumbs button[aria-pressed="true"]{border-color:#111}
-.thumbs button:focus-visible{outline:2px solid #111;outline-offset:2px}
-.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
