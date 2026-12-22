@@ -25,7 +25,7 @@
 <section class="wrap" style="padding-top:20px;padding-bottom:56px">
 <p class="small mute"><a href="index.html" class="mute">Home</a> / <a href="index.html#shop" class="mute">Shop</a> / <span id="crumb"></span></p>
 <div style="display:flex;flex-wrap:wrap;gap:48px;margin-top:16px">
-<div style="flex:1 1 460px"><img id="pimg" src="" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#f4f4f4"></div>
+<div style="flex:1 1 460px"><img id="pimg" src="" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#f4f4f4"><div id="thumbs" class="thumbs" role="group" aria-label="More photos"></div></div>
 <div style="flex:1 1 400px;display:flex;flex-direction:column;gap:20px">
 <div><p class="mute" id="psize" style="margin:0 0 6px"></p><h1 id="pname" style="font-size:48px"></h1><p id="pprice" style="font-family:Jost;font-size:30px;margin:12px 0 0"></p></div>
 <p id="pblurb" class="mute" style="margin:0;font-size:17px"></p>
@@ -65,6 +65,10 @@ CL.load().then(cat => {
   $('pprice').textContent = CL.money(type.price);
   $('pblurb').textContent = type.blurb;
   $('pimg').src = 'assets/img/' + type.img; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + ' with its gift box';
+  const gal = type.gallery || [type.img], alts = [' with its gift box', '', ' close up'];
+  const show = i => { $('pimg').src = 'assets/img/' + gal[i]; $('pimg').alt = type.name + (alts[i] || ''); [...$('thumbs').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)); };
+  $('thumbs').innerHTML = gal.length > 1 ? gal.map((g, i) => `<button type="button" aria-label="Photo ${i + 1} of ${gal.length}" aria-pressed="${i === 0}"><img src="assets/img/${g}" alt=""></button>`).join('') : '';
+  [...$('thumbs').children].forEach((b, i) => b.onclick = () => show(i));
   $('pdetail').textContent = type.kind === 'Diffuser' ? '200 ml fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + type.size + '. Gift boxed.';
   $('pcare').textContent = type.kind === 'Diffuser' ? 'Place the reeds in the bottle and flip them every few days for a stronger scent. Keep away from children, pets and polished surfaces.' : 'Burn for 2–3 hours the first time so the wax melts to the edge. Trim the wick to 5 mm before each burn. Never leave a burning candle unattended.';
   const draw = () => {
