@@ -42,14 +42,14 @@ export function shopFrom(rows, sold = {}) {
   return shop;
 }
 
-// What's live right now: { deals, bar, home, remind, shop }. remind: whether the cart offers a reminder email. Throws if the database can't be reached.
+// What's live right now: { deals, bar, home, remind, pickup, shop }. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
   const banners = pick('banners', cleanBanner);
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), shop: shopFrom(rows, sold) };
+  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, shop: shopFrom(rows, sold) };
 }

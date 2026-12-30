@@ -29,6 +29,11 @@
 <div id="nudge" class="nudge" hidden></div>
 <div id="deliver" hidden style="margin-top:28px;display:grid;gap:16px">
 <h2 style="font-size:26px">Delivery</h2>
+<div id="how" style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Delivery method" hidden>
+<button type="button" class="pill" id="m-ship">Post to me</button>
+<button type="button" class="pill" id="m-pick">Local pickup in Katanning (free)</button>
+</div>
+<p class="notice" id="picknote" hidden style="margin:0">We’ll email you to arrange a pickup time after you order.</p>
 <div id="shipbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
 <label style="flex:0 1 220px">Your postcode<input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 6000"></label>
 <button class="btn ghost" id="getq" type="button">Get shipping price</button>
@@ -59,7 +64,7 @@
 <script>{
 
 const $ = id => document.getElementById(id);
-let cat, options = [], service = '', quotedFor = '';
+let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '';
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
 let deals = [], applyDeals = null;   // live deals from HQ and the function that works out the saving
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
@@ -78,13 +83,16 @@ function draw() {
         <div class="qty" style="margin-top:8px"><button type="button" data-d="${l.id}" aria-label="Fewer">−</button><span>${l.qty}</span><button type="button" data-u="${l.id}" aria-label="More">+</button></div></div>
       <b>${CL.money(p.price * l.qty)}</b></div>`; }).join('');
   $('deliver').hidden = false;
-  nudge(ls);
-  $('opts').innerHTML = options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
+  if (canPickup && method === 'pickup') $('nudge').hidden = true; else nudge(ls);   // the nudge is about postage
+  const pickup = canPickup && method === 'pickup';
+  $('how').hidden = !canPickup; $('shipbox').hidden = pickup; $('picknote').hidden = !pickup;
+  $('m-ship').setAttribute('aria-pressed', !pickup); $('m-pick').setAttribute('aria-pressed', pickup);
+  $('opts').innerHTML = pickup ? '' : options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
   const deal = dealsOn(ls), goods = sub - deal.saving;
   const sel = options.find(o => o.code === service);
-  const ship = sel ? sel.price : null;
-  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>Shipping</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
+  const ship = pickup ? 0 : sel ? sel.price : null;
+  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
   $('remind').hidden = !remind; if (remind) saveCart(ls);
   $('go').hidden = false; $('go').disabled = ship === null || ls.some(short);
 }
@@ -98,7 +106,7 @@ async function loadDeals(fresh) {
   const p = await CL.promos();
   if (p.deals.length) applyDeals = (await import('./assets/deals.js')).applyDeals;
   if (!fresh) cat = await CL.load();
-  deals = p.deals; remind = !!p.remind; draw();
+  deals = p.deals; remind = !!p.remind; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; draw();
 }
 // Remember the cart for one reminder email, but only while the box is ticked
 function saveCart(ls) {
@@ -133,7 +141,7 @@ function nudge(ls) {
 }
 function showNudge(ls) {
   const fits = cat.types.filter(t => room.includes(t.id) && !t.out), box = $('nudge');
-  box.hidden = !fits.length;
+  box.hidden = !fits.length || method === 'pickup';
   if (box.hidden) return;
   const inCart = ls.map(l => l.id);
   box.innerHTML = `<h2 style="font-size:24px">There’s room in your box for one more</h2>
@@ -163,12 +171,14 @@ CL.load().then(c => {
     CL.add(id, 1); CL.toast('Added ' + cat.products[id].name);
     options = []; draw(); if (quoted) getQuote(); };
   $('remind').addEventListener('change', () => saveCart(lines()));
+  $('m-ship').onclick = () => { method = 'ship'; draw(); };
+  $('m-pick').onclick = () => { method = 'pickup'; $('qerr').textContent = ''; draw(); };
   $('getq').onclick = getQuote;
   $('pc').onkeydown = e => { if (e.key === 'Enter') getQuote(); };
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
     catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.changed) await loadDeals(true).catch(() => {}); draw(); }
   };
 });

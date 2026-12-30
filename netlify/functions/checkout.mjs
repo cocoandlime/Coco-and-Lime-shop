@@ -1,4 +1,4 @@
-// POST {items:[{id, qty}], postcode, service, subtotal, saving}
+// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, subtotal, saving}
 // subtotal and saving are what the customer was shown. If either no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, shortage } from '../lib/shop.mjs';
@@ -34,6 +34,8 @@ export default async (req) => {
     let promos = { deals: [], shop: { products: {} } };
     try { promos = await livePromos(); } catch { if (shown) throw new Error('We couldn’t confirm your deal just now. Please try again in a minute.'); }
     const live = promos.shop.products, cart = priceCart(body.items, live), short = shortage(cart.lines, live);
+    const pickup = body.delivery === 'pickup';
+    if (pickup && !promos.pickup) return json({ error: 'Local pickup isn’t available right now. Please enter your postcode for a shipping price.', changed: true }, 409);
     if (short) return json({ error: short, changed: true }, 409);
     if (body.subtotal !== undefined && cents(cart.subtotal) !== cents(Number(body.subtotal) || 0)) return json({ error: 'Our prices have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
     const site = (process.env.URL || new URL(req.url).origin).replace(/\/$/, '');
@@ -59,12 +61,15 @@ export default async (req) => {
       f.set('discounts[0][coupon]', await couponFor(deal.saving, secret));
       f.set('metadata[deals]', deal.applied.map(a => a.label).join('; ').slice(0, 490));
     }
-    const options = await quote(body.postcode, cart.grams, cart.box);
-    const ship = options.find(o => o.code === body.service) || options[0];
-    f.set('shipping_address_collection[allowed_countries][0]', 'AU');
-    f.set('metadata[delivery]', 'ship');
-    f.set('metadata[postcode]', String(body.postcode).trim());
-    f.set('metadata[service]', ship.code);
+    let ship = { name: 'Local pickup (free, by arrangement)', price: 0 };
+    f.set('metadata[delivery]', pickup ? 'pickup' : 'ship');
+    if (!pickup) {
+      const options = await quote(body.postcode, cart.grams, cart.box);
+      ship = options.find(o => o.code === body.service) || options[0];
+      f.set('shipping_address_collection[allowed_countries][0]', 'AU');
+      f.set('metadata[postcode]', String(body.postcode).trim());
+      f.set('metadata[service]', ship.code);
+    }
     f.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
     f.set('shipping_options[0][shipping_rate_data][display_name]', ship.name);
     f.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', cents(ship.price));

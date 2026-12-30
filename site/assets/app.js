@@ -34,6 +34,7 @@ const CL = (() => {
   const dealsFor = (t, deals) => deals.filter(d => d.types.includes(t.id) && (d.mix || t.from || d.qty * t.price > d.price)).sort((a, b) => a.qty - b.qty);
   async function showPromos() {
     const p = await promos();
+    document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup
     const bar = document.querySelector('.bar');
     if (p.bar && bar) bar.innerHTML = esc(p.bar.title) + (p.bar.link ? ` <a href="${esc(p.bar.link)}">${esc(p.bar.button || 'Shop now')}</a>` : '');
     const home = document.getElementById('homebanner');

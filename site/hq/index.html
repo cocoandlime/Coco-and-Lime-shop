@@ -188,7 +188,7 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],cartEmail:null,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],cartEmail:null,pickup:false,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','shop','batches','seconds'];// deals, banners and shop (prices and photos) are what the website shows
 const VIEWS=[['overview','Overview'],['market','Market day'],['orders','Orders'],['packing','Packing'],['invoices','Invoices'],['dashboard','Dashboard'],['products','Products'],['seconds','Old and faulty stock'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['webproducts','Website products'],['website','Sales and banners'],['setup','Settings']];
@@ -287,7 +287,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchPickup:()=>switchPickup(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -1089,9 +1089,18 @@ function websiteList(){
   const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   return`<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
   <div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>
-  ${cartEmailCard()}`;
+  ${pickupCard()}${cartEmailCard()}`;
 }
 const CE={on:false,hours:4,subject:'Your candles are still in your cart',message:'You left something lovely behind. We’ve kept your cart so you can pick up where you left off.'};
+function pickupCard(){
+  return`<div class="card" style="margin-top:16px"><h2>Local pickup <span class="tag${S.pickup?' on':''}">${S.pickup?'On':'Off'}</span></h2>
+  <p class="mute" style="margin-top:0">${S.pickup?'Shoppers can choose free pickup in Katanning in their cart. You email them to arrange a time.':'The website is postage only and doesn’t mention pickup.'}</p>
+  <button class="sm" data-a="switchPickup">Turn ${S.pickup?'off':'on'}</button></div>`;
+}
+async function switchPickup(){
+  if(!db||!S.ready){toast('Still loading, try again in a moment');return}
+  const on=!S.pickup;try{await db.doc('config/pickup').set({on});toast('Local pickup is '+(on?'on':'off')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
+}
 function cartEmailCard(){
   const c={...CE,...S.cartEmail},sent=S.carts.filter(x=>x.sentAt).length,wait=S.carts.length-sent;
   return`<div class="card" style="margin-top:16px"><h2>Unfinished cart emails ${c.on?'<span class="tag on">On</span>':'<span class="tag">Off</span>'}</h2>
@@ -1249,6 +1258,7 @@ function startData(){
   const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
   [...COLS,...SHOPCOLS].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
   db.collection('carts').onSnapshot(s=>{S.carts=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
+  db.doc('config/pickup').onSnapshot(s=>{S.pickup=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/cartEmail').onSnapshot(s=>{S.cartEmail=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
 }
