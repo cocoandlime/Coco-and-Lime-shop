@@ -61,16 +61,22 @@ export function postingPlans(lines) {
   const units = lines.flatMap(l => Array(l.qty).fill({ name: l.typeName || l.id, dims: l.dims, grams: l.grams }));
   if (units.length > SETTINGS.maxUnits) return [];
   const plans = [], had = new Set();
+  const add = parcels => {
+    const key = describe(parcels); if (had.has(key)) return; had.add(key);
+    const extra = sum(parcels, 'cost') + SETTINGS.bubbleWrap * parcels.length;
+    plans.push({ parcels, regular: cents(sum(parcels, 'regular') + extra), express: cents(sum(parcels, 'express') + extra) });
+  };
+  for (const h of SETTINGS.packedByHand) {
+    const left = { ...h.items };
+    if (units.length && units.every(u => left[u.name]-- > 0)) add([{ ...SETTINGS.boxes.find(b => b.name === h.box), units }]);
+  }
   for (const order of [(a, b) => volume(b.dims) - volume(a.dims) || b.grams - a.grams, (a, b) => b.grams - a.grams || volume(b.dims) - volume(a.dims)]) {
     const list = [...units].sort(order);
     // Try each pair of neighbouring sizes, so adding a bigger box can only ever make an order cheaper.
     for (let s = 1; s < SETTINGS.boxes.length; s++) for (let big = 0, most = null; most === null || big <= most; big++) {
       const pair = SETTINGS.boxes.slice(s - 1, s + 1);
       if (most === null) most = (share(list, Infinity, ...pair) || []).length;
-      const parcels = share(list, big, ...pair); if (!parcels) continue;
-      const key = describe(parcels); if (had.has(key)) continue; had.add(key);
-      const extra = sum(parcels, 'cost') + SETTINGS.bubbleWrap * parcels.length;
-      plans.push({ parcels, regular: cents(sum(parcels, 'regular') + extra), express: cents(sum(parcels, 'express') + extra) });
+      const parcels = share(list, big, ...pair); if (parcels) add(parcels);
     }
   }
   return plans;
