@@ -17,7 +17,9 @@ export const SETTINGS = {
   // Whole orders Tara has packed by hand that are tighter than the sums below allow. An order that is exactly
   // one of these, or the same with items left out, goes in that box. Nothing else is packed this tightly.
   packedByHand: [
-    { box: 'Large', items: { 'Reed Diffuser': 2, 'Black Monaco': 2 } }
+    { box: 'Large', items: { 'Reed Diffuser': 2, 'Black Monaco': 2 } },
+    { box: 'Large', items: { 'Reed Diffuser': 2, 'Rose Gold': 2 } },
+    { box: 'Large', items: { 'Reed Diffuser': 2, 'Black Monaco': 1, 'Rose Gold': 1 } }   // Rose Gold is the smaller jar
   ],
   wrapCm: 1.5,              // bubble wrap adds this much to each side length of an item (about 7 mm all round)
   flatRateMaxGrams: 5000,   // the most one Australia Post box can weigh at these prices
