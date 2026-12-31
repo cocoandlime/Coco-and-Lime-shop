@@ -10,19 +10,19 @@
       ["very", "The sweeter the better"], ["some", "A little sweet"], ["none", "Not sweet at all"] ] }
   ],
   "scents": [
-    { "name": "Black Raspberry", "check": true, "about": "Dark, juicy raspberries. Rich, fruity and sweet.",
+    { "name": "Black Raspberry", "about": "Juicy blackberry and raspberry with soft white flowers, finished with creamy vanilla.",
       "score": { "berry": 6, "tropical": 1, "cosy": 2, "happy": 1, "living": 2, "gift": 1, "bedroom": 1, "very": 2, "some": 2 } },
-    { "name": "Caramel Vanilla", "check": true, "about": "Buttery caramel with smooth vanilla. Our warmest, sweetest scent.",
+    { "name": "Caramel Vanilla", "about": "Burnt sugar, white chocolate and caramel vanilla, with a touch of nutmeg. Our warmest, sweetest scent.",
       "score": { "bakery": 6, "berry": 1, "cosy": 3, "calm": 1, "living": 2, "bedroom": 2, "gift": 1, "very": 3, "some": 1 } },
-    { "name": "Grapefruit and Lime", "check": true, "about": "Tangy grapefruit with a squeeze of lime. Zesty and bright.",
+    { "name": "Grapefruit and Lime", "about": "Grapefruit, lime and lemon over soft white flowers and smooth sandalwood. Zesty and bright.",
       "score": { "citrus": 5, "tropical": 1, "fresh": 2, "happy": 3, "kitchen": 2, "bathroom": 1, "some": 2, "none": 1 } },
-    { "name": "Island Spa", "check": true, "about": "Clean and relaxing, like a day spa by the sea.",
-      "score": { "spa": 6, "calm": 3, "fresh": 1, "bathroom": 3, "bedroom": 2, "none": 1, "some": 1 } },
-    { "name": "Lychee and Black Tea", "check": true, "about": "Delicate, sweet lychee over smooth black tea. Soft and a little unusual.",
-      "score": { "tropical": 3, "spa": 3, "berry": 2, "calm": 3, "cosy": 1, "bedroom": 2, "gift": 3, "living": 1, "some": 3 } },
-    { "name": "Passionfruit and Lime", "check": true, "about": "Ripe passionfruit lifted with lime. Summery, sweet and tangy.",
+    { "name": "Island Spa", "about": "Orange peel and green apple with ylang ylang and lilac, settling into cedarwood. Fresh, floral and relaxing.",
+      "score": { "spa": 6, "calm": 3, "fresh": 2, "bathroom": 3, "bedroom": 2, "none": 1, "some": 1 } },
+    { "name": "Lychee and Black Tea", "about": "Lychee and freshly brewed tea, brightened with mandarin and grapefruit. Light, fruity and refreshing.",
+      "score": { "tropical": 3, "spa": 3, "berry": 2, "calm": 2, "fresh": 2, "bedroom": 2, "gift": 3, "living": 1, "some": 3 } },
+    { "name": "Passionfruit and Lime", "about": "Ripe passionfruit with peach, orange and berries over creamy coconut. Sweet, summery and tropical.",
       "score": { "tropical": 6, "citrus": 2, "happy": 3, "fresh": 1, "kitchen": 1, "living": 1, "gift": 1, "very": 1, "some": 2 } },
-    { "name": "Persian Lime and Lemongrass", "check": true, "about": "Sharp lime with grassy, lemony lemongrass. Our crispest scent.",
+    { "name": "Persian Lime and Lemongrass", "about": "Persian lime and lemon with crushed greens and a little cedarwood. Our crispest scent.",
       "score": { "citrus": 5, "spa": 2, "fresh": 3, "calm": 1, "kitchen": 2, "bathroom": 2, "none": 3 } }
   ]
 }
