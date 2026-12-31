@@ -35,12 +35,10 @@
 <button type="button" class="pill" id="m-pick">Local pickup in Katanning (free)</button>
 </div>
 <p class="notice" id="picknote" hidden style="margin:0">We’ll email you to arrange a pickup time after you order.</p>
-<div id="shipbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
-<label style="flex:0 1 220px">Your postcode<input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 6000"></label>
-<button class="btn ghost" id="getq" type="button">Get shipping price</button>
-</div>
+<p class="mute" id="shipbox" style="margin:0">Posted with Australia Post, the same price anywhere in Australia. You’ll enter your address at checkout.</p>
 <div id="opts" style="display:grid;gap:8px"></div>
 <p class="err small" id="qerr" role="alert"></p>
+<button class="btn ghost" id="getq" type="button" style="justify-self:start" hidden>Try again</button>
 </div>
 <div id="giftbox" class="giftbox" hidden>
 <label class="tick"><input type="checkbox" id="isgift"><span><b>This is a gift</b><br><span class="mute">We’ll leave prices out of the parcel.</span></span></label>
@@ -75,11 +73,12 @@
 <script>{
 
 const $ = id => document.getElementById(id);
-let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '';
+let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '';   // quotedFor: the cart the postage options are for
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
 let gifts = false;   // whether the cart takes a gift note
 let coupon = null, coupons = false, codeErr = '';   // the coupon code in use, whether the cart has a box for one, and why the last one failed
 let deals = [], applyAll = null;   // live deals from HQ and the function that works out the saving
+let allRoom = false;   // whether every suggestion is showing
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
 const lines = () => CL.read().filter(l => cat.products[l.id]);
 const short = l => { const p = cat.products[l.id]; return p.out ? `Sold out. <button type="button" class="linkbtn" data-r="${l.id}">Remove</button>` : p.left && l.qty > p.left ? `Only ${p.left} left` : ''; };
@@ -100,6 +99,7 @@ function draw() {
   const pickup = canPickup && method === 'pickup';
   $('how').hidden = !canPickup; $('shipbox').hidden = pickup; $('picknote').hidden = !pickup;
   $('m-ship').setAttribute('aria-pressed', !pickup); $('m-pick').setAttribute('aria-pressed', pickup);
+  if (!pickup) quote(ls);
   $('opts').innerHTML = pickup ? '' : options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
   const deal = dealsOn(ls), goods = sub - deal.saving;
@@ -109,7 +109,7 @@ function draw() {
   $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
   const sel = options.find(o => o.code === service);
   const ship = pickup ? 0 : sel ? sel.price : null;
-  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
+  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? `<span class="mute">${$('qerr').textContent ? '–' : 'working it out…'}</span>` : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
   $('remind').hidden = !remind; if (remind) saveCart(ls);
   $('go').hidden = false; $('go').disabled = ship === null || ls.some(short);
 }
@@ -172,31 +172,35 @@ function showNudge(ls) {
   if (box.hidden) return;
   const inCart = ls.map(l => l.id);
   box.innerHTML = `<h2 style="font-size:24px">There’s room in your box for one more</h2>
-    <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} in the same box. Postage only goes up by cents.</p><ul>` + fits.map(t => {
+    <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} in the same box. Postage only goes up by cents.</p><ul>` + fits.map((t, i) => {
     const have = k => (ls.find(l => l.id === k) || { qty: 0 }).qty, ids = Object.keys(cat.products).filter(k => { const p = cat.products[k]; return p.type === t.id && !p.out && !(p.left && have(k) >= p.left); });
     if (!ids.length) return '';
     const pick = ids.find(k => !inCart.includes(k)) || ids[0];
-    return `<li><img src="${t.src}" alt="" style="object-position:${t.pos}"><div><b>${CL.esc(t.name)}</b><br><span class="mute small">${CL.price(t)}</span></div>
+    return `<li${i > 1 && !allRoom ? ' hidden' : ''}><img src="${t.src}" alt="" style="object-position:${t.pos}"><div><b>${CL.esc(t.name)}</b><br><span class="mute small">${CL.price(t)}</span></div>
       <select aria-label="Fragrance for ${CL.esc(t.name)}">${ids.map(k => `<option value="${k}" ${k === pick ? 'selected' : ''}>${CL.esc(cat.products[k].scent)}</option>`).join('')}</select>
-      <button type="button" class="btn" data-more aria-label="Add ${CL.esc(t.name)}">Add</button></li>`; }).join('') + '</ul>';
+      <button type="button" class="btn" data-more aria-label="Add ${CL.esc(t.name)}">Add</button></li>`; }).join('') + '</ul>' + (fits.length > 2 && !allRoom ? `<button type="button" class="linkbtn" data-all style="margin-top:12px">Show ${fits.length - 2} more</button>` : '');
 }
-async function getQuote() {
-  $('qerr').textContent = ''; const pc = $('pc').value.trim();
-  if (!/^\d{4}$/.test(pc)) { $('qerr').textContent = 'Please enter a 4-digit Australian postcode.'; return; }
-  $('getq').disabled = true; $('getq').textContent = 'Checking…';
-  try { const d = await api('quote', { postcode: pc, items: lines() }); options = d.options; service = (options.find(o => o.code === service) || options[0]).code; quotedFor = pc + JSON.stringify(lines()); }
-  catch (e) { options = []; service = ''; $('qerr').textContent = e.message; }
-  $('getq').disabled = false; $('getq').textContent = 'Get shipping price'; draw();
+// Works out postage whenever the cart changes, keeping the service the shopper picked.
+async function quote(ls) {
+  const key = JSON.stringify(ls); if (key === quotedFor) return;
+  quotedFor = key; options = []; $('opts').innerHTML = ''; $('qerr').textContent = ''; $('getq').hidden = true;
+  let found = [], err = '';
+  try { found = (await api('quote', { items: ls })).options; } catch (e) { err = e.message; }
+  if (quotedFor !== key) return;   // the cart changed while we were asking
+  options = found; if (found.length) service = (found.find(o => o.code === service) || found[0]).code;
+  $('qerr').textContent = err; $('getq').hidden = !err; draw();
 }
+const requote = () => { quotedFor = ''; draw(); };
 CL.load().then(c => {
   cat = c; restoreCart(); draw(); loadDeals().catch(() => {});
-  $('lines').onclick = e => { const gone = e.target.closest('[data-r]'); if (gone) { CL.setQty(gone.dataset.r, 0); options = []; service = ''; draw(); return; }
+  $('lines').onclick = e => { const gone = e.target.closest('[data-r]'); if (gone) { CL.setQty(gone.dataset.r, 0); draw(); return; }
     const u = e.target.closest('[data-u]'), d = e.target.closest('[data-d]');
-    if (u || d) { const id = (u || d).dataset[u ? 'u' : 'd']; const l = CL.read().find(x => x.id === id); CL.setQty(id, l.qty + (u ? 1 : -1)); options = []; service = ''; draw(); } };
-  $('nudge').onclick = e => { const b = e.target.closest('[data-more]'); if (!b) return;
-    const id = b.closest('li').querySelector('select').value, quoted = options.length > 0;
+    if (u || d) { const id = (u || d).dataset[u ? 'u' : 'd']; const l = CL.read().find(x => x.id === id); CL.setQty(id, l.qty + (u ? 1 : -1)); draw(); } };
+  $('nudge').onclick = e => { if (e.target.closest('[data-all]')) { allRoom = true; showNudge(lines()); return; }
+    const b = e.target.closest('[data-more]'); if (!b) return;
+    const id = b.closest('li').querySelector('select').value;
     CL.add(id, 1); CL.toast('Added ' + cat.products[id].name);
-    options = []; draw(); if (quoted) getQuote(); };
+    draw(); };
   $('remind').addEventListener('change', () => saveCart(lines()));
   $('m-ship').onclick = () => { method = 'ship'; draw(); };
   $('m-pick').onclick = () => { method = 'pickup'; $('qerr').textContent = ''; draw(); };
@@ -204,17 +208,16 @@ CL.load().then(c => {
   try { $('gift').value = sessionStorage.getItem('cocolime-gift') || ''; $('isgift').checked = sessionStorage.getItem('cocolime-isgift') === '1'; } catch {} giftText();
   $('isgift').onchange = () => { try { sessionStorage.setItem('cocolime-isgift', $('isgift').checked ? '1' : ''); } catch {} draw(); };
   $('gift').oninput = giftText;
-  $('getq').onclick = getQuote;
+  $('getq').onclick = requote;
   $('codebox').onsubmit = async e => { e.preventDefault(); if (coupon) return;
     const typed = $('code').value.trim(); if (!typed) { codeErr = 'Type your code first.'; draw(); return; }
     $('usecode').disabled = true; await useCode(typed); $('usecode').disabled = false; };
   $('nocode').onclick = () => { setCode(null); codeErr = ''; $('code').value = ''; draw(); $('code').focus(); };
-  $('pc').onkeydown = e => { if (e.key === 'Enter') getQuote(); };
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: (options.find(o => o.code === service) || {}).price } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
-    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); draw(); if (e.changed && method === 'ship') await getQuote(); }
+    try { const d = await api('checkout', { items: lines(), delivery: method, service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: (options.find(o => o.code === service) || {}).price } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); if (e.changed) requote(); else draw(); }
   };
 });
 

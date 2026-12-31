@@ -57,14 +57,9 @@ export function shortage(lines, live = {}) {
   return '';
 }
 
-export function validPostcode(pc) {
-  return /^\d{4}$/.test(String(pc || '').trim());
-}
-
 // The price of each service: [{code, name, price, packing}]. Australia Post charges the same for a box to
-// anywhere in Australia, so the postcode only has to be a real one.
-export function quote(toPostcode, cart) {
-  if (!validPostcode(toPostcode)) throw new Error('Please enter a 4-digit Australian postcode.');
+// anywhere in Australia, so shoppers aren't asked for a postcode. Stripe collects the address.
+export function quote(cart) {
   if (!cart.plans.length) throw new Error('This order is too big to price here. Please contact us for a delivery quote.');
   return [['AUS_PARCEL_REGULAR', 'regular'], ['AUS_PARCEL_EXPRESS', 'express']].map(([code, service]) => {
     const p = cheapest(cart.plans, service), n = p.parcels.length;

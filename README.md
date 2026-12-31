@@ -65,6 +65,10 @@ database by signed-in HQ users only. Never add a public function that serves the
 - Phone notifications (`lib/push.mjs`, `site/hq/sw.js`) carry no content. The key pair is made on first use and kept in `keys/push`. They work without Resend.
 - Back-in-stock requests are in `waiting` and are deleted once emailed, or after 180 days.
 
+## Ready to open and backups
+- HQ's first screen lists what is left before opening (`readyCard`) until everything is done or `config/ready` has `hide`. `config/backup` keeps when HQ was last backed up, and `backupCard` asks for another after 35 days.
+- Postage is the same to anywhere in Australia, so the cart prices it straight away and never asks for a postcode.
+
 ## Security
 - HQ's data is protected by the database's own rules (`supabase/setup.sql`): only signed-in people listed in `hq_users` can read or change it. Every `hq-*` function that returns or changes anything calls `hqUser` first.
 - HQ's first password can only be set while `HQ_SETUP_CODE` (12 or more characters) is saved in Netlify. Leave it unset otherwise.

@@ -104,6 +104,7 @@ aside nav,aside .foot{display:none}aside.open{height:100dvh;overflow-y:auto;alig
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:var(--ink)}.ready{margin-bottom:16px}.ready h2{margin:0}
 .kpi.hero{background:#000;color:#fff;border:1px solid #333}.kpi.hero small{color:#bdbdbd}
 .kpi small{color:var(--mute);font-size:13px;display:block}@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}.kpi b{font-size:27px!important}}.kpi b{font-family:Jost,system-ui,sans-serif;font-size:32px;display:block;margin-top:4px;font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
@@ -310,12 +311,12 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={hideReady:()=>confirmBox('Hide this list? You can still find everything in it under Settings and Website wording.',()=>db.doc('config/ready').set({hide:true})),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
   nav();const b=$('#body');
-  if(view==='overview'&&b)b.innerHTML=webNotice()+batchesCard()+overview();
+  if(view==='overview'&&b)b.innerHTML=webNotice()+batchesCard()+readyCard()+backupCard()+overview();
   if(view==='orders'&&b)b.innerHTML=webNotice()+ordersList();
   if(view==='products'&&b)b.innerHTML=productsList();
   if(view==='materials'&&b)b.innerHTML=materialsList();
@@ -337,6 +338,28 @@ function refresh(){
 }
 
 /* ---------- overview ---------- */
+/* what's left before the shop can take real orders. Goes away once everything is ticked, or when Tara hides it */
+function readyCard(){
+  if(!S.ready||!S.products.length||S.readyHide)return'';
+  const ps=S.products.filter(p=>!isPack(p)&&p.active!==false),n=ps.filter(p=>p.counted).length,w=S.words||{},st=S.settings;
+  const list=[
+    [n===ps.length,'Count your stock',n?`${n} of ${ps.length} products counted`:'So the website knows what’s sold out','#stocktake'],
+    [WEB.live===undefined?null:WEB.live,'Take real payments',WEB.live===undefined?'Checking Stripe…':'Swap the test key for your live Stripe key in Netlify',''],
+    [S.mailOn===undefined?null:S.mailOn,'Turn on order emails',S.mailOn===undefined?'Checking…':'Connect a free Resend account',''],
+    [!!S.phones,'Get order alerts on your phone','Open HQ on your phone, then go to Settings','#setup'],
+    [(st.abn||'').replace(/\D/g,'').length===11,'Add your ABN','For invoices and the bottom of the website','#setup'],
+    [!!st.bank,'Add your bank details','So stores know how to pay wholesale invoices','#setup'],
+    [!!w.posting,'Say how long posting takes','Shown on the Help page and in order emails','#words'],
+    [!!w.instagram,'Add your Instagram','Shown at the bottom of the website','#words']];
+  const left=list.filter(x=>x[0]!==true);if(!left.length)return'';
+  return`<div class="card ready"><div class="head"><h2>Ready to open <span class="tag">${list.length-left.length} of ${list.length} done</span></h2></div><ul class="list">${left.map(([,t,d,h])=>`<li><span><b>${t}</b><br><span class="mute small">${d}</span></span>${h?`<a href="${h}"><button class="sm" aria-label="Go: ${t}">Go</button></a>`:''}</li>`).join('')}</ul><button class="sm ghost" data-a="hideReady" style="margin-top:12px">Hide this list</button></div>`;
+}
+/* once there are orders to lose, asks for a backup every month or so */
+function backupCard(){
+  if(!S.ready||!S.backupKnown||!S.orders.some(o=>!o.sample))return'';
+  const first=S.orders.filter(o=>!o.sample).map(o=>o.date||'').sort()[0],at=S.backupAt||Date.parse(first)||0,days=Math.floor((Date.now()-at)/864e5);
+  return days<35?'':`<div class="card ready"><div class="head" style="margin:0"><span><b>${S.backupAt?`Your last backup was ${days} days ago`:'You haven’t backed up HQ yet'}</b><br><span class="mute small">It saves your orders, customers and stock to this device.</span></span><button class="pri" data-a="backupNow">Back up now</button></div></div>`;
+}
 function overview(){
   if(!S.ready)return'<div class="card empty"><p>Loading your data…</p></div>';
   const ym=today().slice(0,7),mo=S.orders.filter(o=>live(o)&&(o.date||'').startsWith(ym));
@@ -349,11 +372,11 @@ function overview(){
   const todo=S.orders.filter(o=>o.status==='New'||o.status==='Paid'||o.status==='Packed');
   if(!S.products.length&&!S.orders.length&&!S.materials.length)return emptyBox('Welcome to your HQ','Start by adding your raw materials, then your products and the recipe for each. Or load some sample data from Settings to look around first.','<div class="tools" style="justify-content:center"><a href="#materials"><button>Add materials</button></a><a href="#setup"><button class="ghost">Load sample data</button></a></div>');
   return`<div class="kpis">
-   <div class="kpi hero"><small>Sales this month</small><b>${money(total)}</b></div>
-   <div class="kpi"><small>Orders this month</small><b>${mo.length}</b></div>
-   <div class="kpi"><small>Orders to pack</small><b>${todo.length}</b></div>
-   <div class="kpi"><small>Need restocking</small><b style="color:${lp.length+lm.length?'var(--warn)':'inherit'}">${lp.length+lm.length}</b></div>
-   <div class="kpi"><small>Rewards members</small><b>${members}</b></div></div>
+   <a href="#dashboard" class="kpi hero"><small>Sales this month</small><b>${money(total)}</b></a>
+   <a href="#orders" class="kpi"><small>Orders this month</small><b>${mo.length}</b></a>
+   <a href="#packing" class="kpi"><small>Orders to pack</small><b>${todo.length}</b></a>
+   <a href="#products" class="kpi"><small>Need restocking</small><b style="color:${lp.length+lm.length?'var(--warn)':'inherit'}">${lp.length+lm.length}</b></a>
+   <a href="#customers" class="kpi"><small>Rewards members</small><b>${members}</b></a></div>
   <div class="grid2">
    <div class="card"><h2>This month by channel</h2>${by.map(([c,v])=>`<div class="bar"><span>${c}</span><div><span style="width:${v/max*100}%"></span></div><span class="num">${money(v)}</span></div>`).join('')}</div>
    <div class="card"><h2>Running low <a href="#products" class="small" style="color:var(--lk)">Products</a></h2>${lp.length||lm.length?`<ul class="list">${lp.map(p=>`<li><span>${esc(p.name)} <span class="mute small">product</span></span><span class="tag w">${num(p.stock)} left</span></li>`).join('')}${lm.map(m=>`<li><span>${esc(m.name)} <span class="mute small">material</span></span><span class="tag w">${num(m.qty)} ${esc(m.unit)}</span></li>`).join('')}</ul>`:'<p class="mute">Everything is above its reorder level.</p>'}</div>
@@ -485,6 +508,7 @@ async function stripeCtx(mcp){
   const call=async(tool,input)=>parsePayload(await mcp.callTool('Stripe',tool,input));
   const acc=await call('list_available_accounts_or_orgs',{});
   const a=(acc?.accounts||[]).find(x=>x.livemode)||(acc?.accounts||[])[0];
+  if(a){const was=WEB.live;WEB.live=!!a.livemode;if(was!==WEB.live)setTimeout(refresh)}
   return a?{call,ctx:{stripe_context:a.stripe_context,livemode:!!a.livemode}}:null;
 }
 async function checkNewWebOrders(){
@@ -1455,7 +1479,7 @@ function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
   const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(S.postage.boxes?{postage:S.postage}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
 const hqPost=async(fn,body)=>{const {data:{session}}=await SB.auth.getSession();const r=await fetch('/.netlify/functions/'+fn,{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+(session?.access_token||'')},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j};
 
@@ -1581,6 +1605,10 @@ function startData(){
   db.doc('config/video').onSnapshot(s=>{S.video=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/gift').onSnapshot(s=>{S.gift=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/postage').onSnapshot(s=>{S.postage=s.exists?s.data():{};refresh()},()=>{});
+  db.doc('config/ready').onSnapshot(s=>{S.readyHide=!!(s.exists&&s.data().hide);refresh()},()=>{});
+  db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
+  db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
+  fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
   db.doc('config/words').onSnapshot(s=>{S.words=s.exists?s.data():{};refresh()},()=>{});
   db.collection('waiting').onSnapshot(s=>{S.waiting=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
   db.doc('config/cartEmail').onSnapshot(s=>{S.cartEmail=s.exists?s.data():null;refresh()},()=>{});
