@@ -1587,13 +1587,13 @@ function startData(){
   db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
 }
 /* ---------- sign in ---------- */
-const L={mode:'in'};
+const L={mode:'in',setup:false};/* setup: first-time password setup is open (HQ_SETUP_CODE is saved in Netlify) */
 function loginMode(m){L.mode=m;$('#l_msg').textContent='';
-  const t={in:['Sign in to HQ','Your stock, orders and customers.','Sign in'],first:['Set your password','First time here? Choose a password of at least 10 characters.','Set password and sign in'],
+  const t={in:['Sign in to HQ','Your stock, orders and customers.','Sign in'],first:['Set your password','Type the setup code saved in Netlify, then choose a password of at least 10 characters.','Set password and sign in'],
     forgot:['Reset your password','We’ll email you a link to choose a new password.','Email me a link'],reset:['Choose a new password','At least 10 characters.','Save password'],
     code:['Enter your code','Open your authenticator app and type the 6 digits for HQ.','Continue'],recover:['Use your recovery code','This turns two-step sign-in off, so you can set it up on a new phone.','Use this code']}[m],step=m==='code'||m==='recover';
   $('#l_t').textContent=t[0];$('#l_s').textContent=t[1];$('#l_go').textContent=t[2];
-  $('#l_cw').hidden=!step;$('#l_c').value='';$('#l_c').inputMode=m==='code'?'numeric':'text';$('#l_ct').textContent=m==='code'?'6-digit code':'Recovery code';
+  $('#l_cw').hidden=!step&&m!=='first';$('#l_c').value='';$('#l_c').inputMode=m==='code'?'numeric':'text';$('#l_ct').textContent=m==='code'?'6-digit code':m==='first'?'Setup code':'Recovery code';$('#l_first').hidden=m==='in'&&!L.setup;
   $('#l_pw').hidden=m==='forgot'||step;$('#l_pw2').hidden=!(m==='first'||m==='reset');$('#l_e').closest('label').hidden=m==='reset'||step;
   $('#l_p').autocomplete=m==='in'?'current-password':'new-password';
   $('#l_first').textContent=m==='in'?'First time? Set your password':m==='code'?'Lost your phone?':m==='recover'?'Back':'Back to sign in';$('#l_forgot').hidden=m!=='in';}
@@ -1619,17 +1619,17 @@ $('#lf').onsubmit=async e=>{e.preventDefault();const msg=t=>$('#l_msg').textCont
       await SB.auth.signOut({scope:'local'});loginMode('in');$('#l_s').textContent='Two-step sign-in is off. Sign in again, then set it up on your new phone in Settings.';return}
     if(L.mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(email)){msg('Type your email address.');return}
     if(L.mode==='first'||L.mode==='reset'){if(pw.length<10){msg('Use at least 10 characters.');return}if(pw!==pw2){msg('The two passwords don’t match.');return}}
-    if(L.mode==='first'){const r=await fetch('/.netlify/functions/hq-signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json().catch(()=>({}));if(!r.ok){msg(j.error||'Something went wrong.');return}}
+    if(L.mode==='first'){const r=await fetch('/.netlify/functions/hq-signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pw,code:$('#l_c').value})});const j=await r.json().catch(()=>({}));if(!r.ok){msg(j.error||'Something went wrong.');return}}
     if(L.mode==='forgot'){const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/hq/'});if(error){msg(error.message);return}msg('');$('#l_s').textContent='Check your email for a link. It may take a minute, and check junk mail too.';return}
     if(L.mode==='reset'){const {error}=await SB.auth.updateUser({password:pw});if(error){msg(error.message);return}toast('Password saved');signedIn();return}
     const {error}=await SB.auth.signInWithPassword({email,password:pw});
-    if(error){msg(/invalid/i.test(error.message)?'That email and password don’t match. First time here? Tap “First time? Set your password”.':error.message);return}
+    if(error){msg(/invalid/i.test(error.message)?'That email and password don’t match. Try again, or tap “Forgot password?”.':error.message);return}
     $('#l_p').value='';$('#l_p2').value='';await gate(signedIn);
   }catch(err){msg('Couldn’t connect. Check your internet and try again.')}finally{go.disabled=false}};
 route();
 (async()=>{
   try{const r=await fetch('/.netlify/functions/hq-config');const c=await r.json();if(!r.ok)throw new Error(c.error);
-    SB=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+    L.setup=!!c.setup;SB=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
   catch(e){banner('HQ can’t connect to its database yet ('+esc(e?.message||'error')+').');return}
   SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>gate(()=>showLogin('reset')).catch(()=>showLogin('in')),0);return}if(ev==='SIGNED_OUT'){started&&location.reload()}});
   const {data:{session}}=await SB.auth.getSession();

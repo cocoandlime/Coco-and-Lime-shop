@@ -16,5 +16,5 @@ export async function sendMail({ to, replyTo, subject, text, html, headers, key 
     headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json', 'Idempotency-Key': key },
     body: JSON.stringify({ from: process.env.MAIL_FROM || 'Coco and Lime <hello@cocoandlimecandles.com.au>', to: [to], reply_to: replyTo, subject, text, html, headers })
   });
-  if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(b.message || 'The email service answered ' + r.status); }
+  if (!r.ok) { const b = await r.json().catch(() => ({})); throw new Error(String(b.message || 'The email service answered ' + r.status).replace(/[^\s@<>()"',]+@[^\s@<>()"',]+/g, '(email address)')); }
 }

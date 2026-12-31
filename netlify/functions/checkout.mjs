@@ -91,7 +91,7 @@ export default async (req) => {
       body: f
     });
     const s = await r.json();
-    if (!r.ok) return json({ error: (s.error && s.error.message) || 'Checkout could not start.' }, 502);
+    if (!r.ok) { console.error('Checkout:', r.status, (s.error && (s.error.code || s.error.type)) || ''); return json({ error: 'Checkout couldn’t start just now. Please try again in a minute.' }, 502); }
     return json({ url: s.url });
   } catch (e) {
     return json({ error: e.message || 'Something went wrong.' }, 400);

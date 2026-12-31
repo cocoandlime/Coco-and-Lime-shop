@@ -7,6 +7,7 @@
 
 # Settings to add in Netlify (Site configuration > Environment variables):
 #   STRIPE_SECRET_KEY  your Stripe secret key (starts sk_live_ or sk_test_)
+#   HQ_SETUP_CODE      only while setting HQ's first password: any 12+ characters. Delete it afterwards.
 #   RESEND_API_KEY     sending key for all the shop's emails (resend.com)
 #   MAIL_FROM          optional: who those emails come from
 #   SUPABASE_URL              HQ database address
@@ -18,7 +19,10 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "SAMEORIGIN"
+    X-Frame-Options = "DENY"
+    # One policy for the shop and HQ. Don't add a second one for /hq/*: a browser given two obeys both.
+    # script-src-attr stops code hidden in typed text (names, notes) from running, so never use onclick="" in a page.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: https://*.supabase.co wss://*.supabase.co; object-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 [[headers]]
   for = "/assets/fonts/*"
@@ -29,7 +33,6 @@
   for = "/hq/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
-    X-Frame-Options = "DENY"
     Referrer-Policy = "same-origin"
 
 [[headers]]

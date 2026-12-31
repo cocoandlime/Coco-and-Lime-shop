@@ -10,6 +10,9 @@ export const json = (status, body) => new Response(JSON.stringify(body), {
 });
 export const configured = () => !!(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY && process.env.SUPABASE_SECRET_KEY);
 
+// First-time setup only works while a setup code of 12 or more characters is saved in Netlify
+export const setupOpen = () => (process.env.HQ_SETUP_CODE || '').trim().length >= 12;
+
 export async function isAllowed(email) {
   if (!email) return false;
   const r = await fetch(`${URL_()}/rest/v1/hq_users?select=email`, { headers: secretHeaders() });

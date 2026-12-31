@@ -65,6 +65,11 @@ database by signed-in HQ users only. Never add a public function that serves the
 - Phone notifications (`lib/push.mjs`, `site/hq/sw.js`) carry no content. The key pair is made on first use and kept in `keys/push`. They work without Resend.
 - Back-in-stock requests are in `waiting` and are deleted once emailed, or after 180 days.
 
+## Security
+- HQ's data is protected by the database's own rules (`supabase/setup.sql`): only signed-in people listed in `hq_users` can read or change it. Every `hq-*` function that returns or changes anything calls `hqUser` first.
+- HQ's first password can only be set while `HQ_SETUP_CODE` (12 or more characters) is saved in Netlify. Leave it unset otherwise.
+- The security headers are in `netlify.toml`. Always put typed text through `esc()`, and keep customer details out of `console` messages and phone notifications.
+
 ## Two-step sign-in for HQ
 - Turned on in HQ > Settings. A recovery code (stored hashed in `recovery`) turns it off if the phone is lost.
 - Run `supabase/two-step.sql` once in the Supabase SQL Editor so the database asks for the code too.
