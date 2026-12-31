@@ -51,9 +51,22 @@ const CL = (() => {
       m.closest('[data-need]').hidden = false;
     }
   }
+  // The home page video plays silently over the main photo while it's switched on in HQ. Shoppers who ask their
+  // device for less movement or less data keep the photo.
+  function showVideo() {
+    const box = document.getElementById('herophoto');
+    if (!box || box.querySelector('video') || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+    const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: true, src: 'assets/video/home.mp4' }), b = document.createElement('button');
+    v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; b.type = 'button'; b.hidden = true;
+    const label = () => { b.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video'); b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${v.paused ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg>`; };
+    v.onplaying = () => { v.classList.add('on'); b.hidden = false; label(); }; v.onpause = label; v.onerror = () => { v.remove(); b.remove(); };
+    b.onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
+    box.append(v, b); v.play().catch(() => {});
+  }
   async function showPromos() {
     const p = await promos();
     showWords(p);
+    if (p.video) showVideo();
     if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
     document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup
     const bar = document.querySelector('.bar');

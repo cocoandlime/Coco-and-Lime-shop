@@ -29,7 +29,7 @@
 <main>
 <section id="homebanner" hidden></section>
 
-<section style="background:#000;color:#fff">
+<section class="vines" style="background:#000;color:#fff">
 <div class="wrap" style="padding-top:64px;padding-bottom:72px;display:flex;flex-wrap:wrap;align-items:center;gap:48px">
 <div style="flex:1 1 420px">
 <img src="assets/img/logo-handmade-white.png" alt="" style="width:140px;height:140px;margin-bottom:22px">
@@ -37,11 +37,11 @@
 <p data-word="intro" style="font-size:19px;max-width:520px;margin:22px 0 30px;color:#cfcfcf">Clean-burning soy wax in matte black jars and tins, boxed and ready to give. Reed diffusers to match, in all seven of our fragrances.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn light" href="#shop">Shop the range</a><a class="btn ghost" href="#club" style="color:#fff">Join Rewards</a></div>
 </div>
-<div style="flex:1 1 420px"><img src="assets/img/rose-gold-1.jpg" alt="Rose Gold soy candle beside its gift box" style="width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:24px"></div>
+<div id="herophoto" style="flex:1 1 420px;position:relative"><img src="assets/img/rose-gold-1.jpg" alt="Rose Gold soy candle beside its gift box" style="width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:24px"></div>
 </div></section>
 
 <section id="shop" class="wrap" style="padding-top:72px;padding-bottom:56px">
-<h2 style="font-size:44px">The collection</h2>
+<h2 class="sprig" style="font-size:44px">The collection</h2>
 <p class="mute" style="margin:10px 0 28px;font-size:17px">Every candle and diffuser comes in all seven fragrances, gift boxed.</p>
 <div class="grid"><a class="card" href="product.html?type=medium-tin">
 <img src="assets/img/tin-medium.jpg" alt="Medium Tin candle with gift box" style="object-position:center 58%" loading="lazy">
@@ -57,12 +57,21 @@
 </section>
 
 <section id="fragrances" class="wrap" style="padding-bottom:72px">
-<div style="border-top:1px solid #e6e6e6;padding-top:48px;display:flex;flex-wrap:wrap;gap:24px 48px">
+<div class="vine" aria-hidden="true"></div>
+<div style="padding-top:44px;display:flex;flex-wrap:wrap;gap:24px 48px">
 <div style="flex:1 1 240px"><h2 style="font-size:36px">Our fragrances</h2><p class="mute" data-finder style="margin:12px 0 18px">Not sure which is you? Answer four quick questions.</p><a class="btn" href="scent-finder.html">Find my scent</a></div>
 <div style="flex:3 1 520px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start"><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Black Raspberry</span><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Caramel Vanilla</span><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Grapefruit and Lime</span><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Island Spa</span><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Lychee and Black Tea</span><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Passionfruit and Lime</span><span style="border:1px solid #111;border-radius:999px;padding:10px 20px;font-weight:500">Persian Lime and Lemongrass</span></div>
 </div></section>
 
-<section id="club" style="background:#000;color:#fff">
+<section class="wrap" style="padding-bottom:72px">
+<h2 class="sprig" style="font-size:40px">Made by hand in Katanning</h2>
+<div class="making">
+<figure><img src="assets/img/making-melt.jpg" alt="Soy wax flakes in the melter, with a pouring jug and empty black jars beside it" loading="lazy" width="800" height="800"><figcaption>Soy wax goes into the melter</figcaption></figure>
+<figure><img src="assets/img/making-pour.jpg" alt="Rows of black tins being filled with wax, each wick held straight" loading="lazy" width="800" height="800"><figcaption>Each candle is wicked and poured by hand</figcaption></figure>
+<figure><img src="assets/img/making-set.jpg" alt="Finished pours setting in soft light" loading="lazy" width="800" height="800"><figcaption>Then left to set</figcaption></figure>
+</div></section>
+
+<section id="club" class="vines low" style="background:#000;color:#fff">
 <div class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
 <div style="flex:1 1 420px">
 <h2 style="font-size:46px">Coco and Lime Rewards</h2>
@@ -86,10 +95,12 @@
 
 <section class="wrap" style="padding-top:72px;padding-bottom:72px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px">
 <div style="border:1px solid #e0e0e0;border-radius:22px;padding:34px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+<img src="assets/img/shop-shelf.jpg" alt="Coco and Lime gift boxes stacked on shop shelves" loading="lazy" width="1000" height="537" style="width:100%;height:auto;border-radius:14px">
 <h3 style="font-size:30px;font-weight:500">Stock Coco and Lime in your store</h3>
 <p class="mute" style="margin:0">Gift shops, boutiques and cafés: three wholesale price tiers from a $300 minimum order, plus ready-made packages like the Diffusers Starter Kit and Large Tin Selection.</p>
 <a class="btn" href="enquire.html">Apply for wholesale</a></div>
 <div style="border:1px solid #e0e0e0;border-radius:22px;padding:34px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+<img src="assets/img/rose-gold-glow.jpg" alt="Rose Gold candles beside glowing lights and greenery" loading="lazy" width="1000" height="537" style="width:100%;height:auto;border-radius:14px">
 <h3 style="font-size:30px;font-weight:500">Custom and bulk orders</h3>
 <p class="mute" style="margin:0">Wedding favours, corporate gifts and events. Choose from our seven fragrances and any of our tins or jars, and we’ll pour the lot for you.</p>
 <a class="btn" href="enquire.html?type=custom">Request a quote</a></div>
@@ -97,11 +108,11 @@
 
 <section style="background:#f4f4f4" data-need hidden>
 <div class="wrap" style="padding-top:64px;padding-bottom:64px;display:flex;flex-wrap:wrap;gap:40px">
-<div style="flex:1 1 300px"><h2 style="font-size:40px">Find us at the markets</h2><p class="mute">Come and smell the whole range in person. Rewards points work at the stall too.</p></div>
+<div style="flex:1 1 300px"><h2 class="sprig" style="font-size:40px">Find us at the markets</h2><p class="mute">Come and smell the whole range in person. Rewards points work at the stall too.</p><img src="assets/img/market-stall.jpg" alt="Our market stall, with candles and greenery on a white cloth" loading="lazy" width="690" height="543" style="width:100%;height:auto;border-radius:18px;margin-top:20px"></div>
 <div id="markets" style="flex:2 1 480px"></div></div></section>
 
 <section class="wrap" data-need hidden style="padding-top:72px;padding-bottom:72px;max-width:820px">
-<h2 style="font-size:40px">Our story</h2>
+<h2 class="sprig" style="font-size:40px">Our story</h2>
 <p class="mute" data-word="story" style="font-size:17px;line-height:1.7"></p>
 </section>
 </main>

@@ -71,9 +71,9 @@ export function shopFrom(rows, sold = {}) {
 
 // What's live right now: { deals, bar, home, remind, pickup, finder, coupons, codes, shop }. codes are the live coupons: never send them to the shop.
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box.
-// words, markets, abn: from HQ. gift: whether the cart takes a gift note. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
+// video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], words: {}, markets: [], abn: '', gift: true, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], words: {}, markets: [], abn: '', gift: true, video: false, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
@@ -83,5 +83,5 @@ export async function livePromos() {
   const banners = pick('banners', cleanBanner).map(b => !finder && b.link === 'scent-finder.html' ? { ...b, link: 'index.html#shop', button: '' } : b);   // never a button to a hidden page
   return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons,
     words: cleanWords(conf('words') || {}), markets: cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday()), abn: cleanAbn((conf('settings') || {}).abn),
-    gift: (conf('gift') || {}).on !== false, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
+    gift: (conf('gift') || {}).on !== false, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
 }

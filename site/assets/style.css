@@ -28,7 +28,8 @@ header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content
 header.site img{width:72px;height:72px}
 header.site nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-weight:500}
 header.site nav a{text-decoration:none;padding:6px 0}
-.cartlink{display:inline-flex;gap:8px;align-items:center;background:#000;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px}
+.cartlink svg{margin-right:8px}
+.cartlink{display:inline-flex;align-items:center;background:#000;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px}
 footer.site{background:#000;color:#cfcfcf;margin-top:0}
 footer.site .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:32px;padding-top:56px;padding-bottom:32px}
 footer.site a{color:#cfcfcf}
@@ -109,3 +110,23 @@ html:not(.no-finder) [data-nofinder]{display:none}
 .backform{display:grid;gap:10px}.backform>div{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .giftbox{border:1px solid #e0e0e0;border-radius:14px;padding:14px 16px;margin-top:24px}.giftbox summary{font-weight:600;cursor:pointer;min-height:28px}.giftbox textarea{min-height:90px;margin-top:4px}
 #markets p{padding:18px 0;border-bottom:1px solid #d4d4d4;margin:0}#markets p:last-child{border:0}
+
+/* Leafy vines, drawn to match the logo's wreath. They are masks, so they take the colour of the text around them. */
+.sprig::after,.vine,.vines::before,footer.site::before{content:"";background:currentColor;-webkit-mask:var(--v) center/contain no-repeat;mask:var(--v) center/contain no-repeat;pointer-events:none}
+.sprig::after{--v:url(img/vine-sprig.svg);display:block;width:150px;height:29px;margin-top:10px}
+[style*="text-align:center"]>.sprig::after{margin-left:auto;margin-right:auto}
+.vine{--v:url(img/vine-divider.svg);height:44px;max-width:550px;margin:0 auto}
+.vines{position:relative;overflow:hidden;isolation:isolate}
+.vines::before{--v:url(img/vine-corner.svg);position:absolute;z-index:-1;top:0;right:0;width:min(330px,42vw);aspect-ratio:400/380;color:#fff;opacity:.34}
+.vines.low::before{top:auto;bottom:0;transform:scaleY(-1)}
+@media(max-width:900px){.vines.low::before{display:none}}
+footer.site::before{--v:url(img/vine-garland.svg);display:block;height:40px;color:#fff;opacity:.6;-webkit-mask-size:200px 40px;mask-size:200px 40px;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;transform:translateY(16px)}
+/* Home page video: sits exactly over the photo */
+#herophoto video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px;opacity:0;transition:opacity .6s}
+#herophoto video.on{opacity:1}
+#herophoto button{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer}
+#herophoto button:focus-visible{outline-color:#fff}
+.making{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}
+.making figure{margin:0}.making img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px}.making figcaption{margin-top:10px;font-weight:500}
+@media(max-width:700px){.making{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-right:-24px;padding-right:24px}.making figure{flex:0 0 76%;scroll-snap-align:start}}
+@media(min-width:1180px){#shop .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}

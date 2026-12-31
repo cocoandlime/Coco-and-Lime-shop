@@ -48,6 +48,21 @@ code with `coupon.mjs`, and checkout checks it again.
 HQ keeps these in `bills` (details) and `billfiles` (each photo or PDF). They're read straight from the
 database by signed-in HQ users only. Never add a public function that serves them.
 
+## Website wording, markets, video and gift notes
+- HQ > Website wording edits the documents `config/words` and the collection `markets`. Blank wording stays off the site (`data-word` and `data-need` in the pages, filled by `showWords` in `site/assets/app.js`).
+- HQ > Sales and banners has show or hide switches: `config/scentFinder`, `coupons`, `gift`, `video`, `pickup`. The home page video is `site/assets/video/home.mp4` and starts hidden.
+- Coupon codes can have a limit on uses, counted from paid Stripe sessions and imported orders.
+- The leafy vines are `site/assets/img/vine-*.svg`, used as masks in `style.css` (`.sprig`, `.vine`, `.vines`).
+
+## Order emails and phone notifications
+- `lib/orders-mail.mjs` emails the shopper and the shop once per paid order and sends phone notifications. The thank-you page triggers it; the hourly job catches orders where that page never opened. `mailed` remembers what was sent.
+- Phone notifications (`lib/push.mjs`, `site/hq/sw.js`) carry no content. The key pair is made on first use and kept in `keys/push`. They work without Resend.
+- Back-in-stock requests are in `waiting` and are deleted once emailed, or after 180 days.
+
+## Two-step sign-in for HQ
+- Turned on in HQ > Settings. A recovery code (stored hashed in `recovery`) turns it off if the phone is lost.
+- Run `supabase/two-step.sql` once in the Supabase SQL Editor so the database asks for the code too.
+
 ## Unfinished cart emails
 
 `cart-reminders.mjs` runs hourly on the live site and emails people who ticked the box in the cart,

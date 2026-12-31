@@ -190,7 +190,7 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,pickup:false,couponBox:false,gift:true,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,pickup:false,couponBox:false,gift:true,video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills'];// deals, banners and shop (prices and photos) are what the website shows
 const VIEWS=[['overview','Overview'],['market','Market day'],['orders','Orders'],['packing','Packing'],['invoices','Wholesale invoices'],['dashboard','Dashboard'],['products','Products'],['seconds','Old and faulty stock'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['bills','Supplier invoices'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['webproducts','Website products'],['website','Sales and banners'],['words','Website wording'],['setup','Settings']];
@@ -1147,6 +1147,7 @@ const CE={on:false,hours:4,subject:'Your candles are still in your cart',message
 /* show or hide parts of the website: config documents pickup, coupons and scentFinder, each with on */
 const SWITCHES=[['scentFinder','Scent finder',()=>S.scentFinder?.on!==false,'The four-question quiz, its menu link and the “Find my scent” button.'],
   ['coupons','Coupon code box',()=>S.couponBox,'A box in the cart for coupon codes. Codes don’t work while it’s hidden.'],
+  ['video','Home page video',()=>S.video,'A short silent video that plays over the main photo on the home page.'],
   ['gift','Gift note',()=>S.gift,'A box in the cart for a short message. You see it on the Packing screen.'],
   ['pickup','Local pickup',()=>S.pickup,'Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
 function switchesCard(){
@@ -1411,10 +1412,10 @@ function setupFill(force){
   const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%.`:'Set points per dollar and a threshold.'};
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
 }
-const CONFS=['words','pickup','coupons','gift','scentFinder','cartEmail'];
+const CONFS=['words','pickup','coupons','gift','video','scentFinder','cartEmail'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -1539,6 +1540,7 @@ function startData(){
   db.doc('config/pickup').onSnapshot(s=>{S.pickup=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/coupons').onSnapshot(s=>{S.couponBox=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/scentFinder').onSnapshot(s=>{S.scentFinder=s.exists?s.data():null;refresh()},()=>{});
+  db.doc('config/video').onSnapshot(s=>{S.video=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/gift').onSnapshot(s=>{S.gift=!(s.exists&&s.data().on===false);refresh()},()=>{});
   db.doc('config/words').onSnapshot(s=>{S.words=s.exists?s.data():{};refresh()},()=>{});
   db.collection('waiting').onSnapshot(s=>{S.waiting=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
