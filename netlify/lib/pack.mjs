@@ -35,13 +35,14 @@ function pack(units, B) {
 }
 
 const inside = b => [b.length, b.width, b.height];
-const fits = (units, box) => unitGrams(units) <= SETTINGS.flatRateMaxGrams && fitsIn(units, inside(box));
+const wrapped = units => units.reduce((a, u) => a + volume(u.dims.map(x => x + SETTINGS.wrapCm)), 0);
+const fits = (units, box) => unitGrams(units) <= SETTINGS.flatRateMaxGrams && !(wrapped(units) > box.fullest) && fitsIn(units, inside(box));
 const contents = units => { const n = {}; for (const u of units) n[u.name] = (n[u.name] || 0) + 1; return Object.entries(n).map(([k, q]) => q + ' × ' + k).join(', '); };
 
 // Share the units out, filling each parcel before starting the next. The first `big` parcels can be as
-// large as the biggest box, the rest only as large as the next size down. Null if something doesn't fit.
-function share(units, big) {
-  const [next, biggest] = SETTINGS.boxes.slice(-2), parcels = [];
+// large as the `biggest` box, the rest only as large as `next`, a size down. Null if something doesn't fit.
+function share(units, big, next, biggest) {
+  const parcels = [];
   for (const u of units) {
     let i = parcels.findIndex((p, i) => fits([...p, u], i < big ? biggest : next));
     if (i < 0) { i = parcels.length; if (!fits([u], i < big ? biggest : next)) return null; parcels.push([]); }
@@ -61,9 +62,12 @@ export function postingPlans(lines) {
   if (units.length > SETTINGS.maxUnits) return [];
   const plans = [], had = new Set();
   for (const order of [(a, b) => volume(b.dims) - volume(a.dims) || b.grams - a.grams, (a, b) => b.grams - a.grams || volume(b.dims) - volume(a.dims)]) {
-    const list = [...units].sort(order), most = (share(list, Infinity) || []).length;
-    for (let big = 0; big <= most; big++) {
-      const parcels = share(list, big); if (!parcels) continue;
+    const list = [...units].sort(order);
+    // Try each pair of neighbouring sizes, so adding a bigger box can only ever make an order cheaper.
+    for (let s = 1; s < SETTINGS.boxes.length; s++) for (let big = 0, most = null; most === null || big <= most; big++) {
+      const pair = SETTINGS.boxes.slice(s - 1, s + 1);
+      if (most === null) most = (share(list, Infinity, ...pair) || []).length;
+      const parcels = share(list, big, ...pair); if (!parcels) continue;
       const key = describe(parcels); if (had.has(key)) continue; had.add(key);
       const extra = sum(parcels, 'cost') + SETTINGS.bubbleWrap * parcels.length;
       plans.push({ parcels, regular: cents(sum(parcels, 'regular') + extra), express: cents(sum(parcels, 'express') + extra) });
