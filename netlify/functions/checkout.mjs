@@ -1,4 +1,4 @@
-// POST {items:[{id, qty}], delivery:'pickup'|'ship', service, shipping, subtotal, saving, code, isGift, gift}
+// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, shipping, subtotal, saving, code, isGift, gift}
 // subtotal, saving and shipping are what the customer was shown. If any no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, shortage } from '../lib/shop.mjs';
@@ -36,7 +36,7 @@ export default async (req) => {
     try { promos = await livePromos(); } catch { if (shown || body.code) throw new Error('We couldn’t confirm your discount just now. Please try again in a minute.'); }
     const live = promos.shop.products, cart = priceCart(body.items, live, ratesFrom(promos.postage)), short = shortage(cart.lines, live);
     const pickup = body.delivery === 'pickup';
-    if (pickup && !promos.pickup) return json({ error: 'Local pickup isn’t available right now. We’ve worked out postage instead, so please check your new total.', changed: true }, 409);
+    if (pickup && !promos.pickup) return json({ error: 'Local pickup isn’t available right now. Please enter your postcode for a shipping price.', changed: true }, 409);
     if (short) return json({ error: short, changed: true }, 409);
     if (body.subtotal !== undefined && cents(cart.subtotal) !== cents(Number(body.subtotal) || 0)) return json({ error: 'Our prices have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
     const site = (process.env.URL || new URL(req.url).origin).replace(/\/$/, '');
@@ -73,10 +73,11 @@ export default async (req) => {
     let ship = { name: 'Local pickup (free, by arrangement)', price: 0 };
     f.set('metadata[delivery]', pickup ? 'pickup' : 'ship');
     if (!pickup) {
-      const options = quote(cart);
+      const options = quote(body.postcode, cart);
       ship = options.find(o => o.code === body.service) || options[0];
       if (body.shipping !== undefined && cents(ship.price) !== cents(Number(body.shipping) || 0)) return json({ error: 'The postage price has just changed. Please check your new total, then press Checkout again.', changed: true, requote: true }, 409);
       f.set('shipping_address_collection[allowed_countries][0]', 'AU');
+      f.set('metadata[postcode]', String(body.postcode).trim());
       f.set('metadata[service]', ship.code);
       f.set('metadata[packing]', ship.packing.slice(0, 490));   // shown on HQ's packing screen
     }

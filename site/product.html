@@ -45,7 +45,6 @@
 <form id="back" class="notice backform" hidden><b id="backt"></b>
 <div><label style="flex:1 1 220px">Your email<input type="email" id="backe" autocomplete="email" maxlength="200" required></label><button class="btn ghost" id="backb">Email me when it’s back</button></div>
 <p class="small mute" style="margin:0">One email, then we delete your address from this list. <a href="privacy.html">Privacy</a></p><p class="small" id="backm" role="status" style="margin:0"></p></form>
-<p class="mute" id="ppost" style="margin:0" hidden></p>
 <p class="notice" id="pts" style="margin:0"></p>
 <details class="more" open><summary>Details</summary><p class="mute" id="pdetail"></p></details>
 <details class="more"><summary>Care</summary><p class="mute"><span id="pcare"></span> <a href="care.html">Full care guide</a></p></details>
@@ -119,11 +118,6 @@ CL.load().then(cat => {
   // what each fragrance smells like, from the scent finder
   fetch('/.netlify/functions/finder').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('assets/scents.json').then(r => r.json())).then(d => { for (const s of d.scents) if (!s.check) smells[s.name] = s.about; draw(); }).catch(() => {});
   CL.showPromos().catch(() => {});
-  // what posting one costs, worked out the same way as in the cart
-  const ask = name => fetch('/.netlify/functions/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: [{ id: item(scent).id, qty: 1 }] }) }).then(r => r.ok ? r.json() : Promise.reject());
-  Promise.all([ask('quote'), ask('room').catch(() => ({ types: [] }))]).then(([q, r]) => {
-    $('ppost').textContent = 'Postage for one is ' + CL.money(q.options[0].price) + ' anywhere in Australia.' + (r.types.length ? ' There’s room in the box for something else too, for only cents more.' : ''); $('ppost').hidden = false;
-  }).catch(() => {});
   CL.promos().then(async p => {
     if (p.notify) { notify = true; draw(); }
     const ds = CL.dealsFor(type, p.deals); if (!ds.length) return;

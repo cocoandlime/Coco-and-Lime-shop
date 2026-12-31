@@ -2,6 +2,7 @@
 // the catalogue here, never from the customer's browser.
 import catalogue from '../../site/assets/products.json';
 import { SETTINGS } from './settings.mjs';
+import { realPostcode } from './postcodes.mjs';
 import { postingPlans, describe, withFee } from './pack.mjs';
 
 
@@ -58,8 +59,11 @@ export function shortage(lines, live = {}) {
 }
 
 // The price of each service: [{code, name, price, packing}]. Australia Post charges the same for a box to
-// anywhere in Australia, so shoppers aren't asked for a postcode. Stripe collects the address.
-export function quote(cart) {
+// anywhere in Australia, so the postcode doesn't change the price. Shoppers still give one first,
+// and it has to be real.
+export function quote(postcode, cart) {
+  if (!/^\d{4}$/.test(String(postcode ?? '').trim())) throw new Error('Please enter a 4-digit Australian postcode.');
+  if (!realPostcode(postcode)) throw new Error('We can’t find that postcode. Please check it and try again.');
   if (!cart.plans.length) throw new Error('This order is too big to price here. Please contact us for a delivery quote.');
   return [['AUS_PARCEL_REGULAR', 'regular'], ['AUS_PARCEL_EXPRESS', 'express']].map(([code, service]) => {
     const p = cheapest(cart.plans, service), n = p.parcels.length;

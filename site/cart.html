@@ -35,10 +35,12 @@
 <button type="button" class="pill" id="m-pick">Local pickup in Katanning (free)</button>
 </div>
 <p class="notice" id="picknote" hidden style="margin:0">We’ll email you to arrange a pickup time after you order.</p>
-<p class="mute" id="shipbox" style="margin:0">Posted with Australia Post, the same price anywhere in Australia. You’ll enter your address at checkout.</p>
+<form id="shipbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+<label style="flex:0 1 220px">Your postcode<input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 6317"></label>
+<button class="btn ghost" id="getq">Get shipping price</button>
+</form>
 <div id="opts" style="display:grid;gap:8px"></div>
 <p class="err small" id="qerr" role="alert"></p>
-<button class="btn ghost" id="getq" type="button" style="justify-self:start" hidden>Try again</button>
 </div>
 <div id="giftbox" class="giftbox" hidden>
 <label class="tick"><input type="checkbox" id="isgift"><span><b>This is a gift</b><br><span class="mute">We’ll leave prices out of the parcel.</span></span></label>
@@ -73,7 +75,8 @@
 <script>{
 
 const $ = id => document.getElementById(id);
-let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '';   // quotedFor: the cart the postage options are for
+let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '', postcode = '';   // quotedFor: the postcode and cart the postage options are for
+let quoting = false;   // whether we're waiting for a postage price
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
 let gifts = false;   // whether the cart takes a gift note
 let coupon = null, coupons = false, codeErr = '';   // the coupon code in use, whether the cart has a box for one, and why the last one failed
@@ -109,7 +112,7 @@ function draw() {
   $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
   const sel = options.find(o => o.code === service);
   const ship = pickup ? 0 : sel ? sel.price : null;
-  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? `<span class="mute">${$('qerr').textContent ? '–' : 'working it out…'}</span>` : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
+  $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? `<span class="mute">${quoting ? 'working it out…' : 'enter postcode'}</span>` : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
   $('remind').hidden = !remind; if (remind) saveCart(ls);
   $('go').hidden = false; $('go').disabled = ship === null || ls.some(short);
 }
@@ -180,15 +183,16 @@ function showNudge(ls) {
       <select aria-label="Fragrance for ${CL.esc(t.name)}">${ids.map(k => `<option value="${k}" ${k === pick ? 'selected' : ''}>${CL.esc(cat.products[k].scent)}</option>`).join('')}</select>
       <button type="button" class="btn" data-more aria-label="Add ${CL.esc(t.name)}">Add</button></li>`; }).join('') + '</ul>' + (fits.length > 2 && !allRoom ? `<button type="button" class="linkbtn" data-all style="margin-top:12px">Show ${fits.length - 2} more</button>` : '');
 }
-// Works out postage whenever the cart changes, keeping the service the shopper picked.
+// Once the shopper has given their postcode, works out postage again whenever the cart changes, keeping the service they picked.
 async function quote(ls) {
-  const key = JSON.stringify(ls); if (key === quotedFor) return;
-  quotedFor = key; options = []; $('opts').innerHTML = ''; $('qerr').textContent = ''; $('getq').hidden = true;
+  if (!postcode) return;
+  const key = postcode + JSON.stringify(ls); if (key === quotedFor) return;
+  quotedFor = key; options = []; quoting = true; $('qerr').textContent = '';
   let found = [], err = '';
-  try { found = (await api('quote', { items: ls })).options; } catch (e) { err = e.message; }
+  try { found = (await api('quote', { postcode, items: ls })).options; } catch (e) { err = e.message; }
   if (quotedFor !== key) return;   // the cart changed while we were asking
-  options = found; if (found.length) service = (found.find(o => o.code === service) || found[0]).code;
-  $('qerr').textContent = err; $('getq').hidden = !err; draw();
+  options = found; quoting = false; if (found.length) service = (found.find(o => o.code === service) || found[0]).code;
+  $('qerr').textContent = err; draw();
 }
 const requote = () => { quotedFor = ''; draw(); };
 CL.load().then(c => {
@@ -208,7 +212,10 @@ CL.load().then(c => {
   try { $('gift').value = sessionStorage.getItem('cocolime-gift') || ''; $('isgift').checked = sessionStorage.getItem('cocolime-isgift') === '1'; } catch {} giftText();
   $('isgift').onchange = () => { try { sessionStorage.setItem('cocolime-isgift', $('isgift').checked ? '1' : ''); } catch {} draw(); };
   $('gift').oninput = giftText;
-  $('getq').onclick = requote;
+  $('shipbox').onsubmit = e => { e.preventDefault(); postcode = $('pc').value.trim();
+    if (!/^\d{4}$/.test(postcode)) { postcode = ''; quotedFor = ''; options = []; quoting = false; draw(); $('qerr').textContent = 'Please enter a 4-digit Australian postcode.'; return; }
+    requote(); };
+  $('pc').oninput = () => { if (postcode && $('pc').value.trim() !== postcode) { postcode = ''; quotedFor = ''; options = []; quoting = false; $('qerr').textContent = ''; draw(); } };   // a changed postcode needs a new price
   $('codebox').onsubmit = async e => { e.preventDefault(); if (coupon) return;
     const typed = $('code').value.trim(); if (!typed) { codeErr = 'Type your code first.'; draw(); return; }
     $('usecode').disabled = true; await useCode(typed); $('usecode').disabled = false; };
@@ -216,7 +223,7 @@ CL.load().then(c => {
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: (options.find(o => o.code === service) || {}).price } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode, service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: (options.find(o => o.code === service) || {}).price } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
     catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); if (e.changed) requote(); else draw(); }
   };
 });

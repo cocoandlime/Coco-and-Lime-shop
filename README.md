@@ -67,7 +67,7 @@ database by signed-in HQ users only. Never add a public function that serves the
 
 ## Ready to open and backups
 - HQ's first screen lists what is left before opening (`readyCard`) until everything is done or `config/ready` has `hide`. `config/backup` keeps when HQ was last backed up, and `backupCard` asks for another after 35 days.
-- Postage is the same to anywhere in Australia, so the cart prices it straight away and never asks for a postcode.
+- Shoppers enter their postcode in the cart before they see a postage price (Tara's choice). It has to be a real one (`netlify/lib/postcodes.mjs`), but the price is the same everywhere because every box is Australia Post flat rate.
 
 ## Security
 - HQ's data is protected by the database's own rules (`supabase/setup.sql`): only signed-in people listed in `hq_users` can read or change it. Every `hq-*` function that returns or changes anything calls `hqUser` first.
