@@ -1,6 +1,9 @@
-// Postage settings
+// Postage settings. The prices here (boxes, postage, bubble wrap and card fee) are the starting ones:
+// anything Tara changes in HQ > Settings > Postage costs is used instead, without a publish.
 export const SETTINGS = {
-  bubbleWrap: 1.0,          // added to every Australia Post quote
+  bubbleWrap: 1.0,          // bubble wrap and tape, for each parcel
+  cardPercent: 1.65,        // Stripe's fee on an Australian card: this much of the whole payment...
+  cardFixed: 0.30,          // ...plus this. Both are built into the postage price, so the shop gets its costs back
   packagingGrams: 150,      // box, tape and bubble wrap added to the parcel weight
   // Australia Post boxes, smallest first. The shop picks the smallest box the whole
   // order fits in. Sizes are inside measurements in cm; cost is what you pay per box.

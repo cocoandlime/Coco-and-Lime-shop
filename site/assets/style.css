@@ -108,19 +108,31 @@ html:not(.no-finder) [data-nofinder]{display:none}
 .linkbtn+.linkbtn{margin-left:8px}
 [data-word=story]{white-space:pre-line}
 .backform{display:grid;gap:10px}.backform>div{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.giftbox{border:1px solid #e0e0e0;border-radius:14px;padding:14px 16px;margin-top:24px}.giftbox summary{font-weight:600;cursor:pointer;min-height:28px}.giftbox textarea{min-height:90px;margin-top:4px}
+.giftbox{border:1px solid #e0e0e0;border-radius:14px;padding:14px 16px;margin-top:24px}.giftbox .tick{flex-direction:row;align-items:flex-start;gap:12px;font-weight:400;font-size:15px;cursor:pointer}.giftbox .tick input{width:22px;height:22px;flex:none}.giftbox textarea{min-height:90px;margin-top:4px}
 #markets p{padding:18px 0;border-bottom:1px solid #d4d4d4;margin:0}#markets p:last-child{border:0}
 
-/* Leafy vines, drawn to match the logo's wreath. They are masks, so they take the colour of the text around them. */
-.sprig::after,.vine,.vines::before,footer.site::before{content:"";background:currentColor;-webkit-mask:var(--v) center/contain no-repeat;mask:var(--v) center/contain no-repeat;pointer-events:none}
-.sprig::after{--v:url(img/vine-sprig.svg);display:block;width:150px;height:29px;margin-top:10px}
+/* Trailing leaves, drawn by a small script so no two stems are the same. They hang from the top corners down the
+   page edges where there's room beside the content, and shrink to a small spray in the corner on phones. */
+main{position:relative;overflow-x:clip}
+main::before,main::after,.edge::after,.vines::before,footer.site::before,footer.site::after{content:"";position:absolute;pointer-events:none;background:var(--v) top left/100% auto no-repeat}
+main::before,main::after{--v:url(img/leaf-hang1.svg);z-index:2;top:0;width:min(150px,calc((100vw - 1240px)/2 + 18px));aspect-ratio:150/930}
+main::before{left:0}
+main::after{--v:url(img/leaf-hang2.svg);right:0;transform:scaleX(-1)}
+.edge{position:relative}
+.edge::after{--v:url(img/leaf-edge.svg);top:-40px;left:calc(50% - 50vw);width:min(150px,calc((100vw - 1240px)/2 + 18px));aspect-ratio:150/600}
+.edge.right::after{left:auto;right:calc(50% - 50vw);transform:scaleX(-1)}
+.sprig::after{content:"";display:block;width:200px;height:58px;margin-top:2px;background:url(img/leaf-sprig.svg) left/contain no-repeat}
 [style*="text-align:center"]>.sprig::after{margin-left:auto;margin-right:auto}
-.vine{--v:url(img/vine-divider.svg);height:44px;max-width:550px;margin:0 auto}
+.vine{height:76px;max-width:540px;margin:0 auto;background:url(img/leaf-divide.svg) center/contain no-repeat}
 .vines{position:relative;overflow:hidden;isolation:isolate}
-.vines::before{--v:url(img/vine-corner.svg);position:absolute;z-index:-1;top:0;right:0;width:min(330px,42vw);aspect-ratio:400/380;color:#fff;opacity:.34}
-.vines.low::before{top:auto;bottom:0;transform:scaleY(-1)}
-@media(max-width:900px){.vines.low::before{display:none}}
-footer.site::before{--v:url(img/vine-garland.svg);display:block;height:40px;color:#fff;opacity:.6;-webkit-mask-size:200px 40px;mask-size:200px 40px;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;transform:translateY(16px)}
+.vines::before{--v:url(img/leaf-spray.svg);z-index:-1;top:0;right:0;width:min(520px,46vw);aspect-ratio:560/430}
+.vines.low::before{top:auto;bottom:0;transform:scaleY(-1);width:min(330px,22vw)}
+footer.site{position:relative;overflow:hidden;isolation:isolate}
+footer.site::before,footer.site::after{--v:url(img/leaf-foot.svg);z-index:-1;top:0;left:0;width:min(600px,49vw);aspect-ratio:600/150}
+footer.site::after{left:auto;right:0;transform:scaleX(-1)}
+footer.site .cols{padding-top:clamp(76px,12vw,156px)}
+@media(max-width:1299px){main::before,.edge::after{display:none}main::after{--v:url(img/leaf-spray.svg);transform:none;width:clamp(104px,20vw,230px);aspect-ratio:560/430;z-index:0}main:has(>.vines:first-of-type)::after{display:none}main>*{position:relative;z-index:1}}
+@media(max-width:900px){.vines::before,.vines.low::before{width:112px}.vines.low::before{top:0;bottom:auto;transform:none}}
 /* Home page video: sits exactly over the photo */
 #herophoto video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px;opacity:0;transition:opacity .6s}
 #herophoto video.on{opacity:1}

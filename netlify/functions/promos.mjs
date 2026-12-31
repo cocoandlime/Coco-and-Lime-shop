@@ -3,7 +3,7 @@ import { livePromos } from '../lib/promos.mjs';
 
 export default async () => {
   let body = { deals: [], bar: null, home: null }, ok = true;
-  try { const { codes, ...open } = await livePromos(); body = open; } catch { ok = false; }
+  try { const { codes, postage, ...open } = await livePromos(); body = open; } catch { ok = false; }
   return new Response(JSON.stringify(body), { headers: {
     'content-type': 'application/json',
     'cache-control': ok ? 'public, max-age=30' : 'no-store',

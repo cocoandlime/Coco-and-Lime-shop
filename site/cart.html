@@ -40,9 +40,10 @@
 <div id="opts" style="display:grid;gap:8px"></div>
 <p class="err small" id="qerr" role="alert"></p>
 </div>
-<details id="giftbox" class="giftbox" hidden><summary>Add a gift note (free)</summary>
-<label for="gift" class="small mute" style="font-weight:400;margin-top:8px">We’ll put your message in the parcel.</label>
-<textarea id="gift" maxlength="250" rows="3"></textarea><p class="small mute" id="giftn" style="margin:4px 0 0"></p></details>
+<div id="giftbox" class="giftbox" hidden>
+<label class="tick"><input type="checkbox" id="isgift"><span><b>This is a gift</b><br><span class="mute">We’ll leave prices out of the parcel.</span></span></label>
+<div id="giftnote" hidden><label for="gift" class="small" style="margin-top:14px">Gift note (free)</label>
+<textarea id="gift" maxlength="250" rows="3"></textarea><p class="small mute" id="giftn" style="margin:4px 0 0"></p></div></div>
 <form id="codebox" class="code" hidden>
 <label style="flex:0 1 220px">Coupon code<input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <button class="btn ghost" id="usecode">Apply</button>
@@ -100,7 +101,7 @@ function draw() {
   $('opts').innerHTML = pickup ? '' : options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
   const deal = dealsOn(ls), goods = sub - deal.saving;
-  $('giftbox').hidden = !gifts;
+  $('giftbox').hidden = false; $('giftnote').hidden = !gifts || !$('isgift').checked;
   $('codebox').hidden = !coupons; $('nocode').hidden = !coupon; $('usecode').hidden = !!coupon; $('code').readOnly = !!coupon;
   if (coupon) $('code').value = coupon.code;
   $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
@@ -169,7 +170,7 @@ function showNudge(ls) {
   if (box.hidden) return;
   const inCart = ls.map(l => l.id);
   box.innerHTML = `<h2 style="font-size:24px">There’s room in your box for one more</h2>
-    <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} and your postage stays the same.</p><ul>` + fits.map(t => {
+    <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} in the same box. Postage only goes up by cents.</p><ul>` + fits.map(t => {
     const have = k => (ls.find(l => l.id === k) || { qty: 0 }).qty, ids = Object.keys(cat.products).filter(k => { const p = cat.products[k]; return p.type === t.id && !p.out && !(p.left && have(k) >= p.left); });
     if (!ids.length) return '';
     const pick = ids.find(k => !inCart.includes(k)) || ids[0];
@@ -198,7 +199,8 @@ CL.load().then(c => {
   $('m-ship').onclick = () => { method = 'ship'; draw(); };
   $('m-pick').onclick = () => { method = 'pickup'; $('qerr').textContent = ''; draw(); };
   const giftText = () => { $('giftn').textContent = $('gift').value ? 250 - $('gift').value.length + ' characters left' : ''; try { sessionStorage.setItem('cocolime-gift', $('gift').value); } catch {} };
-  try { $('gift').value = sessionStorage.getItem('cocolime-gift') || ''; $('giftbox').open = !!$('gift').value; } catch {} giftText();
+  try { $('gift').value = sessionStorage.getItem('cocolime-gift') || ''; $('isgift').checked = sessionStorage.getItem('cocolime-isgift') === '1'; } catch {} giftText();
+  $('isgift').onchange = () => { try { sessionStorage.setItem('cocolime-isgift', $('isgift').checked ? '1' : ''); } catch {} draw(); };
   $('gift').oninput = giftText;
   $('getq').onclick = getQuote;
   $('codebox').onsubmit = async e => { e.preventDefault(); if (coupon) return;
@@ -209,8 +211,8 @@ CL.load().then(c => {
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', gift: gifts ? $('gift').value : '', email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
-    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); draw(); }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: (options.find(o => o.code === service) || {}).price } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); draw(); if (e.changed && method === 'ship') await getQuote(); }
   };
 });
 

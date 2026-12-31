@@ -21,7 +21,9 @@ Site configuration > Environment variables:
 ## Things to change in the files
 
 - `netlify/lib/settings.mjs`: Australia Post's box sizes and prices (they usually change each
-  July), what each box costs you, the $1 bubble wrap charge and the room left for bubble wrap.
+  July), what each box costs you, the $1 bubble wrap charge, the card fee and the room left for bubble wrap.
+  HQ > Settings > Postage costs (`config/postage`) overrides these. The postage price covers postage, box, wrap and
+  Stripe's fee on the whole order, rounded up to 5c.
 - `site/assets/products.json`: prices and the weight of each product type in grams
   (`weight`) and its measured size in cm without bubble wrap (`dims`).
 - `site/assets/scents.json`: the scent descriptions and the scoring behind the scent finder.
@@ -48,11 +50,13 @@ code with `coupon.mjs`, and checkout checks it again.
 HQ keeps these in `bills` (details) and `billfiles` (each photo or PDF). They're read straight from the
 database by signed-in HQ users only. Never add a public function that serves them.
 
-## Website wording, markets, video and gift notes
+## Website wording, markets, video and gifts
+
+- The cart always has a "This is a gift" tick, shown on the Packing screen. The gift note is off unless `gift` is switched on.
 - HQ > Website wording edits the documents `config/words` and the collection `markets`. Blank wording stays off the site (`data-word` and `data-need` in the pages, filled by `showWords` in `site/assets/app.js`).
 - HQ > Sales and banners has show or hide switches: `config/scentFinder`, `coupons`, `gift`, `video`, `pickup`. The home page video is `site/assets/video/home.mp4` and starts hidden.
 - Coupon codes can have a limit on uses, counted from paid Stripe sessions and imported orders.
-- The leafy vines are `site/assets/img/vine-*.svg`, used as masks in `style.css` (`.sprig`, `.vine`, `.vines`).
+- The trailing leaves are `site/assets/img/leaf-*.svg`, placed by the leaves block in `style.css` (`main` corners, `.edge`, `.sprig`, `.vine`, `.vines`, footer).
 
 ## Order emails and phone notifications
 - `lib/orders-mail.mjs` emails the shopper and the shop once per paid order and sends phone notifications. The thank-you page triggers it; the hourly job catches orders where that page never opened. `mailed` remembers what was sent.

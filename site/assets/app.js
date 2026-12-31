@@ -116,5 +116,5 @@ const CL = (() => {
   // everywhere except the live shop, where it stays hidden (see style.css).
   if (!/(^|\.)cocoandlimecandles\.com\.au$/.test(location.hostname)) document.documentElement.classList.add('preview');
   document.addEventListener('DOMContentLoaded', () => { badge(); showPromos().catch(() => {}); });
-  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); } catch {} } };
+  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); sessionStorage.removeItem('cocolime-isgift'); } catch {} } };
 })();

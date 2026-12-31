@@ -47,8 +47,8 @@ export async function mailOrder(id, now = Date.now()) {
   }
   if (!done.shop) {
     if (settings.mailMe !== false) await sendMail({ to: contact, replyTo: to || contact, subject: `New order: ${money(s.amount_total)}${s.livemode === false ? ' (test)' : ''}`, key: 'new-' + id,
-      text: `${c.name || 'Someone'} just ordered.\n\n${plain(items)}\n\n${plain(sums)}\n${meta.packing ? '\nPack in: ' + meta.packing + '\n' : ''}${meta.gift ? '\nGift note: ' + meta.gift + '\n' : ''}\nImport it in HQ: ${SITE()}/hq/#orders`,
-      html: layout('New website order', `<p>${esc(c.name || 'Someone')} just ordered.</p>${table(items)}${table(sums)}${meta.packing ? `<p><b>Pack in</b><br>${esc(meta.packing).split('; ').join('<br>')}</p>` : ''}${meta.gift ? `<p><b>Gift note</b><br>${esc(meta.gift)}</p>` : ''}<p style="margin:24px 0">${button(SITE() + '/hq/#orders', 'Open HQ')}</p>`, 'Sent by your website. You can turn these off in HQ > Settings.') });
+      text: `${c.name || 'Someone'} just ordered.\n\n${plain(items)}\n\n${plain(sums)}\n${meta.packing ? '\nPack in: ' + meta.packing + '\n' : ''}${meta.isgift ? '\nThis is a gift.\n' : ''}${meta.gift ? '\nGift note: ' + meta.gift + '\n' : ''}\nImport it in HQ: ${SITE()}/hq/#orders`,
+      html: layout('New website order', `<p>${esc(c.name || 'Someone')} just ordered.</p>${table(items)}${table(sums)}${meta.packing ? `<p><b>Pack in</b><br>${esc(meta.packing).split('; ').join('<br>')}</p>` : ''}${meta.isgift ? '<p><b>This is a gift.</b></p>' : ''}${meta.gift ? `<p><b>Gift note</b><br>${esc(meta.gift)}</p>` : ''}<p style="margin:24px 0">${button(SITE() + '/hq/#orders', 'Open HQ')}</p>`, 'Sent by your website. You can turn these off in HQ > Settings.') });
     done.shop = 'done'; await putDoc('mailed', id, { ...done, at: now });
   }
   return done.shopper === 'sent';

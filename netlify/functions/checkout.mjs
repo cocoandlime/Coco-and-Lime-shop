@@ -1,8 +1,9 @@
-// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, subtotal, saving, code, gift}
-// subtotal and saving are what the customer was shown. If either no longer matches, they're asked to check again.
+// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, shipping, subtotal, saving, code, isGift, gift}
+// subtotal, saving and shipping are what the customer was shown. If any no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, shortage } from '../lib/shop.mjs';
 import { livePromos, findCode } from '../lib/promos.mjs';
+import { ratesFrom } from '../lib/pack.mjs';
 import { cleanEmail } from '../lib/db.mjs';
 import { cartId } from '../lib/reminders.mjs';
 import { packItems, timesUsed } from '../lib/stock.mjs';
@@ -33,7 +34,7 @@ export default async (req) => {
     const shown = Math.round((Number(body.saving) || 0) * 100);
     let promos = { deals: [], codes: [], shop: { products: {} } };
     try { promos = await livePromos(); } catch { if (shown || body.code) throw new Error('We couldn’t confirm your discount just now. Please try again in a minute.'); }
-    const live = promos.shop.products, cart = priceCart(body.items, live), short = shortage(cart.lines, live);
+    const live = promos.shop.products, cart = priceCart(body.items, live, ratesFrom(promos.postage)), short = shortage(cart.lines, live);
     const pickup = body.delivery === 'pickup';
     if (pickup && !promos.pickup) return json({ error: 'Local pickup isn’t available right now. Please enter your postcode for a shipping price.', changed: true }, 409);
     if (short) return json({ error: short, changed: true }, 409);
@@ -67,12 +68,14 @@ export default async (req) => {
       if (deal.code) f.set('metadata[coupon]', deal.code);
     }
     const gift = String(body.gift || '').replace(/\s+/g, ' ').trim().slice(0, 250);
-    if (gift && promos.gift !== false) f.set('metadata[gift]', gift);   // shown on HQ's packing screen
+    if (body.isGift) f.set('metadata[isgift]', 'yes');
+    if (gift && promos.gift) f.set('metadata[gift]', gift);   // shown on HQ's packing screen
     let ship = { name: 'Local pickup (free, by arrangement)', price: 0 };
     f.set('metadata[delivery]', pickup ? 'pickup' : 'ship');
     if (!pickup) {
       const options = quote(body.postcode, cart);
       ship = options.find(o => o.code === body.service) || options[0];
+      if (body.shipping !== undefined && cents(ship.price) !== cents(Number(body.shipping) || 0)) return json({ error: 'The postage price has just changed. Please check your new total, then press Checkout again.', changed: true, requote: true }, 409);
       f.set('shipping_address_collection[allowed_countries][0]', 'AU');
       f.set('metadata[postcode]', String(body.postcode).trim());
       f.set('metadata[service]', ship.code);
