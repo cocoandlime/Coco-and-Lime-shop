@@ -13,13 +13,15 @@
 <meta property="og:image" content="https://cocoandlimecandles.com.au/assets/img/rose-gold-1.jpg">
 <link rel="icon" href="assets/img/logo.png">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="bar">Hand-poured soy wax candles · Join Coco and Lime Rewards and earn points on every order</div>
+<div class="bar" role="region" aria-label="Announcement">Hand-poured soy candles · Earn points on every order</div>
 <header class="site"><div class="wrap">
 <a href="index.html"><img src="assets/img/logo.png" alt="Coco and Lime home"></a>
-<nav aria-label="Main">
+<button type="button" class="menubtn" aria-expanded="false" aria-controls="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+<nav id="menu" aria-label="Main">
 <a href="index.html#shop">Shop</a><a href="product.html?type=reed-diffuser">Reed diffusers</a><a href="index.html#fragrances">Fragrances</a><a href="scent-finder.html">Scent finder</a><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="care.html">Candle care</a><a href="info.html">Help</a>
 </nav>
 <a class="cartlink" href="cart.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart (<span data-cart-count>0</span>)</a>
@@ -34,24 +36,25 @@
 <div><p class="mute" id="psize" style="margin:0 0 6px"></p><h1 id="pname" style="font-size:48px"></h1><p id="pprice" style="font-family:Jost;font-size:30px;margin:12px 0 0"></p></div>
 <div id="pdeals" hidden></div>
 <p id="pblurb" class="mute" style="margin:0;font-size:17px"></p>
-<div><p style="font-weight:600;margin:0 0 10px">Fragrance</p><div id="scents" style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Fragrance"></div></div>
+<div><p style="font-weight:600;margin:0 0 10px">Fragrance</p><div id="scents" style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Fragrance"></div><p class="mute" id="pabout" aria-live="polite" style="margin:12px 0 0" hidden></p></div>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
 <div class="qty"><button type="button" id="dec" aria-label="Decrease quantity">−</button><span id="qty">1</span><button type="button" id="inc" aria-label="Increase quantity">+</button></div>
 <button class="btn" id="add" style="flex:1 1 220px">Add to cart</button>
 </div>
+<p id="added" class="notice added" hidden><span></span><a href="cart.html">View cart</a></p>
 <form id="back" class="notice backform" hidden><b id="backt"></b>
 <div><label style="flex:1 1 220px">Your email<input type="email" id="backe" autocomplete="email" maxlength="200" required></label><button class="btn ghost" id="backb">Email me when it’s back</button></div>
 <p class="small mute" style="margin:0">One email, then we delete your address from this list. <a href="privacy.html">Privacy</a></p><p class="small" id="backm" role="status" style="margin:0"></p></form>
 <p class="notice" id="pts" style="margin:0"></p>
-<details open style="border-top:1px solid #e6e6e6;padding-top:14px"><summary style="font-weight:600;cursor:pointer">Details</summary><p class="mute" id="pdetail"></p></details>
-<details style="border-top:1px solid #e6e6e6;padding-top:14px"><summary style="font-weight:600;cursor:pointer">Care</summary><p class="mute"><span id="pcare"></span> <a href="care.html">Full care guide</a></p></details>
+<details class="more" open><summary>Details</summary><p class="mute" id="pdetail"></p></details>
+<details class="more"><summary>Care</summary><p class="mute"><span id="pcare"></span> <a href="care.html">Full care guide</a></p></details>
 </div></div>
 </section>
 <section class="wrap" style="padding-bottom:72px"><h2 class="sprig" style="font-size:32px;margin-bottom:24px">You might also like</h2><div class="grid" id="more"></div></section>
 </main>
 <footer class="site">
 <div class="wrap cols">
-<div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
+<div class="who"><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
 <div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a data-insta hidden>Instagram</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
@@ -62,7 +65,7 @@
 <script>{
 
 const params = new URLSearchParams(location.search);
-let type, scent = 0, qty = 1, notify = false;
+let type, scent = 0, qty = 1, notify = false, smells = {};
 const $ = id => document.getElementById(id);
 CL.load().then(cat => {
   type = cat.types.find(t => t.id === params.get('type')) || cat.types[0];
@@ -89,6 +92,7 @@ CL.load().then(cat => {
     $('inc').disabled = !!p.out || qty >= (p.left || 500); $('dec').disabled = !!p.out || qty <= 1;
     $('scents').innerHTML = cat.scents.map((s, i) => `<button type="button" class="pill${item(i).out ? ' out' : ''}" aria-pressed="${i === scent}" data-i="${i}">${CL.esc(s)}${item(i).out ? ' · sold out' : ''}</button>`).join('');
     $('qty').textContent = qty;
+    $('pabout').textContent = smells[p.scent] || ''; $('pabout').hidden = !smells[p.scent];
     $('back').hidden = !p.out || !notify; $('backt').textContent = p.scent + ' is sold out right now';
     $('pts').textContent = 'Rewards members earn ' + Math.floor(p.price * qty) + ' points on this.'; $('pts').hidden = !!p.out;
   };
@@ -107,10 +111,12 @@ CL.load().then(cat => {
     $('backb').disabled = false;
   };
   $('add').onclick = () => {
-    const p = item(scent); CL.add(p.id, qty); CL.toast('Added ' + qty + ' × ' + p.name);
+    const p = item(scent); CL.add(p.id, qty); $('added').hidden = false; $('added').firstChild.textContent = 'Added ' + qty + ' × ' + p.name; CL.toast('Added to your cart');
   };
   $('more').innerHTML = cat.types.filter(t => t.id !== type.id).slice(0, 4).map(t => `<a class="card" href="product.html?type=${t.id}"><img src="${t.src}" alt="${CL.esc(t.name)}" style="object-position:${t.pos}" loading="lazy"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.price(t)}</b></div></a>`).join('');
   draw();
+  // what each fragrance smells like, from the scent finder
+  fetch('/.netlify/functions/finder').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('assets/scents.json').then(r => r.json())).then(d => { for (const s of d.scents) if (!s.check) smells[s.name] = s.about; draw(); }).catch(() => {});
   CL.showPromos().catch(() => {});
   CL.promos().then(async p => {
     if (p.notify) { notify = true; draw(); }

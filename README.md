@@ -56,6 +56,8 @@ database by signed-in HQ users only. Never add a public function that serves the
 - HQ > Website wording edits the documents `config/words` and the collection `markets`. Blank wording stays off the site (`data-word` and `data-need` in the pages, filled by `showWords` in `site/assets/app.js`).
 - HQ > Sales and banners has show or hide switches: `config/scentFinder`, `coupons`, `gift`, `video`, `pickup`. The home page video is `site/assets/video/home.mp4` and starts hidden.
 - Coupon codes can have a limit on uses, counted from paid Stripe sessions and imported orders.
+- Phones and small tablets (under 1100px) use the Menu button in the header, handled in `app.js`. Home page fragrances open `scent-finder.html?scent=Name`, and product pages show the same descriptions.
+- HQ's menu is grouped in `MENU`. On phones, tables marked `lean` show each row as two short lines (`k`, `n`, `v`, `a`, `p`, `x` classes on the cells).
 - The trailing leaves are `site/assets/img/leaf-*.svg`, placed by the leaves block in `style.css` (`main` corners, `.edge`, `.sprig`, `.vine`, `.vines`, footer).
 
 ## Order emails and phone notifications

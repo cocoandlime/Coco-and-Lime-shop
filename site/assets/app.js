@@ -3,6 +3,7 @@ const CL = (() => {
   const KEY = 'cocolime-cart-v1';
   const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tidy = n => money(n).replace('.00', '');   // price tags: $35, not $35.00
   let base = null;
   // The catalogue with HQ's current prices, photos and stock on top. If HQ can't be reached within a few
   // seconds, the shop shows its built-in prices, and checkout asks the shopper to check if they've changed.
@@ -22,7 +23,7 @@ const CL = (() => {
     return cat;
   }
   // x is a product or a product type: "$15 $18" with the old price crossed out while it's on sale
-  const price = x => `${x.from ? 'From ' : ''}${money(x.price)}${x.was ? ` <s class="was"><span class="sr">Usually </span>${money(x.was)}</s>` : ''}`;
+  const price = x => `${x.from ? 'From ' : ''}${tidy(x.price)}${x.was ? ` <s class="was"><span class="sr">Usually </span>${tidy(x.was)}</s>` : ''}`;
   // Live deals and banners from HQ. Resolves to none if they can't be reached.
   const none = { deals: [], bar: null, home: null };
   // The scent finder can be hidden in HQ. The last answer is remembered, so its links don't flash up on the next page.
@@ -115,6 +116,15 @@ const CL = (() => {
   // Anything marked class="tbc" is a guess Tara still needs to confirm. It is highlighted
   // everywhere except the live shop, where it stays hidden (see style.css).
   if (!/(^|\.)cocoandlimecandles\.com\.au$/.test(location.hostname)) document.documentElement.classList.add('preview');
-  document.addEventListener('DOMContentLoaded', () => { badge(); showPromos().catch(() => {}); });
+  // The menu button on phones and small tablets
+  function menu() {
+    const b = document.querySelector('.menubtn'), n = document.getElementById('menu'); if (!b || !n) return;
+    const set = on => { n.classList.toggle('open', on); b.setAttribute('aria-expanded', on); };
+    b.onclick = () => set(!n.classList.contains('open'));
+    n.onclick = e => { if (e.target.closest('a')) set(false); };
+    document.addEventListener('click', e => { if (!e.target.closest('header.site')) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
+  }
+  document.addEventListener('DOMContentLoaded', () => { menu(); badge(); showPromos().catch(() => {}); });
   return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); sessionStorage.removeItem('cocolime-isgift'); } catch {} } };
 })();

@@ -26,29 +26,31 @@ textarea{min-height:110px;resize:vertical}
 :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--soft);color:var(--ink)}
 button.pri{background:var(--lime);color:var(--pri-ink)}button.ghost{background:none;border:1px solid var(--line)}button.del{background:none;color:var(--warn);border:1px solid currentColor}
-button.sm{min-height:34px;padding:5px 12px;font-size:13px}
+input,select,textarea{font-weight:400;color:var(--ink)}input{accent-color:var(--ink)}::placeholder{color:var(--mute);opacity:1}button.sm{white-space:nowrap;flex:none;min-height:36px;padding:5px 12px;font-size:13px}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse}th{font-weight:600;color:var(--mute);font-size:13px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+table{width:100%;border-collapse:collapse}th{font-weight:600;color:var(--mute);font-size:13px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--lk);font-weight:600;white-space:nowrap}
 .tag.w{background:var(--warnbg);color:var(--warn)}
 .mute{color:var(--mute)}.small{font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}
+.lean tr{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;padding-block:12px}.lean tr:last-child{border:0}.lean tr::before{content:"";order:3;flex-basis:100%}.lean td{padding:0;order:4;color:var(--mute);display:block}.lean td::before{all:unset;content:attr(data-l) " ";font-weight:400}
+.lean td.k,.lean td.n,.lean td.v{color:var(--ink);font-size:15px}.lean td.k::before,.lean td.n::before,.lean td.v::before,.lean td.p::before,.lean td.a::before{content:none}.lean td.k{order:1}.lean td.n{order:1;flex:1 1 0}.lean td.v{order:2;margin-left:auto;font-weight:600}.lean td.a{margin-left:auto}.lean .x{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <style>
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside{overflow-y:auto;background:var(--leaf);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px}
-.brand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px}.brand img{width:132px;height:132px;display:block}.brand span{font-size:12px;letter-spacing:.02em;color:#bdbdbd}
-nav{display:flex;flex-direction:column;gap:2px}
-nav a{color:#d9d9d9;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;display:flex;align-items:center;gap:10px;min-height:44px}
+aside{overflow-y:auto;background:var(--leaf);color:#fff;padding:12px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brand img{width:52px;height:52px;display:block}.brand b{font:500 24px Jost,sans-serif}#menu{display:none}
+nav{display:flex;flex-direction:column;gap:9px}.ng{display:grid;gap:0;align-content:start}.ng>b{font-size:12px;font-weight:600;color:#a6a6a6;padding:0 12px 3px}
+nav a{color:#d9d9d9;text-decoration:none;padding:5px 12px;border-radius:9px;font-weight:500;display:flex;align-items:center;gap:10px;min-height:31px}
 nav a:hover{background:#ffffff1f}nav a.on{background:#fff;color:#000}aside :focus-visible{outline-color:#fff}
 nav a i{font-style:normal;margin-left:auto;font-size:12px;background:#fff;color:#000;border-radius:999px;padding:0 7px;font-weight:700}
-aside .foot{margin-top:auto;font-size:12px;opacity:.65;padding:0 8px}
+aside .foot{margin-top:auto;font-size:12px;padding:0 8px}
 main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 #banner{display:none;background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-weight:500}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}
@@ -56,7 +58,10 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools input,.tools select{width:auto;min-width:150px;flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .empty{text-align:center;padding:44px 20px;color:var(--mute)}.empty h3{color:var(--ink);font-size:20px;margin-bottom:6px}
-@media(max-width:900px){.brand img{width:52px;height:52px}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}aside{position:sticky;height:auto;padding:12px;gap:10px;z-index:5;flex-direction:row;align-items:center;overflow-x:auto}aside .foot,.brand span{display:none}.brand b{font-size:17px}nav{flex-direction:row}nav a{white-space:nowrap;padding:8px 12px;flex:none}nav,.brand{flex:none}.brand b{white-space:nowrap}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}aside{height:auto;padding:8px 14px;gap:10px;z-index:5;flex-direction:row;flex-wrap:wrap;align-items:center;overflow:visible}
+.brand{flex:1;padding:0}.brand img{width:48px;height:48px}#menu{display:block;background:#fff;color:#000}
+aside nav,aside .foot{display:none}aside.open{height:100dvh;overflow-y:auto;align-content:start}aside.open nav{display:grid;grid-template-columns:1fr 1fr;gap:20px 10px;width:100%;padding:12px 0}aside.open .foot{display:block;width:100%;margin:0 0 20px}nav a{min-height:46px;font-size:16px;line-height:1.2}.ng>b{font-size:13px}}
+@media(max-width:900px) and (min-width:600px){aside.open nav{grid-template-columns:repeat(3,1fr)}}
 </style>
 <div id="login" hidden>
  <form id="lf" class="lcard" novalidate>
@@ -85,9 +90,10 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 </style>
 <div class="app">
 <aside>
-  <div class="brand"><img src="../assets/img/logo-white.png" alt="Coco and Lime"><span>HQ</span></div>
-  <nav id="nav"></nav>
-  <div class="foot">Soy wax candles &amp; reed diffusers<br><button class="sm ghost" id="signout" style="margin-top:10px;color:inherit;border-color:#444" hidden>Sign out</button></div>
+  <div class="brand"><img src="../assets/img/logo-white.png" alt="Coco and Lime"><b>HQ</b></div>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="HQ"></nav>
+  <div class="foot"><button class="sm ghost" id="signout" style="color:inherit;border-color:#444" hidden>Sign out</button></div>
 </aside>
 <main>
   <div id="banner" role="status"></div>
@@ -99,12 +105,12 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .kpi.hero{background:#000;color:#fff;border:1px solid #333}.kpi.hero small{color:#bdbdbd}
-.kpi small{color:var(--mute);font-size:13px;display:block}.kpi b{font-family:Jost,system-ui,sans-serif;font-size:32px;display:block;margin-top:4px;font-weight:600}
+.kpi small{color:var(--mute);font-size:13px;display:block}@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}.kpi b{font-size:27px!important}}.kpi b{font-family:Jost,system-ui,sans-serif;font-size:32px;display:block;margin-top:4px;font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .card h2{font-size:19px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .bar{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
 .bar div{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}.bar div span{display:block;height:100%;background:var(--ink);border-radius:99px}
-.list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}.list li>button,.list li>.tag{align-self:center;flex:none}
 </style>
 
 <style>
@@ -159,14 +165,14 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 .col{position:absolute;top:0;bottom:0}.col>i{position:absolute;left:50%;width:min(24px,64%);transform:translateX(-50%);background:var(--ink);border-radius:4px 4px 0 0}.col>i.neg{background:var(--warn);border-radius:0 0 4px 4px}.col em{position:absolute;bottom:0;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:var(--mute)}
 .tip{display:none;position:absolute;top:-44px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:5px 10px;font-size:12px;white-space:nowrap;z-index:2}.tip b{display:block;font-size:14px}.tip.l{left:0;transform:none}.tip.r{left:auto;right:0;transform:none}.col:hover .tip,.col:focus .tip{display:block}
 @media(max-width:600px){.col:nth-of-type(even) em{display:none}}
-.wp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}.wp>img{width:110px;height:110px;object-fit:cover;border-radius:12px}@media(max-width:600px){.wp{grid-template-columns:minmax(0,1fr)}}
+.wp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}.wp>img{width:110px;height:110px;object-fit:cover;border-radius:12px}@media(max-width:600px){.wp{grid-template-columns:72px minmax(0,1fr);gap:12px}.wp>img{width:72px;height:72px}#q{flex-basis:100%}.wide{display:none}#rows .row,.mbox .row:not(.r3){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.mbox .row:not(.r3)>:first-child{grid-column:1/-1}.mbox .row:not(.r3):not(:has(button))>:first-child{display:none}}
 .wphoto{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.wphoto>img{width:150px;height:150px;object-fit:cover;border-radius:12px}.wphoto>div{flex:1 1 220px}.wphoto input{width:100%}
 .blfiles{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}.blfiles>div{display:grid;gap:6px;width:160px;align-content:start;overflow-wrap:anywhere}.blfiles img{width:160px;height:200px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line)}.blfiles>div>a:has(img){display:block}.blfiles .tools{gap:10px;align-items:center}
 .tag.on{background:var(--ink);color:var(--bg)}
 .bstrip{background:#000;color:#fff;text-align:center;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #333}.bstrip u{font-weight:600;margin-left:6px}
 .bprev{background:#f4f4f4;color:#111;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}.bprev>div{flex:1 1 220px}.bprev b{font-family:Jost,sans-serif;font-weight:400;font-size:28px;line-height:1.1}.bprev p{margin:8px 0 0}.bprev span{display:inline-block;margin-top:12px;background:#000;color:#fff;border-radius:999px;padding:8px 20px;font-weight:600}.bprev img{width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 </style>
-<div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 <div id="printarea"></div>
 
@@ -193,7 +199,12 @@ const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,pp
 const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills'];// deals, banners and shop (prices and photos) are what the website shows
-const VIEWS=[['overview','Overview'],['market','Market day'],['orders','Orders'],['packing','Packing'],['invoices','Wholesale invoices'],['dashboard','Dashboard'],['products','Products'],['seconds','Old and faulty stock'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['bills','Supplier invoices'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['webproducts','Website products'],['website','Sales and banners'],['words','Website wording'],['setup','Settings']];
+const MENU=[['Every day',[['overview','Overview'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
+  ['Making and stock',[['products','Products'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['seconds','Old and faulty stock']]],
+  ['Customers',[['customers','Customers'],['messages','Messages']]],
+  ['Website',[['webproducts','Website products'],['website','Sales and banners'],['words','Website wording']]],
+  ['Money',[['dashboard','Dashboard'],['invoices','Wholesale invoices'],['bills','Supplier invoices']]],
+  ['',[['setup','Settings']]]],VIEWS=MENU.flatMap(g=>g[1]);
 let db=null,view='overview',onSave=null;
 const F={};// filters
 
@@ -225,17 +236,19 @@ async function remove(col,id){try{await db.doc(col+'/'+id).delete()}catch(e){toa
 /* ---------- modal ---------- */
 function openModal(title,html,saveFn,opt={}){
   onSave=saveFn;
-  $('#mbox').innerHTML=`<h2>${esc(title)}</h2><form id="mform" novalidate>${html}<div class="mact">${opt.del?'<button type="button" class="del left" id="mdel">Delete</button>':''}<button type="button" class="ghost" id="mcancel">${saveFn?'Cancel':'Close'}</button>${saveFn?`<button class="pri" type="submit">${esc(opt.label||'Save')}</button>`:''}</div></form>`;
+  if(!$('#modal').classList.contains('open'))modalFrom=document.activeElement;$('.app').inert=true;
+  $('#mbox').innerHTML=`<h2 id="mtitle">${esc(title)}</h2><form id="mform" novalidate>${html}<div class="mact">${opt.del?'<button type="button" class="del left" id="mdel">Delete</button>':''}<button type="button" class="ghost" id="mcancel">${saveFn?'Cancel':'Close'}</button>${saveFn?`<button class="pri" type="submit">${esc(opt.label||'Save')}</button>`:''}</div></form>`;
   $('#modal').classList.add('open');
   $('#mcancel').onclick=closeModal;
   if(opt.del)$('#mdel').onclick=opt.del;
   $('#mform').onsubmit=async e=>{e.preventDefault();if(!onSave)return;const b=e.submitter;if(b)b.disabled=true;try{if(await onSave()!==false)closeModal()}catch(err){}finally{if(b)b.disabled=false}};
   setTimeout(()=>$('#mbox').querySelector('input,select,textarea')?.focus(),30);
 }
-function closeModal(){$('#modal').classList.remove('open');onSave=null}
+let modalFrom=null;
+function closeModal(){$('#modal').classList.remove('open');$('.app').inert=false;onSave=null;if(modalFrom?.isConnected)modalFrom.focus({preventScroll:true});modalFrom=null}
 function confirmBox(msg,yes,label='Delete'){openModal('Are you sure?',`<p>${esc(msg)}</p>`,async()=>{await yes()},{label})}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('aside').classList.contains('open')){menuOpen(false);$('#menu').focus()}else if($('#modal').classList.contains('open'))closeModal()}});
 
 /* generic fields: [key,label,type,options,full] */
 function fields(spec,o){return'<div class="fgrid">'+spec.map(([k,l,t,op,full])=>{
@@ -250,9 +263,14 @@ function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t
 /* ---------- navigation ---------- */
 function nav(){
   const lp=lowP().length+lowM().length,nw=S.orders.filter(o=>o.status==='New'||o.status==='Paid').length+WEB.pending;
-  $('#nav').innerHTML=VIEWS.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='batches'&&waitingB().length?waitingB().length:'';return`<a href="#${k}" class="${k===view?'on':''}">${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('');
+  const was=$('#nav').contains(document.activeElement)&&document.activeElement.getAttribute('href');
+  $('#nav').innerHTML=MENU.map(([t,vs])=>`<div class="ng">${t?`<b>${t}</b>`:''}${vs.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='batches'&&waitingB().length?waitingB().length:'';return`<a href="#${k}"${k===view?' class="on" aria-current="page"':''}>${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('')}</div>`).join('');
+  if(was)$(`#nav a[href="${was}"]`)?.focus({preventScroll:true});
 }
-function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';shell();nav();$('#nav .on')?.scrollIntoView({block:'nearest',inline:'center'})}
+function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';menuOpen(false);shell();nav();if(innerWidth>900)$('#nav .on')?.scrollIntoView({block:'nearest'});else scrollTo(0,0)}
+function menuOpen(on){$('aside').classList.toggle('open',on);$('#menu').setAttribute('aria-expanded',on);$('#menu').textContent=on?'Close':'Menu';document.body.style.overflow=on?'hidden':''}
+$('#menu').onclick=()=>menuOpen(!$('aside').classList.contains('open'));
+$('#nav').onclick=e=>{if(e.target.closest('a'))menuOpen(false)};
 addEventListener('hashchange',route);
 
 const head=(t,sub,btns='')=>`<div class="head"><div><h1>${t}</h1>${sub?`<p class="mute" style="margin:6px 0 0">${sub}</p>`:''}</div><div class="tools">${btns}</div></div>`;
@@ -261,17 +279,17 @@ const emptyBox=(t,s,btn)=>`<div class="card empty"><h3>${t}</h3><p>${s}</p>${btn
 function shell(){
   const v=$('#view');
   if(view==='overview')v.innerHTML=head('Good day, Coco and Lime',new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}),'<button class="pri" data-a="newOrder">New order</button><button data-a="batch">Pour a batch</button>')+'<div id="body"></div>';
-  if(view==='orders')v.innerHTML=head('Orders','Online, market, wholesale and custom sales in one list','<button data-a="importWeb">Import website orders</button><button class="pri" data-a="newOrder">New order</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search orders or customers" value="${esc(F.q||'')}"><select id="fch"><option value="">All channels</option>${opts(CH,F.ch)}</select><select id="fst"><option value="">Any status</option>${opts(STATUS,F.st)}</select></div><div id="body"></div>`;
-  if(view==='products')v.innerHTML=head('Products','Finished stock, prices and what each one costs you to make','<button data-a="batch">Pour a batch</button><button class="pri" data-a="newProduct">Add product</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search products or scents" value="${esc(F.q||'')}"><select id="fkind"><option value="">All types</option>${opts(KINDS.filter(k=>S.products.some(p=>p.kind===k)),F.kind)}</select></div><div id="body"></div>`;
-  if(view==='materials')v.innerHTML=head('Raw materials','Wax, oils, wicks, jars and packaging, with reorder alerts','<button class="pri" data-a="newMaterial">Add material</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search materials or suppliers" value="${esc(F.q||'')}"></div><div id="body"></div>`;
-  if(view==='customers')v.innerHTML=head('Customers','Contacts, loyalty points and order history','<button class="pri" data-a="newCustomer">Add customer</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search name, email, phone or business" value="${esc(F.q||'')}"><select id="fct"><option value="">All types</option>${opts(CTYPES,F.ct)}</select></div><div id="body"></div>`;
+  if(view==='orders')v.innerHTML=head('Orders','Online, market, wholesale and custom sales in one list','<button data-a="importWeb">Import website orders</button><button class="pri" data-a="newOrder">New order</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search orders or customers" value="${esc(F.q||'')}"><select id="fch" aria-label="Where it sold"><option value="">All channels</option>${opts(CH,F.ch)}</select><select id="fst" aria-label="Status"><option value="">Any status</option>${opts(STATUS,F.st)}</select></div><div id="body"></div>`;
+  if(view==='products')v.innerHTML=head('Products','Finished stock, prices and what each one costs you to make','<button data-a="batch">Pour a batch</button><button class="pri" data-a="newProduct">Add product</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search products or scents" value="${esc(F.q||'')}"><select id="fkind" aria-label="Product type"><option value="">All types</option>${opts(KINDS.filter(k=>S.products.some(p=>p.kind===k)),F.kind)}</select></div><div id="body"></div>`;
+  if(view==='materials')v.innerHTML=head('Materials','Wax, oils, wicks, jars and packaging, with reorder alerts','<button class="pri" data-a="newMaterial">Add material</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search materials or suppliers" value="${esc(F.q||'')}"></div><div id="body"></div>`;
+  if(view==='customers')v.innerHTML=head('Customers','Contacts, Rewards points and order history','<button class="pri" data-a="newCustomer">Add customer</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search name, email, phone or business" value="${esc(F.q||'')}"><select id="fct" aria-label="Customer type"><option value="">All types</option>${opts(CTYPES,F.ct)}</select></div><div id="body"></div>`;
   if(view==='stocktake')v.innerHTML=head('Stocktake','Type in what you actually have. Leave a box empty to keep the current count. Only changes are saved.')+`<div class="tabs" role="group" aria-label="What to count"><button class="sm" data-st="products" aria-pressed="${ST.tab==='products'}">Products</button><button class="sm" data-st="materials" aria-pressed="${ST.tab==='materials'}">Materials</button></div><div id="stbody"></div><div class="stbar"><span id="stcount" class="mute"></span><button class="ghost" id="stclear">Clear</button><button class="pri" id="stsave">Save counts</button></div>`;
   if(view==='messages')messagesShell();
   if(view==='market'){v.innerHTML=head('Market day','Tap to sell. Stock comes off as you go.')+'<div id="body"></div>';marketInit()}
   if(view==='packing')v.innerHTML=head('Packing','Orders waiting to go out, oldest first','<button data-a="importWeb">Import website orders</button>')+'<div id="body"></div>';
   if(view==='invoices')v.innerHTML=head('Wholesale invoices','What stores owe you, and what they’ve paid','<button class="pri" data-a="newWholesale">New wholesale order</button>')+'<div id="body"></div>';
-  if(view==='batches')v.innerHTML=head('Batches','Everything you’ve poured, and when you made it','<button class="pri" data-a="batch">Pour a batch</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search product or fragrance" value="${esc(F.q||'')}"><select id="fbst"><option value="">Any status</option>${opts([['waiting','Waiting'],['done','Approved'],['cancelled','Cancelled']],F.bst)}</select></div><div id="body"></div>`;
-  if(view==='bills')v.innerHTML=head('Supplier invoices','Bills you’ve been sent, with a photo or PDF of each. Only people signed in to HQ can see them.','<button data-a="copyBills">Copy list</button><button class="pri" data-a="newBill">Add invoice</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search supplier, number or note" value="${esc(F.q||'')}"><select id="fbp">${opts([['','Paid and unpaid'],['no','Not paid yet'],['yes','Paid']],F.bp)}</select><select id="fby"></select></div><div id="body"></div>`;
+  if(view==='batches')v.innerHTML=head('Batches','Everything you’ve poured, and when you made it','<button class="pri" data-a="batch">Pour a batch</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search product or fragrance" value="${esc(F.q||'')}"><select id="fbst" aria-label="Batch status"><option value="">Any status</option>${opts([['waiting','Waiting'],['done','Approved'],['cancelled','Cancelled']],F.bst)}</select></div><div id="body"></div>`;
+  if(view==='bills')v.innerHTML=head('Supplier invoices','Bills you’ve been sent, with a photo or PDF of each. Only people signed in to HQ can see them.','<button data-a="copyBills">Copy list</button><button class="pri" data-a="newBill">Add invoice</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search supplier, number or note" value="${esc(F.q||'')}"><select id="fbp" aria-label="Paid or unpaid">${opts([['','Paid and unpaid'],['no','Not paid yet'],['yes','Paid']],F.bp)}</select><select id="fby" aria-label="Year"></select></div><div id="body"></div>`;
   if(view==='words')v.innerHTML=head('Website wording','Words you can change yourself. Anything you leave blank stays off the website.','<button data-a="newMarket">Add market</button><button class="pri" data-a="editWords">Edit wording</button>')+'<div id="body"></div>';
   if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
   if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
@@ -292,7 +310,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -333,9 +351,9 @@ function overview(){
   return`<div class="kpis">
    <div class="kpi hero"><small>Sales this month</small><b>${money(total)}</b></div>
    <div class="kpi"><small>Orders this month</small><b>${mo.length}</b></div>
-   <div class="kpi"><small>Orders to fulfil</small><b>${todo.length}</b></div>
+   <div class="kpi"><small>Orders to pack</small><b>${todo.length}</b></div>
    <div class="kpi"><small>Need restocking</small><b style="color:${lp.length+lm.length?'var(--warn)':'inherit'}">${lp.length+lm.length}</b></div>
-   <div class="kpi"><small>Loyalty members</small><b>${members}</b></div></div>
+   <div class="kpi"><small>Rewards members</small><b>${members}</b></div></div>
   <div class="grid2">
    <div class="card"><h2>This month by channel</h2>${by.map(([c,v])=>`<div class="bar"><span>${c}</span><div><span style="width:${v/max*100}%"></span></div><span class="num">${money(v)}</span></div>`).join('')}</div>
    <div class="card"><h2>Running low <a href="#products" class="small" style="color:var(--lk)">Products</a></h2>${lp.length||lm.length?`<ul class="list">${lp.map(p=>`<li><span>${esc(p.name)} <span class="mute small">product</span></span><span class="tag w">${num(p.stock)} left</span></li>`).join('')}${lm.map(m=>`<li><span>${esc(m.name)} <span class="mute small">material</span></span><span class="tag w">${num(m.qty)} ${esc(m.unit)}</span></li>`).join('')}</ul>`:'<p class="mute">Everything is above its reorder level.</p>'}</div>
@@ -349,8 +367,8 @@ function ordersList(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
   const q=(F.q||'').toLowerCase();
   const rows=S.orders.filter(o=>(!F.ch||o.channel===F.ch)&&(!F.st||o.status===F.st)&&(!q||(String(o.no)+' '+(o.customerName||'')+' '+(o.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(q))).sort((a,b)=>(b.date+String(b.no).padStart(6,'0')).localeCompare(a.date+String(a.no).padStart(6,'0')));
-  if(!S.orders.length)return emptyBox('No orders yet','Record a sale from any channel. Stock comes off automatically and customers earn loyalty points.','<button class="pri" data-a="newOrder">New order</button>');
-  return`<div class="card"><table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Channel</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>${rows.map(o=>`<tr class="click" tabindex="0" data-open="o:${esc(o.id)}"><td><b>#${esc(o.no)}</b>${o.sample?' <span class="tag">sample</span>':''}</td><td>${fmtDate(o.date)}</td><td>${esc(o.customerName||'Walk-in')}</td><td>${esc(o.channel)}</td><td>${(o.items||[]).reduce((a,i)=>a+num(i.qty),0)}</td><td><span class="tag${o.status==='Cancelled'?' w':''}">${esc(o.status)}</span></td><td class="num">${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No orders match.</td></tr>'}</tbody></table></div>`;
+  if(!S.orders.length)return emptyBox('No orders yet','Record a sale from any channel. Stock comes off automatically and customers earn Rewards points.','<button class="pri" data-a="newOrder">New order</button>');
+  return`<div class="card"><table class="stack lean"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Channel</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>${rows.slice(0,F.more||40).map(o=>`<tr class="click" tabindex="0" data-open="o:${esc(o.id)}"><td class="k"><b>#${esc(o.no)}</b>${o.sample?' <span class="tag">sample</span>':''}</td><td class="p">${fmtDate(o.date)}</td><td class="n">${esc(o.customerName||'Walk-in')}</td><td class="p">${esc(o.channel)}</td><td>${(o.items||[]).reduce((a,i)=>a+num(i.qty),0)}</td><td class="a"><span class="tag${o.status==='Cancelled'?' w':''}">${esc(o.status)}</span></td><td class="num v">${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No orders match.</td></tr>'}</tbody></table></div>${rows.length>(F.more||40)?`<p style="text-align:center"><button data-a="moreOrders">Show older orders</button></p><p class="mute small" style="text-align:center">Showing ${F.more||40} of ${rows.length}</p>`:''}`;
 }
 function calcOrder(o){
   const sub=(o.items||[]).reduce((a,i)=>a+num(i.qty)*num(i.price),0);
@@ -411,7 +429,7 @@ function orderForm(id,channel){
     await save('orders',n);
     await applyChange(old,n,newCust);
     toast(old?'Order updated':'Order #'+n.no+' saved'+(n.points?` · ${n.points} points earned`:''));
-  },{label:old?'Save order':'Save order',del:old?()=>confirmBox('Delete order #'+o.no+'? Its stock goes back on the shelf and loyalty points are reversed.',async()=>{await remove('orders',o.id);await applyChange(old,null);toast('Order deleted')}):null});
+  },{label:old?'Save order':'Save order',del:old?()=>confirmBox('Delete order #'+o.no+'? Its stock goes back on the shelf and Rewards points are reversed.',async()=>{await remove('orders',o.id);await applyChange(old,null);toast('Order deleted')}):null});
 
   const items=$('#items');
   function gather(){
@@ -424,10 +442,10 @@ function orderForm(id,channel){
     const avail=cu?num(cu.points)+(old&&old.customerId===cid&&old.status!=='Cancelled'?num(old.redeemed)-num(old.points):0):0;
     const show=cu&&(avail>=num(S.settings.threshold)||(old&&old.redeemed&&old.customerId===cid));
     $('#redWrap').style.display=show?'flex':'none';
-    $('#redLbl').textContent=`Redeem loyalty reward: ${money(S.settings.reward)} off (uses ${num(S.settings.threshold)} of ${cu?num(cu.points):0} points)`;
+    $('#redLbl').textContent=`Use their reward: ${money(S.settings.reward)} off (uses ${num(S.settings.threshold)} of ${cu?num(cu.points):0} points)`;
     const n=gather();n._newCust=cid==='__new';const k=calcOrder(n);
     const gst=S.settings.gst?k.total/11:0;
-    $('#osum').innerHTML=`<span>Subtotal</span><span class="num">${money(k.sub)}</span>${n.discount?`<span>Discount</span><span class="num">-${money(n.discount)}</span>`:''}${k.red?`<span>Loyalty reward</span><span class="num">-${money(k.red)}</span>`:''}${n.shipping?`<span>Shipping</span><span class="num">${money(n.shipping)}</span>`:''}<span class="t">Total</span><span class="t num">${money(k.total)}</span>${n.channel==='Wholesale'?(()=>{const c=curTier();return`<span class="small">Wholesale tier ${c.t}</span><span class="small num">${c.t<3?`${money((c.t===1?num(S.settings.t2):num(S.settings.t3))-c.base)} more for tier ${c.t+1}`:'best price'}</span>${c.base<num(S.settings.wmin)?`<span class="small" style="color:var(--warn);grid-column:1/-1">Below the ${money(S.settings.wmin)} wholesale minimum</span>`:''}`})():''}${S.settings.gst?`<span class="mute small">Includes GST</span><span class="mute small num">${money(gst)}</span>`:''}${k.earn?`<span class="mute small">Points earned</span><span class="small num" style="color:var(--lk)">+${k.earn}</span>`:''}`;
+    $('#osum').innerHTML=`<span>Subtotal</span><span class="num">${money(k.sub)}</span>${n.discount?`<span>Discount</span><span class="num">-${money(n.discount)}</span>`:''}${k.red?`<span>Reward</span><span class="num">-${money(k.red)}</span>`:''}${n.shipping?`<span>Shipping</span><span class="num">${money(n.shipping)}</span>`:''}<span class="t">Total</span><span class="t num">${money(k.total)}</span>${n.channel==='Wholesale'?(()=>{const c=curTier();return`<span class="small">Wholesale tier ${c.t}</span><span class="small num">${c.t<3?`${money((c.t===1?num(S.settings.t2):num(S.settings.t3))-c.base)} more for tier ${c.t+1}`:'best price'}</span>${c.base<num(S.settings.wmin)?`<span class="small" style="color:var(--warn);grid-column:1/-1">Below the ${money(S.settings.wmin)} wholesale minimum</span>`:''}`})():''}${S.settings.gst?`<span class="mute small">Includes GST</span><span class="mute small num">${money(gst)}</span>`:''}${k.earn?`<span class="mute small">Points earned</span><span class="small num" style="color:var(--lk)">+${k.earn}</span>`:''}`;
   }
   function curTier(){let base=0;items.querySelectorAll('.it').forEach(r=>{const p=P(r.querySelector('.ip').value);if(p)base+=num(r.querySelector('.iq').value)*wprice(p,1)});return{base,t:tierOf(base)}}
   function setPrices(){const ch=$('#o_ch').value,t=curTier().t;items.querySelectorAll('.it').forEach(r=>{const v=r.querySelector('.ip').value,p=P(v),x=X(v);if(p)r.querySelector('.ipr').value=ch==='Wholesale'?wprice(p,t):num(p.price);else if(x)r.querySelector('.ipr').value=num(x.price)});update()}
@@ -526,7 +544,7 @@ async function importWebOrders(){
       if(items.some(i=>!i.productId))notes.push('#'+o.no);n++;
     }
     WEB.pending=0;nav();
-    out(`<p><b>Imported ${n} website order${n===1?'':'s'}.</b> Stock has been taken off and ${pts} loyalty point${pts===1?'':'s'} added.</p>${notes.length?`<p class="note">Some items in ${notes.join(', ')} didn’t match an HQ product, so their stock wasn’t changed. Check the order notes.</p>`:''}<p class="mute small">They’re marked Paid. Change them to Packed or Shipped as you send them.</p>`);
+    out(`<p><b>Imported ${n} website order${n===1?'':'s'}.</b> Stock has been taken off and ${pts} Rewards point${pts===1?'':'s'} added.</p>${notes.length?`<p class="note">Some items in ${notes.join(', ')} didn’t match an HQ product, so their stock wasn’t changed. Check the order notes.</p>`:''}<p class="mute small">They’re marked Paid. Change them to Packed or Shipped as you send them.</p>`);
   }catch(e){
     const c=e?.code||'';
     out(`<p>Stripe didn’t answer${c?` (${esc(c)})`:''}. ${esc(e?.message||'Please try again in a minute.')}</p>`);
@@ -539,7 +557,7 @@ function productsList(){
   if(!S.products.length)return emptyBox('No products yet','Add each candle and diffuser with its price and recipe. The recipe lets the app take raw materials off when you pour a batch, and work out your cost per item.','<button class="pri" data-a="newProduct">Add product</button>');
   const q=(F.q||'').toLowerCase();
   const rows=S.products.filter(p=>(!F.kind||p.kind===F.kind)&&(!q||[p.name,p.scent,p.kind,p.sku].join(' ').toLowerCase().includes(q))).sort((a,b)=>(KINDS.indexOf(a.kind)-KINDS.indexOf(b.kind))||a.name.localeCompare(b.name));
-  return`<div class="card"><table class="stack"><thead><tr><th>Product</th><th>Type</th><th class="num">In stock</th><th class="num">Price</th><th class="num">Wholesale T1 / T2 / T3</th><th class="num">Cost to make</th><th class="num">Margin</th><th></th></tr></thead><tbody>${rows.map(p=>{const c=unitCost(p),low=lowFlag(p.stock,p.reorder),pk=isPack(p);return`<tr class="click" tabindex="0" data-open="p:${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.size?` <span class="mute">${esc(p.size)}</span>`:''}${p.active===false?' <span class="tag">hidden</span>':''}${p.sample?' <span class="tag">sample</span>':''}</td><td>${esc(p.kind)}</td><td class="num">${pk?'<span class="mute small">package</span>':`<span class="tag${low?' w':''}">${num(p.stock)}</span>`}</td><td class="num">${money(p.price)}</td><td class="num small">${pk?money(p.wholesale||p.price):num(p.wholesale)?[1,2,3].map(t=>money(wprice(p,t))).join(' / '):'–'}</td><td class="num">${c?money(c):'–'}</td><td class="num">${c&&num(p.price)?Math.round((1-c/num(p.price))*100)+'%':'–'}</td><td>${pk?'':`<button class="sm" data-a="batch" data-id="${esc(p.id)}">Pour</button>`}</td></tr>`}).join('')||'<tr><td colspan="8" class="mute">No products match.</td></tr>'}</tbody></table></div><p class="mute small">Cost to make comes from each product’s recipe, your material costs and any other per-item costs (like shipping and handling). It doesn’t include your time. Margin is against the retail price.</p>`;
+  return`<div class="card"><table class="stack lean"><thead><tr><th>Product</th><th>Type</th><th class="num">In stock</th><th class="num">Price</th><th class="num">Wholesale</th><th class="num">Cost to make</th><th class="num">Margin</th><th aria-label="Actions"></th></tr></thead><tbody>${rows.map(p=>{const c=unitCost(p),low=lowFlag(p.stock,p.reorder),pk=isPack(p);return`<tr class="click" tabindex="0" data-open="p:${esc(p.id)}"><td class="n"><b>${esc(p.name)}</b>${p.size?` <span class="mute">${esc(p.size)}</span>`:''}${p.active===false?' <span class="tag">hidden</span>':''}${p.sample?' <span class="tag">sample</span>':''}</td><td class="x">${esc(p.kind)}</td><td class="num v">${pk?'<span class="mute small">package</span>':`<span class="tag${low?' w':''}">${num(p.stock)}</span>`}</td><td class="num">${money(p.price)}</td><td class="num small x">${pk?money(p.wholesale||p.price):num(p.wholesale)?[...new Set([1,2,3].map(t=>money(wprice(p,t))))].join(' / '):'–'}</td><td class="num x">${c?money(c):'–'}</td><td class="num">${c&&num(p.price)?Math.round((1-c/num(p.price))*100)+'%':'–'}</td><td class="a">${pk?'':`<button class="sm" data-a="batch" data-id="${esc(p.id)}">Pour</button>`}</td></tr>`}).join('')||'<tr><td colspan="8" class="mute">No products match.</td></tr>'}</tbody></table></div><p class="mute small">Cost to make comes from each product’s recipe, your material costs and any other per-item costs (like shipping and handling). It doesn’t include your time. Margin is against the retail price.</p>`;
 }
 const PSPEC=[['name','Product name','text',0,1],['kind','Type','select',KINDS],['scent','Scent','text'],['size','Size','text'],['sku','SKU / code','text'],['price','Retail price / RRP ($)','number'],['wholesale','Wholesale tier 1 ($)','number'],['w2','Wholesale tier 2 ($)','number'],['w3','Wholesale tier 3 ($)','number'],['overhead','Other costs per item ($)','number'],['stock','In stock','number'],['reorder','Alert me at (0 = off)','number'],['active','Available to sell','check',0,1]];
 function productForm(id){
@@ -582,7 +600,7 @@ function materialsList(){
   if(!S.materials.length)return emptyBox('No raw materials yet','Add your wax, fragrance oils, wicks, jars, reeds and packaging. Set an alert level and they’ll show on the overview when it’s time to reorder.','<button class="pri" data-a="newMaterial">Add material</button>');
   const q=(F.q||'').toLowerCase();
   const rows=S.materials.filter(m=>!q||[m.name,m.cat,m.supplier].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.cat+a.name).localeCompare(b.cat+b.name));
-  return`<div class="card"><table class="stack"><thead><tr><th>Material</th><th>Category</th><th class="num">On hand</th><th class="num">Alert at</th><th class="num">Cost per unit</th><th>Supplier</th></tr></thead><tbody>${rows.map(m=>{const low=lowFlag(m.qty,m.reorder);return`<tr class="click" tabindex="0" data-open="m:${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.sample?' <span class="tag">sample</span>':''}</td><td>${esc(m.cat)}</td><td class="num"><span class="tag${low?' w':''}">${+num(m.qty).toFixed(2)} ${esc(m.unit)}</span></td><td class="num">${num(m.reorder)} ${esc(m.unit)}</td><td class="num">$${num(m.cost).toFixed(4).replace(/0{1,2}$/,'')}/${esc(m.unit)}</td><td>${esc(m.supplier)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No materials match.</td></tr>'}</tbody></table></div>`;
+  return`<div class="card"><table class="stack lean"><thead><tr><th>Material</th><th>Category</th><th class="num">On hand</th><th class="num">Alert at</th><th class="num">Cost per unit</th><th>Supplier</th></tr></thead><tbody>${rows.map(m=>{const low=lowFlag(m.qty,m.reorder);return`<tr class="click" tabindex="0" data-open="m:${esc(m.id)}"><td class="n"><b>${esc(m.name)}</b>${m.sample?' <span class="tag">sample</span>':''}</td><td class="p">${esc(m.cat)}</td><td class="num v"><span class="tag${low?' w':''}">${+num(m.qty).toFixed(2)} ${esc(m.unit)}</span></td><td class="num">${num(m.reorder)} ${esc(m.unit)}</td><td class="num">$${num(m.cost).toFixed(4).replace(/0{1,2}$/,'')}/${esc(m.unit)}</td><td class="x">${esc(m.supplier)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No materials match.</td></tr>'}</tbody></table></div>`;
 }
 const MSPEC=[['name','Material name','text',0,1],['cat','Category','select',MCATS],['unit','Measured in','select',UNITS],['qty','On hand','number'],['reorder','Alert me at (0 = off)','number'],['cost','Cost per unit ($)','number'],['supplier','Supplier','text'],['notes','Notes (product code, lead time…)','area']];
 function materialForm(id){
@@ -598,9 +616,9 @@ function customersList(){
   if(!S.customers.length)return emptyBox('No customers yet','Add customers here, or create them on the spot when you record an order.','<button class="pri" data-a="newCustomer">Add customer</button>');
   const q=(F.q||'').toLowerCase(),th=num(S.settings.threshold);
   const rows=S.customers.filter(c=>(!F.ct||c.type===F.ct)&&(!q||[c.name,c.email,c.phone,c.business].join(' ').toLowerCase().includes(q))).map(c=>({c,...custStats(c.id)})).sort((a,b)=>b.spent-a.spent||a.c.name.localeCompare(b.c.name));
-  return`<div class="card"><table class="stack"><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th class="num">Points</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th></tr></thead><tbody>${rows.map(({c,n,spent,last})=>`<tr class="click" tabindex="0" data-open="c:${esc(c.id)}"><td><b>${esc(c.name)}</b>${c.business?`<br><span class="mute small">${esc(c.business)}</span>`:''}${c.rewards?' <span class="tag">Rewards</span>':''}${c.sample?' <span class="tag">sample</span>':''}</td><td class="small">${esc(c.email)}${c.email&&c.phone?'<br>':''}${esc(c.phone)}</td><td>${esc(c.type)}${c.consent?'':' <span class="mute small">· no marketing</span>'}</td><td class="num">${num(c.points)>=th?`<span class="tag">${num(c.points)} · reward ready</span>`:num(c.points)}</td><td class="num">${n}</td><td class="num">${money(spent)}</td><td>${last?fmtDate(last):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No customers match.</td></tr>'}</tbody></table></div>`;
+  return`<div class="card"><table class="stack lean"><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th class="num">Points</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th></tr></thead><tbody>${rows.map(({c,n,spent,last})=>`<tr class="click" tabindex="0" data-open="c:${esc(c.id)}"><td class="n"><b>${esc(c.name)}</b>${c.business?`<br><span class="mute small">${esc(c.business)}</span>`:''}${c.rewards?' <span class="tag">Rewards</span>':''}${c.sample?' <span class="tag">sample</span>':''}</td><td class="small p x">${esc(c.email)}${c.email&&c.phone?'<br>':''}${esc(c.phone)}</td><td class="p">${esc(c.type)}${c.consent?'':' <span class="mute small">· no marketing</span>'}</td><td class="num">${num(c.points)>=th?`<span class="tag">${num(c.points)} · reward ready</span>`:num(c.points)}</td><td class="num">${n}</td><td class="num v">${money(spent)}</td><td class="p x">${last?fmtDate(last):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No customers match.</td></tr>'}</tbody></table></div>`;
 }
-const CSPEC=[['name','Name','text',0,1],['email','Email','email'],['phone','Mobile','tel'],['type','Customer type','select',CTYPES],['business','Business name (wholesale)','text'],['abn','Their ABN (wholesale)','text'],['address','Address','text',0,1],['birthday','Birthday (optional)','date'],['points','Loyalty points','number'],['consent','Happy to receive emails or texts about offers and rewards','check',0,1],['notes','Notes (favourite scents, store details…)','area']];
+const CSPEC=[['name','Name','text',0,1],['email','Email','email'],['phone','Mobile','tel'],['type','Customer type','select',CTYPES],['business','Business name (wholesale)','text'],['abn','Their ABN (wholesale)','text'],['address','Address','text',0,1],['birthday','Birthday (optional)','date'],['points','Rewards points','number'],['consent','Happy to receive emails or texts about offers and rewards','check',0,1],['notes','Notes (favourite scents, store details…)','area']];
 function customerForm(id){
   const old=id?C(id):null;const c=old?{...old}:{id:uid(),type:'Retail',points:0,consent:false,created:today()};
   const st=old?custStats(old.id):null;
@@ -613,7 +631,7 @@ function customerForm(id){
   if($('#cu_code'))$('#cu_code').onclick=()=>rewardCode(old);
   if($('#cu_wipe'))$('#cu_wipe').onclick=()=>wipeCustomer(old);
 }
-/* a one-use code for a loyalty reward, paid for with points */
+/* a one-use code for a reward, paid for with points */
 function rewardCode(c){
   const pts=num(S.settings.threshold),off=num(S.settings.reward);
   confirmBox(`Take ${pts} points off ${c.name} and make a code worth ${money(off)}?`,async()=>{
@@ -691,18 +709,18 @@ function stocktakeInit(){
 
 /* ---------- messages ---------- */
 const TPL={
- 'Reward ready':{s:'You’ve earned a reward at Coco and Lime',b:'Hi {first},\n\nThank you for being part of the Coco and Lime family! You now have {points} loyalty points, which means {reward} off your next order. Just mention it at checkout or at our next market.\n\nWarmly,\nCoco and Lime'},
+ 'Reward ready':{s:'You’ve earned a reward at Coco and Lime',b:'Hi {first},\n\nThank you for being part of the Coco and Lime family! You now have {points} Rewards points, which means {reward} off your next order. Just mention it at checkout or at our next market.\n\nWarmly,\nCoco and Lime'},
  'New scent':{s:'A new scent has arrived',b:'Hi {first},\n\nWe’ve just poured a brand new scent and you’re one of the first to hear about it. It’s available now online and at our next market.\n\nWarmly,\nCoco and Lime'},
- 'Market this weekend':{s:'Come and see us this weekend',b:'Hi {first},\n\nWe’ll be at the market this weekend with the full range of candles and reed diffusers. Come and say hello. You currently have {points} loyalty points.\n\nCoco and Lime'},
+ 'Market this weekend':{s:'Come and see us this weekend',b:'Hi {first},\n\nWe’ll be at the market this weekend with the full range of candles and reed diffusers. Come and say hello. You currently have {points} Rewards points.\n\nCoco and Lime'},
  'Thank you':{s:'Thank you for your order',b:'Hi {first},\n\nThank you so much for your recent order. We hope you love it! You earned points with this purchase and now have {points} in total.\n\nCoco and Lime'},
  'Wholesale restock':{s:'Time to restock?',b:'Hi {first},\n\nJust checking in to see if your shelves need a top-up before the busy season. Reply with your order and we’ll get it poured and packed.\n\nThanks,\nCoco and Lime'}
 };
 function messagesShell(){
-  $('#view').innerHTML=head('Messages','Email or text your customers and loyalty members')+`
+  $('#view').innerHTML=head('Messages','Email or text your customers and Rewards members')+`
   <div class="msg">
    <div class="card">
     <div class="fgrid">
-     <label>Send to<select id="g_seg">${opts([['all','Everyone who opted in'],['reward','Loyalty reward ready'],['members','Loyalty members (any points)'],['Retail','Retail customers'],['Wholesale','Wholesale customers'],['Custom','Custom-order customers'],['lapsed','No order in 90+ days'],['birthday','Birthday this month'],['product','Bought a particular product']],F.seg||'all')}</select></label>
+     <label>Send to<select id="g_seg">${opts([['all','Everyone who opted in'],['reward','Reward ready'],['members','Rewards members (any points)'],['Retail','Retail customers'],['Wholesale','Wholesale customers'],['Custom','Custom-order customers'],['lapsed','No order in 90+ days'],['birthday','Birthday this month'],['product','Bought a particular product']],F.seg||'all')}</select></label>
      <label>Send by<select id="g_ch">${opts([['email','Email'],['sms','Text message (SMS)']],F.mch||'email')}</select></label>
      <label class="full" id="g_pw" style="display:none">Product<select id="g_p">${opts(S.products.map(p=>[p.id,p.name]),F.mp)}</select></label>
      <label class="full" id="g_sw">Subject<input id="g_subj" value="${esc(F.subj??TPL['Reward ready'].s)}"></label>
@@ -757,7 +775,7 @@ function batchesList(){
   if(!S.batches.length)return emptyBox('No batches yet','Each batch you pour is listed here with the date you made it.','<button class="pri" data-a="batch">Pour a batch</button>');
   const q=(F.q||'').toLowerCase(),rows=S.batches.filter(b=>(!F.bst||b.status===F.bst)&&(!q||b.name.toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.created)-num(a.created));
   const ok=rows.filter(b=>b.status!=='cancelled');
-  return batchesCard()+`<div class="card"><table class="stack"><thead><tr><th>Date made</th><th>Product</th><th>Fragrance</th><th class="num">Poured</th><th class="num">Approved</th><th class="num">Faulty</th><th>Status</th></tr></thead><tbody>${rows.map(b=>`<tr class="click" tabindex="0" data-open="k:${esc(b.id)}"><td><b>${fmtDate(b.date)}</b></td><td>${esc(b.kind||b.name)}${b.note?`<br><span class="mute small">${esc(b.note)}</span>`:''}</td><td>${esc(b.scent||'–')}</td><td class="num">${num(b.qty)}</td><td class="num">${b.status==='done'?num(b.good):'–'}</td><td class="num">${b.status==='done'?num(b.faulty):'–'}</td><td>${B_ST[b.status]||''}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No batches match.</td></tr>'}</tbody></table></div><p class="mute small">${ok.length} batch${ok.length===1?'':'es'} shown, ${ok.reduce((a,b)=>a+num(b.qty),0)} items poured. Tap a batch to change its date or add a note.</p>`;
+  return batchesCard()+`<div class="card"><table class="stack lean"><thead><tr><th>Date made</th><th>Product</th><th>Fragrance</th><th class="num">Poured</th><th class="num">Approved</th><th class="num">Faulty</th><th>Status</th></tr></thead><tbody>${rows.map(b=>`<tr class="click" tabindex="0" data-open="k:${esc(b.id)}"><td class="p"><b>${fmtDate(b.date)}</b></td><td class="k">${esc(b.kind||b.name)}${b.note?`<br><span class="mute small">${esc(b.note)}</span>`:''}</td><td class="n">${esc(b.scent||'–')}</td><td class="num">${num(b.qty)}</td><td class="num">${b.status==='done'?num(b.good):'–'}</td><td class="num">${b.status==='done'?num(b.faulty):'–'}</td><td class="a">${B_ST[b.status]||''}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No batches match.</td></tr>'}</tbody></table></div><p class="mute small">${ok.length} batch${ok.length===1?'':'es'} shown, ${ok.reduce((a,b)=>a+num(b.qty),0)} items poured. Tap a batch to change its date or add a note.</p>`;
 }
 function batchEdit(id){
   const b=S.batches.find(x=>x.id===id);if(!b)return;const spec=[['date','Date made','date'],['note','Note (batch number, wax or oil used…)','text',0,1]];
@@ -796,7 +814,7 @@ function secondsList(){
   const list=S.seconds.filter(x=>num(x.qty)>0).sort((a,b)=>a.name.localeCompare(b.name)),sum=f=>list.reduce((a,x)=>a+f(x),0),gone=S.seconds.reduce((a,x)=>a+num(x.gone),0);
   if(!list.length)return emptyBox('Nothing here','Move old, faulty or damaged items here to keep them out of your normal stock.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+(gone?`<p class="mute small">${gone} written off so far.</p>`:'');
   return`<div class="kpis"><div class="kpi hero"><small>Items set aside</small><b>${sum(x=>num(x.qty))}</b></div><div class="kpi"><small>Worth at your marked-down prices</small><b>${money(sum(x=>num(x.qty)*num(x.price)))}</b></div><div class="kpi"><small>Written off so far</small><b>${gone}</b></div></div>
-  <div class="card"><table class="stack"><thead><tr><th>Item</th><th>Reason</th><th class="num">How many</th><th class="num">Price each</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="click" tabindex="0" data-open="s:${esc(x.id)}"><td><b>${esc(x.name)}</b>${x.note?`<br><span class="mute small">${esc(x.note)}</span>`:''}</td><td>${esc(x.reason)}</td><td class="num">${num(x.qty)}</td><td class="num">${money(x.price)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="sellSecond" data-id="${esc(x.id)}">Sell</button><button class="sm ghost" data-a="writeOff" data-id="${esc(x.id)}">Write off</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  <div class="card"><table class="stack"><thead><tr><th>Item</th><th>Reason</th><th class="num">How many</th><th class="num">Price each</th><th aria-label="Actions"></th></tr></thead><tbody>${list.map(x=>`<tr class="click" tabindex="0" data-open="s:${esc(x.id)}"><td><b>${esc(x.name)}</b>${x.note?`<br><span class="mute small">${esc(x.note)}</span>`:''}</td><td>${esc(x.reason)}</td><td class="num">${num(x.qty)}</td><td class="num">${money(x.price)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="sellSecond" data-id="${esc(x.id)}">Sell</button><button class="sm ghost" data-a="writeOff" data-id="${esc(x.id)}">Write off</button></div></td></tr>`).join('')}</tbody></table></div>`;
 }
 function secondForm(id){
   const old=id?S.seconds.find(x=>x.id===id):null,list=S.products.filter(p=>!isPack(p)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -997,7 +1015,7 @@ function pourView(){
   return batchesCard()+`<div class="tools" style="margin-bottom:14px"><label class="field">Based on sales in the<select id="pr_days">${opts([['30','last 30 days'],['60','last 60 days'],['90','last 90 days']],PR.days)}</select></label><label class="field">Pour enough for<select id="pr_weeks">${opts([['2','2 weeks'],['4','4 weeks'],['6','6 weeks'],['8','8 weeks'],['12','12 weeks']],PR.weeks)}</select></label></div>
   ${!plan.some(x=>x.s)?'<p class="note" style="margin-bottom:14px">There are no sales in this time yet, so this only shows products at or under their “Alert me at” level. It gets smarter as you record sales.</p>':''}
   ${short.length?`<div class="card" style="margin-bottom:16px"><h2>Buy first</h2><p class="mute" style="margin-top:0">You don’t have enough of these to pour everything below.</p><table class="stack"><thead><tr><th>Material</th><th class="num">Needed</th><th class="num">On hand</th><th class="num">Short by</th></tr></thead><tbody>${short.map(x=>`<tr><td><b>${esc(x.m.name)}</b></td><td class="num">${amt(x.q)} ${esc(x.m.unit)}</td><td class="num">${amt(x.m.qty)}</td><td class="num"><span class="tag w">${amt(x.q-num(x.m.qty))} ${esc(x.m.unit)}</span></td></tr>`).join('')}</tbody></table></div>`:''}
-  <div class="card"><h2>Pour next</h2>${todo.length?`<table class="stack"><thead><tr><th>Product</th><th class="num">Sold</th><th class="num">In stock</th><th>Lasts about</th><th class="num">Pour</th><th></th></tr></thead><tbody>${todo.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td class="num">${x.s}</td><td class="num">${x.have}${x.wait?` <span class="mute small">+${x.wait} waiting</span>`:''}</td><td>${lasts(x)}</td><td class="num"><b style="font-size:18px">${x.pour}</b></td><td><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="pourOne" data-id="${esc(x.p.id)}" data-n="${x.pour}">Pour this</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nothing needs pouring. You have enough for the time you picked.</p>'}</div>`;
+  <div class="card"><h2>Pour next</h2>${todo.length?`<table class="stack lean"><thead><tr><th>Product</th><th class="num">Sold</th><th class="num">In stock</th><th>Lasts about</th><th class="num">Pour</th><th aria-label="Actions"></th></tr></thead><tbody>${todo.map(x=>`<tr><td class="n"><b>${esc(x.p.name)}</b></td><td class="num x">${x.s}</td><td class="num">${x.have}${x.wait?` <span class="mute small">+${x.wait} waiting</span>`:''}</td><td class="${x.have<=0||x.left===Infinity?'p':''}">${lasts(x)}</td><td class="num v"><b style="font-size:18px">${x.pour}</b></td><td class="a"><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="pourOne" data-id="${esc(x.p.id)}" data-n="${x.pour}">Pour this</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nothing needs pouring. You have enough for the time you picked.</p>'}</div>`;
 }
 
 /* ---------- packing ---------- */
@@ -1056,7 +1074,7 @@ function invoicesView(){
   return`${S.settings.abn?'':'<p class="note" style="margin:0 0 14px">Add your ABN in <a href="#setup" style="color:var(--lk)">Settings</a> before you send an invoice. Without one, a store may have to hold back part of the payment for tax.</p>'}
   <div class="kpis"><div class="kpi hero"><small>Owed to you</small><b>${money(sum(owed))}</b></div><div class="kpi"><small>Overdue</small><b${late.length?' style="color:var(--warn)"':''}>${money(sum(late))}</b></div><div class="kpi"><small>Unpaid invoices</small><b>${owed.length}</b></div></div>
   ${wait.length?`<div class="card" style="margin-bottom:16px"><h2>Wholesale orders without an invoice</h2><ul class="list">${wait.slice(0,20).map(o=>`<li><span>#${esc(o.no)} ${esc(o.customerName||'No customer')}<br><span class="mute small">${fmtDate(o.date)} · ${money(o.total)}</span></span><button class="sm" data-a="makeInvoice" data-id="${esc(o.id)}">Create invoice</button></li>`).join('')}</ul></div>`:''}
-  <div class="card"><h2>Invoices</h2>${list.length?`<table class="stack"><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td><b>${esc(INV.invoiceNo(o))}</b><br><span class="mute small">${fmtDate(o.inv.date)} · order #${esc(o.no)}</span></td><td>${esc(o.customerName||'No customer')}</td><td>${fmtDate(o.inv.due)}</td><td>${invTag(o)}</td><td class="num">${money(o.total)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm ghost" data-a="viewInvoice" data-id="${esc(o.id)}">View</button><button class="sm" data-a="payInvoice" data-id="${esc(o.id)}">${o.inv.paid?'Mark unpaid':'Mark paid'}</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">No invoices yet. Record a wholesale order, then create its invoice here.</p>'}</div>`;
+  <div class="card"><h2>Invoices</h2>${list.length?`<table class="stack"><thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class="num">Total</th><th aria-label="Actions"></th></tr></thead><tbody>${list.map(o=>`<tr><td><b>${esc(INV.invoiceNo(o))}</b><br><span class="mute small">${fmtDate(o.inv.date)} · order #${esc(o.no)}</span></td><td>${esc(o.customerName||'No customer')}</td><td>${fmtDate(o.inv.due)}</td><td>${invTag(o)}</td><td class="num">${money(o.total)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm ghost" data-a="viewInvoice" data-id="${esc(o.id)}">View</button><button class="sm" data-a="payInvoice" data-id="${esc(o.id)}">${o.inv.paid?'Mark unpaid':'Mark paid'}</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">No invoices yet. Record a wholesale order, then create its invoice here.</p>'}</div>`;
 }
 function invoiceForm(id){
   const o=S.orders.find(x=>x.id===id);
@@ -1138,7 +1156,7 @@ function websiteList(){
   if(!SHOP||!DEALS)return'<p class="mute">Loading the website’s products…</p>';
   const order={live:0,soon:1,off:2,ended:3},sort=a=>[...a].sort((x,y)=>order[DEALS.statusOf(x)]-order[DEALS.statusOf(y)]||num(y.created)-num(x.created));
   const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${{d:'Deal',b:'Banner',q:'Coupon'}[k]}" data-id="${esc(x.id)}">${x.on?'Turn off':'Turn on'}</button></div></td></tr>`;
-  const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>${rows}</tbody></table>`;
   return`${switchesCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
   <div class="card" style="margin-bottom:16px"><h2>Coupon codes</h2>${S.coupons.length?(S.couponBox?'':'<p class="note" style="margin-top:0">The coupon box is hidden, so shoppers can’t use these yet. Show it at the top of this page.</p>')+table(sort(S.coupons).map(c=>row(c,'q',esc(c.code),esc(couponRules(c))+`<br>${usedBy(c)}`)).join(''),'Code'):'<p class="mute">No codes yet. Add one like SAVE10 and shoppers type it in their cart.</p>'}</div>
   <div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>
@@ -1163,13 +1181,13 @@ async function switchSite(k){
 /* website wording and markets */
 const WORDSPEC=[['strip','Thin strip at the top of every page (a banner replaces it while one is on)','text',0,1],['heading','Home page heading','text',0,1],['intro','Home page introduction','area'],['posting','How long orders take to pack and post','area'],['story','Our story','area'],['instagram','Instagram name','text'],['email','Contact email','email']];
 const WORDMAX={strip:140,heading:90,intro:300,posting:300,story:2500,instagram:60,email:200};
-const WORDBASE={strip:'Hand-poured soy wax candles · Join Coco and Lime Rewards and earn points on every order',heading:'Hand-poured soy wax candles, made to be gifted',intro:'Clean-burning soy wax in matte black jars and tins, boxed and ready to give. Reed diffusers to match, in all seven of our fragrances.',email:'cocoandlime@outlook.com.au'};
+const WORDBASE={strip:'Hand-poured soy candles · Earn points on every order',heading:'Hand-poured soy wax candles, made to be gifted',intro:'Clean-burning soy wax in matte black jars and tins, boxed and ready to give. Reed diffusers to match, in all seven of our fragrances.',email:'cocoandlime@outlook.com.au'};
 function wordsView(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
   const up=[...S.markets].sort((a,b)=>a.date.localeCompare(b.date)),now=today(),show=up.filter(m=>m.date>=now),past=up.filter(m=>m.date<now).reverse();
   const row=m=>`<tr class="click" tabindex="0" data-open="e:${esc(m.id)}"><td><b>${esc(m.name)}</b><br><span class="mute small">${[m.place,m.time].filter(Boolean).map(esc).join(' · ')}</span></td><td>${fmtDate(m.date)}</td><td><span class="tag${m.date>=now?' on':''}">${m.date>=now?'On the website':'Been'}</span></td></tr>`;
   return`<div class="card" style="margin-bottom:16px"><h2>Wording</h2><ul class="list">${WORDSPEC.map(([k,l])=>`<li><span><b>${esc(l.replace(/ \(.*/,''))}</b><br><span class="${S.words[k]?'':'mute '}small" style="white-space:pre-line">${S.words[k]?esc(S.words[k]):WORDBASE[k]?esc(WORDBASE[k]):'Blank, so it’s not on the website'}</span></span></li>`).join('')}<li><span><b>ABN</b><br><span class="${S.settings.abn?'':'mute '}small">${S.settings.abn?esc(S.settings.abn):'Blank, so it’s not on the website. Add it in Settings.'}</span></span></li></ul></div>
-  <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
+  <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th aria-label="Actions"></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
 }
 function wordsForm(){
   if(!db||!S.ready){toast('Still loading, try again in a moment');return}
@@ -1215,7 +1233,7 @@ const finderNow=()=>FINDER.mergeFinder(SCENTS,S.scentFinder||{});
 function finderCard(){
   const f=finderNow();
   return`<div class="card" style="margin-top:16px"><div class="head" style="margin-bottom:10px"><h2 style="margin:0">Scent finder <span class="tag${f.on?' on':''}">${f.on?'Showing':'Hidden'}</span></h2><a href="../scent-finder.html" target="_blank" rel="noopener" class="small" style="color:var(--lk)">Try it on the website</a></div>
-  <table class="stack"><thead><tr><th>Fragrance</th><th></th></tr></thead><tbody>${f.scents.map(x=>`<tr class="click" tabindex="0" data-open="f:${esc(x.name)}"><td><b>${esc(x.name)}</b><br><span class="mute small">${esc(x.about)}</span></td><td>${x.skip?'<span class="tag">Left out</span>':x.check?'<span class="tag w">My guess, please check</span>':''}</td></tr>`).join('')}</tbody></table>
+  <table class="stack"><thead><tr><th>Fragrance</th><th aria-label="Actions"></th></tr></thead><tbody>${f.scents.map(x=>`<tr class="click" tabindex="0" data-open="f:${esc(x.name)}"><td><b>${esc(x.name)}</b><br><span class="mute small">${esc(x.about)}</span></td><td>${x.skip?'<span class="tag">Left out</span>':x.check?'<span class="tag w">My guess, please check</span>':''}</td></tr>`).join('')}</tbody></table>
   <table class="stack" style="margin-top:14px"><thead><tr><th>Question</th></tr></thead><tbody>${f.questions.map(q=>`<tr class="click" tabindex="0" data-open="n:${esc(q.key)}"><td><b>${esc(q.ask)}</b><br><span class="mute small">${q.options.map(o=>esc(o[1])).join(' · ')}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
 const saveFinder=async part=>{if(!db||!S.ready||S.scentFinder===undefined){toast('Still loading, try again in a moment');throw 0}
@@ -1318,7 +1336,7 @@ function billsList(){
   if(!S.bills.length)return emptyBox('No supplier invoices yet','Take a photo of a bill, or choose the PDF you were emailed, and it’s kept here for tax time.','<button class="pri" data-a="newBill">Add invoice</button>');
   const list=billsShown(),sum=l=>l.reduce((a,b)=>a+num(b.amount),0),owe=S.bills.filter(b=>!b.paid);
   return`<div class="kpis"><div class="kpi hero"><small>Total of this list</small><b>${money(sum(list))}</b></div><div class="kpi"><small>Not paid yet</small><b>${money(sum(owe))}</b></div><div class="kpi"><small>Overdue</small><b style="color:${owe.some(overdue)?'var(--warn)':'inherit'}">${owe.filter(overdue).length}</b></div></div>
-  <div class="card"><table class="stack"><thead><tr><th>Supplier</th><th>Date</th><th>Status</th><th class="num">Amount</th><th></th></tr></thead><tbody>${list.map(b=>`<tr class="click" tabindex="0" data-open="i:${esc(b.id)}"><td><b>${esc(b.supplier)}</b><br><span class="mute small">${[b.no?'No. '+esc(b.no):'',esc(b.note||''),(b.files||[]).length?(b.files.length===1?'1 file':b.files.length+' files'):'No file attached'].filter(Boolean).join(' · ')}</span></td><td>${fmtDate(b.date)}</td><td><span class="tag${overdue(b)?' w':''}">${b.paid?'Paid':overdue(b)?'Overdue':b.due?'Due '+fmtDate(b.due):'Not paid yet'}</span></td><td class="num">${money(b.amount)}</td><td><div class="tools" style="justify-content:flex-end">${b.paid?'':`<button class="sm" data-a="payBill" data-id="${esc(b.id)}">Mark as paid</button>`}</div></td></tr>`).join('')||'<tr><td colspan="5" class="mute">No invoices match.</td></tr>'}</tbody></table></div>`;
+  <div class="card"><table class="stack"><thead><tr><th>Supplier</th><th>Date</th><th>Status</th><th class="num">Amount</th><th aria-label="Actions"></th></tr></thead><tbody>${list.map(b=>`<tr class="click" tabindex="0" data-open="i:${esc(b.id)}"><td><b>${esc(b.supplier)}</b><br><span class="mute small">${[b.no?'No. '+esc(b.no):'',esc(b.note||''),(b.files||[]).length?(b.files.length===1?'1 file':b.files.length+' files'):'No file attached'].filter(Boolean).join(' · ')}</span></td><td>${fmtDate(b.date)}</td><td><span class="tag${overdue(b)?' w':''}">${b.paid?'Paid':overdue(b)?'Overdue':b.due?'Due '+fmtDate(b.due):'Not paid yet'}</span></td><td class="num">${money(b.amount)}</td><td><div class="tools" style="justify-content:flex-end">${b.paid?'':`<button class="sm" data-a="payBill" data-id="${esc(b.id)}">Mark as paid</button>`}</div></td></tr>`).join('')||'<tr><td colspan="5" class="mute">No invoices match.</td></tr>'}</tbody></table></div>`;
 }
 async function payBill(id){const b=S.bills.find(x=>x.id===id);if(b)try{await save('bills',{...b,paid:true});toast('Marked as paid')}catch(e){}}
 async function copyBills(){
@@ -1375,19 +1393,23 @@ const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 start
 const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['wpoints','Wholesale orders earn points too','check',0,1]];
 const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1]];
 function setupShell(){
-  $('#view').innerHTML=head('Settings','Business details, loyalty rules and your data')+`
+  $('#view').innerHTML=head('Settings','Your details, Rewards, wholesale and invoice settings, then everything else')+`
   <div class="grid2">
    <div class="card"><h2>Business details</h2><div id="s_biz"></div></div>
-   <div class="card"><h2>Loyalty program</h2><div id="s_loy"></div><p class="note" id="s_ex"></p></div>
+   <div class="card"><h2>Rewards</h2><div id="s_loy"></div><p class="note" id="s_ex"></p></div>
    <div class="card"><h2>Wholesale tiers</h2><div id="s_whs"></div><p class="note small">The tier is worked out from the order’s value at tier 1 prices. Set each product’s tier prices on the product.</p></div>
    <div class="card"><h2>Invoices</h2><div id="s_inv"></div><p class="note small">These show on every wholesale invoice, with your ABN from Business details.</p></div>
+   <div class="card"><h2>Order emails</h2><div id="s_mail"></div><p class="note small">These start once your Resend account is connected.</p></div>
+  </div>
+  <div class="stbar" style="justify-content:flex-start;margin:0 0 28px"><button class="pri" id="s_save">Save settings</button><span class="mute small wide">Saves your details, Rewards, wholesale, invoice and order email settings.</span></div>
+  <h2 style="font-size:24px;margin-bottom:14px">More</h2>
+  <div class="grid2">
    <div class="card"><h2>Two-step sign-in</h2><div id="s_two"><p class="mute">Checking…</p></div></div>
-   <div class="card"><h2>New order alerts</h2><div id="s_push"><p class="mute">Checking…</p></div><div class="sect">Emails</div><div id="s_mail"></div><p class="note small">These start once your Resend account is connected.</p></div>
+   <div class="card"><h2>New order alerts</h2><div id="s_push"><p class="mute">Checking…</p></div></div>
    <div class="card"><h2>Postage costs</h2><p class="mute" style="margin-top:0">What each box, its postage and the Stripe fee cost you. The website uses these to set the postage price, so you get your costs back. Check them each July, when Australia Post usually changes its prices.</p><button class="sm" id="s_post">Change postage costs</button></div>
-   <div class="card"><h2>Save changes</h2><p class="mute">Saves business details, invoices, emails, wholesale tiers and loyalty rules.</p><button class="pri" id="s_save">Save settings</button></div>
    <div class="card"><h2>Export</h2><p class="mute">Copy a spreadsheet-ready list (CSV) to paste into Excel, Google Sheets or for your accountant.</p><div class="tools">${['orders','customers','products','materials'].map(k=>`<button class="sm" data-csv="${k}">Copy ${k}</button>`).join('')}</div></div>
    <div class="card"><h2>Backup</h2><p class="mute">Saves a copy of everything in HQ to this device, except photos and invoice files. It has customer details in it, so keep it somewhere private. Once a month is a good habit.</p><button class="sm" id="s_back">Download backup</button></div>
-   <div class="card"><h2>Bring data in</h2><p class="mute">Choose an HQ backup, or the file you downloaded from the old HQ. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
+   <div class="card"><h2>Bring data in</h2><p class="mute">Choose an HQ backup, or the file you downloaded from the old HQ. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" aria-label="Choose a file to bring in" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
    <div class="card"><h2>Sample data</h2><p class="mute">Load a few example materials, products, customers and orders to try things out. Sample items are tagged and can be removed in one go.</p><div class="tools"><button class="sm" id="s_demo">Load sample data</button><button class="sm del" id="s_undemo">Remove sample data</button></div></div>
   </div>`;
   setupFill(true);twoStepCard();pushCard();
