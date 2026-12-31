@@ -399,6 +399,7 @@ function orderForm(id,channel){
     n.total=+k.total.toFixed(2);n.points=k.earn;n.redeemed=n.redeemed?num(S.settings.threshold):0;
     n.items=n.items.map(i=>{const p=P(i.productId);const sx=X(i.productId),x={...i,name:p?.name||(sx?secondName(sx):o.items.find(y=>y.productId===i.productId)?.name)||'Item'};if(isPack(p))x.bundle=p.bundle;else delete x.bundle;return x});
     n.tier=n.channel==='Wholesale'?curTier().t:0;
+    if(old&&n.packing&&JSON.stringify(n.items.map(i=>[i.productId,i.qty]))!==JSON.stringify(old.items.map(i=>[i.productId,i.qty])))n.packing='';// the boxes were worked out for the old items
     if(newCust)await save('customers',newCust);
     await save('orders',n);
     await applyChange(old,n,newCust);
@@ -507,7 +508,7 @@ async function importWebOrders(){
       const sd=s.collected_information?.shipping_details||s.shipping_details;const ad=sd?.address;
       const addr=ad?[sd.name,ad.line1,ad.line2,[ad.city,ad.state,ad.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
       const pickup=s.metadata?.delivery==='pickup';
-      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',
+      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',packing:s.metadata?.packing||'',
         notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',s.metadata?.deals?'Deal: '+s.metadata.deals:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
       if(!o.items.length&&items.length)o.items=items.map(i=>({...i,productId:''}));
       o.total=+(num(s.amount_total)/100).toFixed(2);
@@ -973,10 +974,11 @@ const emailOf=o=>o.email||C(o.customerId)?.email||'';
 const wasPickup=o=>/^Local pickup/m.test(o.notes||'');
 const packUnits=o=>{const n={};(o.items||[]).forEach(i=>{const b=i.bundle||P(i.productId)?.bundle;if(b&&b.length)b.forEach(x=>n[x.p]=(n[x.p]||0)+num(i.qty)*num(x.q));else n[i.productId||i.name]=(n[i.productId||i.name]||0)+num(i.qty)});return Object.entries(n).map(([id,qty])=>({id,qty,name:P(id)?.name||(o.items||[]).find(i=>i.productId===id)?.name||id}))};
 function boxFor(o){
+  if(o.packing)return o.packing;// what the shopper was charged for
   const u=packUnits(o),key=JSON.stringify(u.map(x=>[x.id,x.qty]));
   if(!CAT||!u.length||u.some(x=>!CAT.products[x.id]))return'Choose a box yourself: some items aren’t website products';
   if(!(key in PK.box)){PK.box[key]='Working out the box…';
-    fetch('/.netlify/functions/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:u.map(({id,qty})=>({id,qty}))})}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const b=d.boxes||[];PK.box[key]=!b.length?'A bigger box of your own':b.length===1?b[0]+' box':b.length+' boxes: '+b.join(', ')+' (or one bigger box of your own)';if(view==='packing')refresh()}).catch(()=>{delete PK.box[key]})}
+    fetch('/.netlify/functions/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:u.map(({id,qty})=>({id,qty}))})}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{PK.box[key]=d.packing||'Too big to work out. Choose the boxes yourself.';if(view==='packing')refresh()}).catch(()=>{delete PK.box[key]})}
   return PK.box[key];
 }
 const toPack=()=>S.orders.filter(o=>['New','Paid','Packed'].includes(o.status)&&o.channel!=='Market').sort((a,b)=>(a.date+String(a.no).padStart(6,'0')).localeCompare(b.date+String(b.no).padStart(6,'0')));
@@ -987,7 +989,7 @@ function packingView(){
   return webNotice()+`<div class="grid2">${list.map(o=>{const ad=addressOf(o),t=PK.ticks[o.id]||{},u=packUnits(o),post=!wasPickup(o);return`<div class="card pk"><h2><span>#${esc(o.no)} ${esc(o.customerName||'Walk-in')}</span><span class="tag${o.status==='Packed'?' on':''}">${o.status==='New'?'New: check it’s paid':esc(o.status)}</span></h2>
    <p class="mute small" style="margin:0 0 10px">${esc(o.channel)} · ${fmtDate(o.date)}${o.service?` · <b>${esc(o.service)}</b>`:''}</p>
    ${u.map(x=>`<label class="chk"><input type="checkbox" data-tick="${esc(o.id)}" data-k="${esc(x.id)}"${t[x.id]?' checked':''}> <span><b>${x.qty} ×</b> ${esc(x.name)}</span></label>`).join('')}
-   ${post?`<p class="note"><b>Box:</b> ${esc(boxFor(o))}</p><p style="margin:10px 0">${ad?esc(ad)+` <button class="sm ghost" data-a="copy" data-text="${esc(ad)}">Copy address</button>`:'<span class="mute">No address on this order. Add one to the customer’s record.</span>'}</p>`:'<p class="note">Local pickup: arrange a time with the customer.</p>'}
+   ${post?`<p class="note"><b>Pack in:</b><br>${esc(boxFor(o)).split('; ').join('<br>')}</p><p style="margin:10px 0">${ad?esc(ad)+` <button class="sm ghost" data-a="copy" data-text="${esc(ad)}">Copy address</button>`:'<span class="mute">No address on this order. Add one to the customer’s record.</span>'}</p>`:'<p class="note">Local pickup: arrange a time with the customer.</p>'}
    <div class="tools"><button class="sm ghost" data-a="openOrder" data-id="${esc(o.id)}">Open order</button>${o.status!=='Packed'?`<button class="sm" data-a="packed" data-id="${esc(o.id)}">Packed</button>`:''}${post?`<button class="sm pri" data-a="posted" data-id="${esc(o.id)}">Posted</button>`:''}<button class="sm ghost" data-a="handed" data-id="${esc(o.id)}">Handed over</button></div></div>`}).join('')}</div>`;
 }
 /* Asks the server to email the customer. If the sending account isn't connected, offers a ready-made email instead. */

@@ -64,11 +64,12 @@ export default async (req) => {
     let ship = { name: 'Local pickup (free, by arrangement)', price: 0 };
     f.set('metadata[delivery]', pickup ? 'pickup' : 'ship');
     if (!pickup) {
-      const options = await quote(body.postcode, cart.grams, cart.box);
+      const options = await quote(body.postcode, cart);
       ship = options.find(o => o.code === body.service) || options[0];
       f.set('shipping_address_collection[allowed_countries][0]', 'AU');
       f.set('metadata[postcode]', String(body.postcode).trim());
       f.set('metadata[service]', ship.code);
+      f.set('metadata[packing]', ship.packing.slice(0, 490));   // shown on HQ's packing screen
     }
     f.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
     f.set('shipping_options[0][shipping_rate_data][display_name]', ship.name);
