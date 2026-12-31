@@ -8,7 +8,8 @@ alter table public.hq_users enable row level security;
 insert into public.hq_users (email) values ('cocoandlime@outlook.com.au')
   on conflict do nothing;
 
--- Checks whether the signed-in person is on the list
+-- Checks whether the signed-in person is on the list. If they've turned on two-step sign-in in HQ,
+-- a password alone isn't enough: they also need to have entered their 6-digit code.
 create or replace function public.is_hq_user()
 returns boolean
 language sql
@@ -19,6 +20,9 @@ as $$
   select exists (
     select 1 from public.hq_users
     where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  ) and (
+    coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+    or not exists (select 1 from auth.mfa_factors where user_id = auth.uid() and status = 'verified')
   );
 $$;
 revoke all on function public.is_hq_user() from public, anon;

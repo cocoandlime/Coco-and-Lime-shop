@@ -12,8 +12,7 @@
 <meta property="og:description" content="Hand-poured soy wax candle by Coco and Lime.">
 <meta property="og:image" content="https://cocoandlimecandles.com.au/assets/img/rose-gold-1.jpg">
 <link rel="icon" href="assets/img/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -40,6 +39,9 @@
 <div class="qty"><button type="button" id="dec" aria-label="Decrease quantity">−</button><span id="qty">1</span><button type="button" id="inc" aria-label="Increase quantity">+</button></div>
 <button class="btn" id="add" style="flex:1 1 220px">Add to cart</button>
 </div>
+<form id="back" class="notice backform" hidden><b id="backt"></b>
+<div><label style="flex:1 1 220px">Your email<input type="email" id="backe" autocomplete="email" maxlength="200" required></label><button class="btn ghost" id="backb">Email me when it’s back</button></div>
+<p class="small mute" style="margin:0">One email, then we delete your address from this list. <a href="privacy.html">Privacy</a></p><p class="small" id="backm" role="status" style="margin:0"></p></form>
 <p class="notice" id="pts" style="margin:0"></p>
 <details open style="border-top:1px solid #e6e6e6;padding-top:14px"><summary style="font-weight:600;cursor:pointer">Details</summary><p class="mute" id="pdetail"></p></details>
 <details style="border-top:1px solid #e6e6e6;padding-top:14px"><summary style="font-weight:600;cursor:pointer">Care</summary><p class="mute"><span id="pcare"></span> <a href="care.html">Full care guide</a></p></details>
@@ -51,16 +53,16 @@
 <div class="wrap cols">
 <div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
-<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a data-insta hidden>Instagram</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
 </div>
-<div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
+<div class="wrap legal">© Coco and Lime<span data-abn hidden></span> · Prices in AUD and include GST where applicable</div>
 </footer>
 <script src="assets/app.js"></script>
 <script>{
 
 const params = new URLSearchParams(location.search);
-let type, scent = 0, qty = 1;
+let type, scent = 0, qty = 1, notify = false;
 const $ = id => document.getElementById(id);
 CL.load().then(cat => {
   type = cat.types.find(t => t.id === params.get('type')) || cat.types[0];
@@ -87,11 +89,23 @@ CL.load().then(cat => {
     $('inc').disabled = !!p.out || qty >= (p.left || 500); $('dec').disabled = !!p.out || qty <= 1;
     $('scents').innerHTML = cat.scents.map((s, i) => `<button type="button" class="pill${item(i).out ? ' out' : ''}" aria-pressed="${i === scent}" data-i="${i}">${CL.esc(s)}${item(i).out ? ' · sold out' : ''}</button>`).join('');
     $('qty').textContent = qty;
+    $('back').hidden = !p.out || !notify; $('backt').textContent = p.scent + ' is sold out right now';
     $('pts').textContent = 'Rewards members earn ' + Math.floor(p.price * qty) + ' points on this.'; $('pts').hidden = !!p.out;
   };
-  $('scents').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { scent = +b.dataset.i; draw(); } };
+  $('scents').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { scent = +b.dataset.i; $('backm').textContent = ''; draw(); } };
   $('inc').onclick = () => { qty++; draw(); };
   $('dec').onclick = () => { qty = Math.max(1, qty - 1); draw(); };
+  $('back').onsubmit = async e => {
+    e.preventDefault(); const m = $('backm'), id = item(scent).id; m.className = 'small'; m.textContent = '';
+    if (!$('backe').value.trim() || !$('backe').checkValidity()) { m.className = 'small err'; m.textContent = 'Please check your email address.'; return; }
+    $('backb').disabled = true;
+    try {
+      const r = await fetch('/.netlify/functions/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('backe').value, product: id }) }), d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      m.textContent = 'Done. We’ll email you when ' + cat.products[id].name + ' is back.';
+    } catch (err) { m.className = 'small err'; m.textContent = err.message || 'That didn’t work. Please try again.'; }
+    $('backb').disabled = false;
+  };
   $('add').onclick = () => {
     const p = item(scent); CL.add(p.id, qty); CL.toast('Added ' + qty + ' × ' + p.name);
   };
@@ -99,6 +113,7 @@ CL.load().then(cat => {
   draw();
   CL.showPromos().catch(() => {});
   CL.promos().then(async p => {
+    if (p.notify) { notify = true; draw(); }
     const ds = CL.dealsFor(type, p.deals); if (!ds.length) return;
     const { dealLabel, dealText } = await import('./assets/deals.js');
     $('pdeals').innerHTML = ds.map(d => `<p><span class="dealtag">${CL.esc(dealLabel(d))}</span> ${CL.esc(dealText(d, cat.types))}</p>`).join('');

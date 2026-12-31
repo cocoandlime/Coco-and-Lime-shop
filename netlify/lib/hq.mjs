@@ -27,8 +27,12 @@ export async function hqUser(req) {
   });
   if (!r.ok) return null;
   const u = await r.json();
+  if (needsCode(u, tok)) return null;
   return (await isAllowed(u.email)) ? u.email : null;
 }
+// Has two-step sign-in, but this session only gave the password. The token was just checked by Supabase above.
+export const twoStep = u => (u.factors || []).some(f => f.status === 'verified');
+export const needsCode = (u, tok) => { try { return twoStep(u) && JSON.parse(Buffer.from(tok.split('.')[1], 'base64url').toString()).aal !== 'aal2'; } catch { return true; } };
 
 export async function createUser(email, password) {
   const r = await fetch(`${URL_()}/auth/v1/admin/users`, {

@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../assets/fonts/inter.woff2) format('woff2')}
+@font-face{font-family:Jost;font-weight:100 900;font-display:swap;src:url(../assets/fonts/jost.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--card:light-dark(#fff,#151515);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5e5e5e,#a6a6a6);--line:light-dark(#e6e6e6,#2b2b2b);--leaf:#000000;--lime:light-dark(#111111,#f2f2f2);--pri-ink:light-dark(#ffffff,#111111);--lk:light-dark(#111111,#f2f2f2);--soft:light-dark(#f3f3f3,#1e1e1e);--warn:light-dark(#b3261e,#ff8a80);--warnbg:light-dark(#fdecea,#3a1a17)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -65,6 +65,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
   <p id="l_s" class="small" style="text-align:center;color:#bdbdbd;margin:0 0 18px">Your stock, orders and customers.</p>
   <label class="lf">Email<input id="l_e" type="email" autocomplete="username" required></label>
   <label class="lf" id="l_pw">Password<input id="l_p" type="password" autocomplete="current-password" required></label>
+  <label class="lf" id="l_cw" hidden><span id="l_ct">6-digit code</span><input id="l_c" autocomplete="one-time-code"></label>
   <label class="lf" id="l_pw2" hidden>Type the password again<input id="l_p2" type="password" autocomplete="new-password"></label>
   <p id="l_msg" role="alert" class="small" style="min-height:20px;margin:4px 0 10px;color:#ffb4a8"></p>
   <button class="pri" id="l_go" type="submit" style="width:100%;background:#fff;color:#000">Sign in</button>
@@ -169,7 +170,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
 <div id="toast" role="status"></div>
 <div id="printarea"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -189,10 +190,10 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,pickup:false,couponBox:false,scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,pickup:false,couponBox:false,gift:true,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
-const SHOPCOLS=['deals','banners','coupons','shop','batches','seconds','bills'];// deals, banners and shop (prices and photos) are what the website shows
-const VIEWS=[['overview','Overview'],['market','Market day'],['orders','Orders'],['packing','Packing'],['invoices','Wholesale invoices'],['dashboard','Dashboard'],['products','Products'],['seconds','Old and faulty stock'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['bills','Supplier invoices'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['webproducts','Website products'],['website','Sales and banners'],['setup','Settings']];
+const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills'];// deals, banners and shop (prices and photos) are what the website shows
+const VIEWS=[['overview','Overview'],['market','Market day'],['orders','Orders'],['packing','Packing'],['invoices','Wholesale invoices'],['dashboard','Dashboard'],['products','Products'],['seconds','Old and faulty stock'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['bills','Supplier invoices'],['stocktake','Stocktake'],['customers','Customers'],['messages','Messages'],['webproducts','Website products'],['website','Sales and banners'],['words','Website wording'],['setup','Settings']];
 let db=null,view='overview',onSave=null;
 const F={};// filters
 
@@ -271,6 +272,7 @@ function shell(){
   if(view==='invoices')v.innerHTML=head('Wholesale invoices','What stores owe you, and what they’ve paid','<button class="pri" data-a="newWholesale">New wholesale order</button>')+'<div id="body"></div>';
   if(view==='batches')v.innerHTML=head('Batches','Everything you’ve poured, and when you made it','<button class="pri" data-a="batch">Pour a batch</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search product or fragrance" value="${esc(F.q||'')}"><select id="fbst"><option value="">Any status</option>${opts([['waiting','Waiting'],['done','Approved'],['cancelled','Cancelled']],F.bst)}</select></div><div id="body"></div>`;
   if(view==='bills')v.innerHTML=head('Supplier invoices','Bills you’ve been sent, with a photo or PDF of each. Only people signed in to HQ can see them.','<button data-a="copyBills">Copy list</button><button class="pri" data-a="newBill">Add invoice</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search supplier, number or note" value="${esc(F.q||'')}"><select id="fbp">${opts([['','Paid and unpaid'],['no','Not paid yet'],['yes','Paid']],F.bp)}</select><select id="fby"></select></div><div id="body"></div>`;
+  if(view==='words')v.innerHTML=head('Website wording','Words you can change yourself. Anything you leave blank stays off the website.','<button data-a="newMarket">Add market</button><button class="pri" data-a="editWords">Edit wording</button>')+'<div id="body"></div>';
   if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
   if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
   if(view==='webproducts')v.innerHTML=head('Website products','Prices, sale prices, photos and stock. Changes show on the website within a minute or two.')+'<div id="body"></div>';
@@ -282,14 +284,15 @@ function shell(){
   [['fch','ch'],['fst','st'],['fct','ct'],['fkind','kind'],['fbst','bst'],['fbp','bp'],['fby','by']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.onchange=()=>{F[k]=e.value;refresh()}});
   refresh();
 }
-$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,s:secondForm,k:batchEdit,d:dealForm,b:bannerForm,q:couponForm,f:finderForm,n:questionForm,i:billForm})[t](id)}});
+$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,s:secondForm,k:batchEdit,d:dealForm,b:bannerForm,q:couponForm,f:finderForm,n:questionForm,i:billForm,w:wordsForm,e:marketForm})[t](id)}});
 $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.id==='pr_days'||t.id==='pr_weeks'){PR[t.id.slice(3)]=t.value;store('hq-pour',PR);refresh()}
   if(t.id==='db_per'){DB.per=t.value;refresh()}
+  if(t.id==='db_my'){F.my=t.value;refresh()}
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -304,6 +307,7 @@ function refresh(){
   if(view==='market'&&!(document.activeElement?.id||'').startsWith('mk_'))drawMarket();
   if(view==='packing'&&b)b.innerHTML=packingView();
   if(view==='invoices'&&b)b.innerHTML=invoicesView();
+  if(view==='words'&&b)b.innerHTML=wordsView();
   if(view==='bills'&&b)b.innerHTML=billsList();
   if(view==='pour'&&b)b.innerHTML=pourView();
   if(view==='seconds'&&b)b.innerHTML=secondsList();
@@ -511,8 +515,8 @@ async function importWebOrders(){
       const sd=s.collected_information?.shipping_details||s.shipping_details;const ad=sd?.address;
       const addr=ad?[sd.name,ad.line1,ad.line2,[ad.city,ad.state,ad.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
       const pickup=s.metadata?.delivery==='pickup';
-      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',packing:s.metadata?.packing||'',...(s.metadata?.coupon?{coupon:s.metadata.coupon}:{}),
-        notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',s.metadata?.deals?'Deal: '+s.metadata.deals:'',s.metadata?.coupon?'Coupon code: '+s.metadata.coupon:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
+      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',packing:s.metadata?.packing||'',...(s.metadata?.coupon?{coupon:s.metadata.coupon}:{}),...(s.metadata?.gift?{gift:s.metadata.gift}:{}),
+        notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',s.metadata?.deals?'Deal: '+s.metadata.deals:'',s.metadata?.coupon?'Coupon code: '+s.metadata.coupon:'',s.metadata?.gift?'Gift note: '+s.metadata.gift:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
       if(!o.items.length&&items.length)o.items=items.map(i=>({...i,productId:''}));
       o.total=+(num(s.amount_total)/100).toFixed(2);
       const sub=o.items.reduce((t,i)=>t+num(i.qty)*num(i.price),0);
@@ -601,11 +605,35 @@ function customerForm(id){
   const old=id?C(id):null;const c=old?{...old}:{id:uid(),type:'Retail',points:0,consent:false,created:today()};
   const st=old?custStats(old.id):null;
   const hist=old?S.orders.filter(o=>o.customerId===old.id).sort((a,b)=>b.date.localeCompare(a.date)):[];
-  openModal(old?old.name:'Add customer',(old?`<div class="kpis" style="margin-bottom:14px"><div class="kpi"><small>Spent</small><b>${money(st.spent)}</b></div><div class="kpi"><small>Orders</small><b>${st.n}</b></div><div class="kpi"><small>Points</small><b>${num(old.points)}</b></div></div>`:'')+fields(CSPEC,c)+(hist.length?`<div class="sect">Order history</div><ul class="list">${hist.map(o=>`<li><span>#${esc(o.no)} · ${fmtDate(o.date)} · ${esc(o.channel)}<br><span class="mute small">${esc((o.items||[]).map(i=>i.qty+'× '+i.name).join(', '))}</span></span><span class="num">${money(o.total)}</span></li>`).join('')}</ul>`:''),
+  openModal(old?old.name:'Add customer',(old?`<div class="kpis" style="margin-bottom:14px"><div class="kpi"><small>Spent</small><b>${money(st.spent)}</b></div><div class="kpi"><small>Orders</small><b>${st.n}</b></div><div class="kpi"><small>Points</small><b>${num(old.points)}</b></div></div>`:'')+fields(CSPEC,c)+(hist.length?`<div class="sect">Order history</div><ul class="list">${hist.map(o=>`<li><span>#${esc(o.no)} · ${fmtDate(o.date)} · ${esc(o.channel)}<br><span class="mute small">${esc((o.items||[]).map(i=>i.qty+'× '+i.name).join(', '))}</span></span><span class="num">${money(o.total)}</span></li>`).join('')}</ul>`:'')+(old?`<div class="sect">More</div><div class="tools">${num(old.points)>=num(S.settings.threshold)&&num(S.settings.reward)>0?`<button type="button" class="sm" id="cu_code">Swap ${num(S.settings.threshold)} points for a ${money(S.settings.reward)} website code</button>`:''}<button type="button" class="sm ghost" id="cu_wipe">Remove their personal details</button></div>`:''),
   async()=>{const n={...c,...read(CSPEC)};if(!n.name){toast('Enter a name');return false}await save('customers',n);
     for(const o of S.orders.filter(o=>o.customerId===n.id)){const nm=n.name+(n.business?' ('+n.business+')':'');if(o.customerName!==nm)await save('orders',{...o,customerName:nm})}
     toast('Customer saved')},
   {del:old?()=>confirmBox('Delete '+old.name+'? Their past orders stay, without the link to this customer.',async()=>{await remove('customers',old.id);toast('Customer deleted')}):null});
+  if($('#cu_code'))$('#cu_code').onclick=()=>rewardCode(old);
+  if($('#cu_wipe'))$('#cu_wipe').onclick=()=>wipeCustomer(old);
+}
+/* a one-use code for a loyalty reward, paid for with points */
+function rewardCode(c){
+  const pts=num(S.settings.threshold),off=num(S.settings.reward);
+  confirmBox(`Take ${pts} points off ${c.name} and make a code worth ${money(off)}?`,async()=>{
+    const now=C(c.id);if(!now||num(now.points)<pts){toast('They don’t have enough points any more');return}
+    const L='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code='THANKS-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>L[b%31]).join('');
+    await save('coupons',{id:uid(),code,kind:'amount',value:off,min:+(off+1).toFixed(2),limit:1,stack:true,on:true,start:'',end:'',created:Date.now(),reward:c.id});await save('customers',{...now,points:num(now.points)-pts});
+    setTimeout(()=>openModal('Reward code ready',`<p style="font-size:24px"><b>${code}</b> <button type="button" class="sm" data-a="copy" id="rw_c">Copy</button></p><p>Send this to ${esc(c.name)}. It takes ${money(off)} off one website order of ${money(off+1)} or more.</p>${S.couponBox?'':'<p class="note">The coupon box is hidden on the website right now. Show it in Sales and banners, or the code won’t work.</p>'}`,null),60);
+    setTimeout(()=>{if($('#rw_c'))$('#rw_c').onclick=()=>ACT.copy('',{dataset:{text:code}})},120);
+  },'Make the code');
+}
+/* Removes a person but keeps the sales figures. Orders with an invoice keep the business name and address, because tax invoices need them. */
+function wipeCustomer(c){
+  const em=(c.email||'').trim().toLowerCase(),mine=S.orders.filter(o=>o.customerId===c.id||em&&(o.email||'').trim().toLowerCase()===em),open=mine.filter(o=>['New','Paid','Packed'].includes(o.status)),inv=mine.filter(o=>o.inv).length;
+  if(open.length){openModal('Finish their orders first',`<p>${esc(c.name)} still has ${open.length} order${open.length===1?'':'s'} to send. Finish or cancel ${open.length===1?'it':'them'}, then remove their details.</p>`,null);return}
+  openModal('Remove personal details?',`<p>This removes ${esc(c.name)} from HQ: their name, email, phone, address, notes, points and any saved cart. It can’t be undone.</p><p>${mine.length?`Their ${mine.length} order${mine.length===1?' stays':'s stay'} for your sales figures and tax, without the name or address.`:'They have no orders.'}${inv?` ${inv===1?'One has an invoice, which keeps':inv+' have invoices, which keep'} its details because tax records need them.`:''}</p>
+   <p class="note">Two copies are outside HQ. If they asked to be deleted, also remove them from <a href="https://dashboard.stripe.com/customers" target="_blank" rel="noopener">Stripe</a> and from Forms in <a href="https://app.netlify.com" target="_blank" rel="noopener">Netlify</a>, and delete any emails. Stripe may keep payment records it has to.</p>`,
+  async()=>{
+    for(const o of mine){if(o.inv)continue;const {email,phone,address,gift,...rest}=o;await save('orders',{...rest,customerId:'',customerName:'Details removed',notes:(o.notes||'').split('\n').filter(l=>/^(Deal|Coupon code): /.test(l)).join('\n')})}
+    if(em){for(const x of S.carts.filter(x=>(x.email||'').toLowerCase()===em))await remove('carts',x.id);for(const x of S.waiting.filter(x=>(x.email||'').toLowerCase()===em))await remove('waiting',x.id)}
+    await remove('customers',c.id);toast('Personal details removed')},{label:'Remove their details'});
 }
 
 /* ---------- stocktake ---------- */
@@ -809,8 +837,9 @@ function webProductsList(){
   return`${un?`<p class="note" style="margin:0 0 14px">${un===all.length?'None of your stock has':un+' product'+(un===1?' hasn’t':'s haven’t')} been counted yet, so the website keeps selling ${un===1?'it':'them'} even at 0. Once you count a product here or in <a href="#stocktake" style="color:var(--lk)">Stocktake</a>, it shows “Sold out” when it reaches 0.</p>`:''}
   ${none?`<p class="note" style="margin:0 0 14px">${none} website product${none===1?' isn’t':'s aren’t'} in HQ’s product list yet, so ${none===1?'its':'their'} stock can’t be tracked. Bring your products in from Settings first.</p>`:''}
   <div class="grid2">${SHOP.map(t=>`<div class="card wp"><img src="${esc(thumb(t))}" alt=""><div><h2>${esc(t.name)} <button class="sm pri" data-a="webProduct" data-id="${esc(t.id)}">Edit</button></h2><p style="margin:0 0 6px"><b>${money(normalPrice(t))}</b> ${saleText(t)}</p>
-  <ul class="list">${webItems(t).map(i=>`<li><span>${esc(i.scent)}</span>${!i.hq?'<span class="mute small">Not in HQ</span>':i.hq.counted?num(i.hq.stock)<=0?'<span class="tag w">Sold out</span>':`<span class="num">${num(i.hq.stock)}</span>`:`<span class="mute small">${num(i.hq.stock)}, not counted</span>`}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+  <ul class="list">${webItems(t).map(i=>`<li><span>${esc(i.scent)}</span>${!i.hq?'<span class="mute small">Not in HQ</span>':i.hq.counted?num(i.hq.stock)<=0?'<span class="tag w">Sold out</span>':`<span class="num">${num(i.hq.stock)}</span>`:`<span class="mute small">${num(i.hq.stock)}, not counted</span>`}${waitingFor(i.id)}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
 }
+const waitingFor=id=>{const n=S.waiting.filter(w=>w.product===id).length;return n?`<span class="tag">${n} waiting</span>`:''};// people who asked to hear when it's back
 /* Shrinks a photo in the browser and turns it into a JPEG small enough to keep in the database */
 async function shrinkPhoto(file){
   const pic=await createImageBitmap(file),c=document.createElement('canvas');
@@ -825,6 +854,7 @@ function webProductForm(tid){
   const spec=[['price','Normal price ($)','number'],['sale','Sale price ($, blank = no sale)','number']],dates=[['start','Sale starts (blank = now)','date'],['end','Last day (blank = until you stop it)','date']];
   const differ=its.filter(i=>i.hq&&num(i.hq.price)!==normalPrice(t));
   openModal(t.name,`<div class="sect" style="margin-top:0">Photo</div><div class="wphoto"><img id="wp_i" src="${esc(thumb(t))}" alt="Current photo"><div><label>Choose a new photo<input type="file" id="wp_f" accept="image/*"></label>${r.photo?'<button type="button" class="sm ghost" id="wp_o" style="margin-top:8px">Use the original photo</button>':''}<p class="mute small">Square photos look best. The website crops the edges to fit.</p></div></div>
+   <div class="sect">Description</div><label class="field"><textarea id="wp_b" maxlength="400" aria-label="Description">${esc(r.blurb||t.blurb)}</textarea></label>
    <div class="sect">Price</div>${fields(spec,{price:normalPrice(t),sale:r.sale||''})}<div style="height:10px"></div>${fields(dates,r)}
    <p class="mute small" style="margin:12px 0 4px">Which fragrances are on sale?</p><div class="fgrid">${its.map(i=>`<label class="chk"><input type="checkbox" class="wp_s" value="${esc(i.scent)}"${!on.length||on.includes(i.scent)?' checked':''}> ${esc(i.scent)}</label>`).join('')}</div>
    <p class="note" id="wp_n"></p>
@@ -836,7 +866,7 @@ function webProductForm(tid){
     if(badDates(n))return false;
     const counts=[...document.querySelectorAll('.wp_q')].filter(e=>e.value!==''&&e.value!==e.defaultValue).map(e=>[e.dataset.id,num(e.value)]);
     if(counts.some(([,v])=>v<0||v%1)){toast('Stock needs to be a whole number');return false}
-    const row={...r,price:+n.price.toFixed(2),sale:n.sale?+n.sale.toFixed(2):0,start:n.start,end:n.end,scents:ticked.length===its.length?[]:ticked},old=r.photo;
+    const words=$('#wp_b').value.trim(),row={...r,blurb:words===t.blurb?'':words,price:+n.price.toFixed(2),sale:n.sale?+n.sale.toFixed(2):0,start:n.start,end:n.end,scents:ticked.length===its.length?[]:ticked},old=r.photo;
     if(pic){row.photo=uid();await save('photos',{id:row.photo,jpg:pic.split(',')[1]})}else if(reset)row.photo='';
     if(row.photo!==old)row.before=old||'';// the last photo stays a little longer, for pages already open
     await save('shop',row);
@@ -992,6 +1022,7 @@ function packingView(){
   return webNotice()+`<div class="grid2">${list.map(o=>{const ad=addressOf(o),t=PK.ticks[o.id]||{},u=packUnits(o),post=!wasPickup(o);return`<div class="card pk"><h2><span>#${esc(o.no)} ${esc(o.customerName||'Walk-in')}</span><span class="tag${o.status==='Packed'?' on':''}">${o.status==='New'?'New: check it’s paid':esc(o.status)}</span></h2>
    <p class="mute small" style="margin:0 0 10px">${esc(o.channel)} · ${fmtDate(o.date)}${o.service?` · <b>${esc(o.service)}</b>`:''}</p>
    ${u.map(x=>`<label class="chk"><input type="checkbox" data-tick="${esc(o.id)}" data-k="${esc(x.id)}"${t[x.id]?' checked':''}> <span><b>${x.qty} ×</b> ${esc(x.name)}</span></label>`).join('')}
+   ${o.gift?`<p class="note" style="border:2px solid var(--ink)"><b>Gift note to put in:</b><br>${esc(o.gift)}</p>`:''}
    ${post?`<p class="note"><b>Pack in:</b><br>${esc(boxFor(o)).split('; ').join('<br>')}</p><p style="margin:10px 0">${ad?esc(ad)+` <button class="sm ghost" data-a="copy" data-text="${esc(ad)}">Copy address</button>`:'<span class="mute">No address on this order. Add one to the customer’s record.</span>'}</p>`:'<p class="note">Local pickup: arrange a time with the customer.</p>'}
    <div class="tools"><button class="sm ghost" data-a="openOrder" data-id="${esc(o.id)}">Open order</button>${o.status!=='Packed'?`<button class="sm" data-a="packed" data-id="${esc(o.id)}">Packed</button>`:''}${post?`<button class="sm pri" data-a="posted" data-id="${esc(o.id)}">Posted</button>`:''}<button class="sm ghost" data-a="handed" data-id="${esc(o.id)}">Handed over</button></div></div>`}).join('')}</div>`;
 }
@@ -1052,7 +1083,7 @@ const ymBack=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-n);retu
 function dashView(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
   const os=S.orders.filter(live);
-  if(!os.length)return emptyBox('No sales yet','Your sales, profit and best sellers show here once you record orders.');
+  if(!os.length)return emptyBox('No sales yet','Your sales, profit and best sellers show here once you record orders.')+(S.bills.length?moneyCard():'');
   const from={month:ymBack(0),last:ymBack(1),three:ymBack(2),year:ymBack(11),all:''}[DB.per],to=DB.per==='last'?ymBack(1):'9999';
   const sel=os.filter(o=>{const m=(o.date||'').slice(0,7);return m>=from&&m<=to}),sum=(a,f)=>a.reduce((t,o)=>t+f(o),0);
   const sales=sum(sel,goods),pr=sel.map(profitOf),profit=pr.reduce((a,x)=>a+x.p,0),missing=pr.reduce((a,x)=>a+x.missing,0);
@@ -1066,8 +1097,23 @@ function dashView(){
   <div class="grid2"><div class="card"><h2>Best sellers</h2>${bars(top.slice(0,8).map(([id,q])=>[nameOf(id),q]),v=>v)}</div><div class="card"><h2>By fragrance</h2>${bars(group('scent').slice(0,8),v=>v)}</div>
   <div class="card"><h2>By product type</h2>${bars(group('kind').slice(0,8),v=>v)}</div><div class="card"><h2>By where you sold it</h2>${bars(CH.map(c=>[c,sum(sel.filter(o=>o.channel===c),goods)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),money)}</div></div>
   <div class="grid2" style="margin-top:16px">${[['s','Sales by month'],['p','Estimated profit by month']].map(([k,t])=>`<div class="card"><h2>${t}</h2>${columns(months,k)}</div>`).join('')}</div>
-  <details class="card" style="margin-top:16px"><summary><b>Month by month, as a table</b></summary><table class="stack"><thead><tr><th>Month</th><th class="num">Orders</th><th class="num">Sales</th><th class="num">Estimated profit</th></tr></thead><tbody>${[...months].reverse().map(m=>`<tr><td>${m.full}</td><td class="num">${m.n}</td><td class="num">${money(m.s)}</td><td class="num">${money(m.p)}</td></tr>`).join('')}</tbody></table></details>`;
+  <details class="card" style="margin-top:16px"><summary><b>Month by month, as a table</b></summary><table class="stack"><thead><tr><th>Month</th><th class="num">Orders</th><th class="num">Sales</th><th class="num">Estimated profit</th></tr></thead><tbody>${[...months].reverse().map(m=>`<tr><td>${m.full}</td><td class="num">${m.n}</td><td class="num">${money(m.s)}</td><td class="num">${money(m.p)}</td></tr>`).join('')}</tbody></table></details>${moneyCard()}`;
 }
+/* money in and out by month for one tax year: what orders brought in, less supplier invoices */
+function moneyYear(){
+  const has=[...S.orders.filter(live),...S.bills].map(x=>x.date).filter(Boolean).map(fyOf),yrs=[...new Set([fyOf(today()),...has])].sort((a,b)=>b-a),y=yrs.includes(+F.my)?+F.my:yrs[0];
+  const rows=[...Array(12)].map((_,i)=>{const m=(i+6)%12+1,k=(i<6?y:y+1)+'-'+pad(m);return{k,full:new Date(i<6?y:y+1,m-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'})}}).filter(r=>r.k<=today().slice(0,7)||S.bills.some(b=>b.date.startsWith(r.k))).map(r=>({...r,
+    in:S.orders.filter(o=>live(o)&&(o.date||'').startsWith(r.k)).reduce((a,o)=>a+num(o.total),0),out:S.bills.filter(b=>b.date.startsWith(r.k)).reduce((a,b)=>a+num(b.amount),0)}));
+  return{yrs,y,rows,in:rows.reduce((a,r)=>a+r.in,0),out:rows.reduce((a,r)=>a+r.out,0)};
+}
+function moneyCard(){
+  const t=moneyYear(),tr=(l,i,o,b)=>`<tr>${b?`<td><b>${l}</b></td>`:`<td>${l}</td>`}${[i,o,i-o].map(v=>`<td class="num">${b?`<b>${money(v)}</b>`:money(v)}</td>`).join('')}</tr>`;
+  return`<div class="card" style="margin-top:16px"><h2>Money in and out</h2><div class="tools" style="margin-bottom:10px"><select id="db_my" aria-label="Tax year">${opts(t.yrs.map(y=>[y,fyName(y)]),t.y)}</select><button class="sm" data-a="copyMoney">Copy table</button></div>
+  <table class="stack"><thead><tr><th>Month</th><th class="num">Orders, with postage</th><th class="num">Supplier invoices</th><th class="num">What’s left</th></tr></thead><tbody>${[...t.rows].reverse().map(r=>tr(r.full,r.in,r.out)).join('')}${tr('Whole year so far',t.in,t.out,1)}</tbody></table>
+  <p class="mute small" style="margin-bottom:0">Uses the date on each order and supplier invoice, paid or not. Postage, stall fees and card fees only count if you add them in Supplier invoices. It’s a guide for you and your accountant, and works differently from the estimated profit above.</p></div>`;
+}
+async function copyMoney(){const t=moneyYear(),f=n=>n.toFixed(2);
+  try{await navigator.clipboard.writeText([['Month','Orders with postage','Supplier invoices','Left over'],...t.rows.map(r=>[r.full,f(r.in),f(r.out),f(r.in-r.out)]),['Total',f(t.in),f(t.out),f(t.in-t.out)]].map(r=>r.map(v=>'"'+v+'"').join(',')).join('\n'));toast('Copied to paste into a spreadsheet')}catch{toast('Copy was blocked by the browser')}}
 function columns(ms,k){
   const hi=Math.max(1,...ms.map(m=>m[k])),lo=Math.min(0,...ms.map(m=>m[k])),mag=10**Math.floor(Math.log10(hi)),top=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=hi),bot=lo<0?-Math.ceil(-lo/(top/2))*top/2:0,H=150,y=v=>(top-v)/(top-bot)*H,W=100/12;
   const ticks=[];for(let v=top;v>=bot-1e-6;v-=top/2)ticks.push(v);
@@ -1101,6 +1147,7 @@ const CE={on:false,hours:4,subject:'Your candles are still in your cart',message
 /* show or hide parts of the website: config documents pickup, coupons and scentFinder, each with on */
 const SWITCHES=[['scentFinder','Scent finder',()=>S.scentFinder?.on!==false,'The four-question quiz, its menu link and the “Find my scent” button.'],
   ['coupons','Coupon code box',()=>S.couponBox,'A box in the cart for coupon codes. Codes don’t work while it’s hidden.'],
+  ['gift','Gift note',()=>S.gift,'A box in the cart for a short message. You see it on the Packing screen.'],
   ['pickup','Local pickup',()=>S.pickup,'Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
 function switchesCard(){
   return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><ul class="list">${SWITCHES.map(([k,name,on,what])=>`<li><span><b>${name}</b> <span class="tag${on()?' on':''}">${on()?'Showing':'Hidden'}</span><br><span class="mute small">${what}</span></span><button class="sm" data-a="switchSite" data-id="${k}" aria-label="${on()?'Hide':'Show'} ${name.toLowerCase()}">${on()?'Hide':'Show'}</button></li>`).join('')}</ul></div>`;
@@ -1111,15 +1158,41 @@ async function switchSite(k){
   const on=!x[2]();try{await db.doc('config/'+k).set({...(k==='scentFinder'?S.scentFinder:{}),on});toast(x[1]+(on?' is showing':' is hidden')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
 }
 
+/* website wording and markets */
+const WORDSPEC=[['strip','Thin strip at the top of every page (a banner replaces it while one is on)','text',0,1],['heading','Home page heading','text',0,1],['intro','Home page introduction','area'],['posting','How long orders take to pack and post','area'],['story','Our story','area'],['instagram','Instagram name','text'],['email','Contact email','email']];
+const WORDMAX={strip:140,heading:90,intro:300,posting:300,story:2500,instagram:60,email:200};
+const WORDBASE={strip:'Hand-poured soy wax candles · Join Coco and Lime Rewards and earn points on every order',heading:'Hand-poured soy wax candles, made to be gifted',intro:'Clean-burning soy wax in matte black jars and tins, boxed and ready to give. Reed diffusers to match, in all seven of our fragrances.',email:'cocoandlime@outlook.com.au'};
+function wordsView(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const up=[...S.markets].sort((a,b)=>a.date.localeCompare(b.date)),now=today(),show=up.filter(m=>m.date>=now),past=up.filter(m=>m.date<now).reverse();
+  const row=m=>`<tr class="click" tabindex="0" data-open="e:${esc(m.id)}"><td><b>${esc(m.name)}</b><br><span class="mute small">${[m.place,m.time].filter(Boolean).map(esc).join(' · ')}</span></td><td>${fmtDate(m.date)}</td><td><span class="tag${m.date>=now?' on':''}">${m.date>=now?'On the website':'Been'}</span></td></tr>`;
+  return`<div class="card" style="margin-bottom:16px"><h2>Wording</h2><ul class="list">${WORDSPEC.map(([k,l])=>`<li><span><b>${esc(l.replace(/ \(.*/,''))}</b><br><span class="${S.words[k]?'':'mute '}small" style="white-space:pre-line">${S.words[k]?esc(S.words[k]):WORDBASE[k]?esc(WORDBASE[k]):'Blank, so it’s not on the website'}</span></span></li>`).join('')}<li><span><b>ABN</b><br><span class="${S.settings.abn?'':'mute '}small">${S.settings.abn?esc(S.settings.abn):'Blank, so it’s not on the website. Add it in Settings.'}</span></span></li></ul></div>
+  <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
+}
+function wordsForm(){
+  if(!db||!S.ready){toast('Still loading, try again in a moment');return}
+  openModal('Edit website wording',fields(WORDSPEC,{...WORDBASE,...Object.fromEntries(Object.entries(S.words).filter(([,v])=>v))}),async()=>{
+    const n=read(WORDSPEC);if(n.email&&!/^\S+@\S+\.\S+$/.test(n.email)){toast('Check the email address');return false}
+    n.instagram=n.instagram.replace(/^.*instagram\.com\//i,'').replace(/^@/,'').replace(/[/?].*$/,'');if(n.instagram&&!/^[\w.]{1,30}$/.test(n.instagram)){toast('Check the Instagram name');return false}
+    for(const k in WORDBASE)if(n[k]===WORDBASE[k])n[k]='';// same as the website's own words, so nothing to change
+    try{await db.doc('config/words').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved. The website updates within a minute or two.')});
+  for(const [k,m] of Object.entries(WORDMAX))$('#f_'+k).maxLength=m;
+}
+function marketForm(id){
+  const old=id?S.markets.find(m=>m.id===id):null,spec=[['name','Market name','text',0,1],['date','Date','date'],['time','Time, such as 9 am to 1 pm','text'],['place','Where','text',0,1]],m=old||{id:uid(),name:'',date:'',time:'',place:''};
+  openModal(old?'Edit market':'Add market',fields(spec,m),async()=>{const n={...m,...read(spec)};if(!n.name){toast('Type the market’s name');return false}if(!n.date){toast('Choose the date');return false}await save('markets',n);toast('Market saved')},
+  {del:old?()=>confirmBox('Delete this market?',async()=>{await remove('markets',old.id);toast('Market deleted')}):null});
+}
+
 /* coupon codes */
 const couponRules=c=>[DEALS.codeLabel(c),num(c.min)?'when they spend '+DEALS.dollars(c.min)+' or more':'',c.stack?'on top of sales and deals':'full-price items only'].filter(Boolean).join(' · ');
-const usedBy=c=>{const n=S.orders.filter(o=>o.coupon===c.code&&live(o)).length;return`Used on ${n} order${n===1?'':'s'}`};
+const usedBy=c=>{const n=S.orders.filter(o=>o.coupon===c.code&&live(o)).length;return c.limit?n>=c.limit?`Used up (${n} of ${c.limit})`:`Used ${n} of ${c.limit} times`:`Used on ${n} order${n===1?'':'s'}`};
 function couponForm(id){
   if(!DEALS){toast('Still loading, try again in a moment');return}
   const old=id?S.coupons.find(c=>c.id===id):null,c=old?{...old}:{id:uid(),code:'',kind:'percent',value:'',min:'',stack:false,on:true,start:'',end:'',created:Date.now()};
-  const spec=[['code','Code shoppers type','text',0,1],['kind','Takes off','select',[['percent','A percentage (%)'],['amount','A dollar amount ($)']]],['value','How much','number'],['min','Minimum spend ($, blank = none)','number'],['stack','Also use it on sale prices and deals','check',0,1]];
-  const gather=()=>{const n={...c,...read(spec),...read(WHEN)};n.code=DEALS.codeText(n.code);n.value=+n.value.toFixed(2);n.min=+n.min.toFixed(2);return n};
-  openModal(old?'Edit coupon code':'Add coupon code',fields(spec,{...c,min:c.min||''})+'<p class="note" id="c_note"></p><div class="sect">When</div>'+fields(WHEN,c),
+  const spec=[['code','Code shoppers type','text',0,1],['kind','Takes off','select',[['percent','A percentage (%)'],['amount','A dollar amount ($)']]],['value','How much','number'],['min','Minimum spend ($, blank = none)','number'],['limit','How many orders can use it (blank = no limit)','number'],['stack','Also use it on sale prices and deals','check',0,1]];
+  const gather=()=>{const n={...c,...read(spec),...read(WHEN)};n.code=DEALS.codeText(n.code);n.value=+n.value.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.max(0,Math.floor(n.limit));return n};
+  openModal(old?'Edit coupon code':'Add coupon code',fields(spec,{...c,min:c.min||'',limit:c.limit||''})+'<p class="note" id="c_note"></p><div class="sect">When</div>'+fields(WHEN,c),
   async()=>{const n=gather();
     if(n.code.length<3){toast('Make the code at least 3 letters or numbers');return false}
     if(S.coupons.some(x=>x.id!==n.id&&x.code===n.code)){toast('You already have a code called '+n.code);return false}
@@ -1298,6 +1371,7 @@ const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','
 const ISPEC=[['terms','Payment due after (days)','number'],['bank','How stores pay you (bank name, BSB, account number)','area']];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
 const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['wpoints','Wholesale orders earn points too','check',0,1]];
+const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1]];
 function setupShell(){
   $('#view').innerHTML=head('Settings','Business details, loyalty rules and your data')+`
   <div class="grid2">
@@ -1305,19 +1379,24 @@ function setupShell(){
    <div class="card"><h2>Loyalty program</h2><div id="s_loy"></div><p class="note" id="s_ex"></p></div>
    <div class="card"><h2>Wholesale tiers</h2><div id="s_whs"></div><p class="note small">The tier is worked out from the order’s value at tier 1 prices. Set each product’s tier prices on the product.</p></div>
    <div class="card"><h2>Invoices</h2><div id="s_inv"></div><p class="note small">These show on every wholesale invoice, with your ABN from Business details.</p></div>
-   <div class="card"><h2>Save changes</h2><p class="mute">Saves business details, invoices, wholesale tiers and loyalty rules.</p><button class="pri" id="s_save">Save settings</button></div>
+   <div class="card"><h2>Two-step sign-in</h2><div id="s_two"><p class="mute">Checking…</p></div></div>
+   <div class="card"><h2>New order alerts</h2><div id="s_push"><p class="mute">Checking…</p></div><div class="sect">Emails</div><div id="s_mail"></div><p class="note small">These start once your Resend account is connected.</p></div>
+   <div class="card"><h2>Save changes</h2><p class="mute">Saves business details, invoices, emails, wholesale tiers and loyalty rules.</p><button class="pri" id="s_save">Save settings</button></div>
    <div class="card"><h2>Export</h2><p class="mute">Copy a spreadsheet-ready list (CSV) to paste into Excel, Google Sheets or for your accountant.</p><div class="tools">${['orders','customers','products','materials'].map(k=>`<button class="sm" data-csv="${k}">Copy ${k}</button>`).join('')}</div></div>
-   <div class="card"><h2>Move data from the old HQ</h2><p class="mute">Choose the file you downloaded from the old HQ to bring in its products, materials, orders, customers and settings. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
+   <div class="card"><h2>Backup</h2><p class="mute">Saves a copy of everything in HQ to this device, except photos and invoice files. It has customer details in it, so keep it somewhere private. Once a month is a good habit.</p><button class="sm" id="s_back">Download backup</button></div>
+   <div class="card"><h2>Bring data in</h2><p class="mute">Choose an HQ backup, or the file you downloaded from the old HQ. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
    <div class="card"><h2>Sample data</h2><p class="mute">Load a few example materials, products, customers and orders to try things out. Sample items are tagged and can be removed in one go.</p><div class="tools"><button class="sm" id="s_demo">Load sample data</button><button class="sm del" id="s_undemo">Remove sample data</button></div></div>
   </div>`;
-  setupFill(true);
-  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(ISPEC),...read(LSPEC)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
+  setupFill(true);twoStepCard();pushCard();
+  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(ISPEC),...read(LSPEC),...read(ORDMAIL)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
   $('#view').querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>copyCsv(b.dataset.csv));
   $('#s_demo').onclick=loadDemo;
+  $('#s_back').onclick=backup;
   $('#s_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#s_impmsg');
     try{const d=JSON.parse(await f.text());const rows=[];
-      for(const c of COLS)for(const x of (d[c]||[])){const {id,...rest}=x;if(id)rows.push({collection:c,id:String(id),data:rest,updated_at:new Date().toISOString()})}
+      for(const c of [...COLS,...SHOPCOLS])for(const x of (d[c]||[])){const {id,...rest}=x;if(id)rows.push({collection:c,id:String(id),data:rest,updated_at:new Date().toISOString()})}
       if(d.settings&&typeof d.settings==='object')rows.push({collection:'config',id:'settings',data:d.settings,updated_at:new Date().toISOString()});
+      for(const [id,data] of Object.entries(d.config||{}))if(CONFS.includes(id)&&data&&typeof data==='object')rows.push({collection:'config',id,data,updated_at:new Date().toISOString()});
       if(!rows.length){m.textContent='That file has nothing to import.';return}
       m.textContent='Importing '+rows.length+' records…';
       for(let i=0;i<rows.length;i+=200){const {error}=await SB.from('docs').upsert(rows.slice(i,i+200));if(error)throw error}
@@ -1328,9 +1407,81 @@ function setupShell(){
 }
 function setupFill(force){
   if(!$('#s_biz'))return;
-  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);
+  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);$('#s_mail').innerHTML=fields(ORDMAIL,{mailShopper:true,mailMe:true,...S.settings});
   const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%.`:'Set points per dollar and a threshold.'};
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
+}
+const CONFS=['words','pickup','coupons','gift','scentFinder','cartEmail'];
+function backup(){
+  if(!S.ready){toast('Still loading, try again in a moment');return}
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
+}
+const hqPost=async(fn,body)=>{const {data:{session}}=await SB.auth.getSession();const r=await fetch('/.netlify/functions/'+fn,{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+(session?.access_token||'')},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j};
+
+/* ---------- phone notifications ---------- */
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushSub=async()=>{const r=await navigator.serviceWorker.getRegistration('/hq/');return r?await r.pushManager.getSubscription():null};
+async function pushCard(){
+  const put=h=>{const e=$('#s_push');if(e)e.innerHTML=h};
+  if(!canPush()){put('<p class="mute">This browser can’t show notifications. On your phone, open HQ in Chrome. On an iPhone, add HQ to your Home Screen first and open it from there.</p>');return}
+  let on=false;try{const s=await pushSub();on=!!s&&Notification.permission==='granted'&&S.settings!==null&&store('hq-push')===s.endpoint}catch{}
+  put(`<p class="mute" style="margin-top:0">Get a notification on this device when a website order comes in, even with HQ closed. It never shows customer details.</p><p>On this device: <span class="tag${on?' on':''}">${on?'On':'Off'}</span></p><div class="tools" style="justify-content:flex-start"><button class="sm${on?' ghost':' pri'}" id="pu_t">Turn ${on?'off':'on'}</button>${on?'<button class="sm" id="pu_s">Send a test</button>':''}</div>`);
+  const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(e){toast(e.message||'That didn’t work')}finally{b.disabled=false}};
+  if($('#pu_s'))$('#pu_s').onclick=e=>busy(e.target,async()=>{const s=await pushSub();if(!s)throw new Error('Turn notifications on first');await hqPost('hq-push',{op:'test',endpoint:s.endpoint});toast('Test sent. It looks just like a real one.')});
+  if($('#pu_t'))$('#pu_t').onclick=e=>busy(e.target,async()=>{
+    if(on){const s=await pushSub();if(s){await hqPost('hq-push',{op:'remove',endpoint:s.endpoint});await s.unsubscribe()}store('hq-push','');toast('Notifications are off on this device');return pushCard()}
+    if(await Notification.requestPermission()!=='granted')throw new Error('Notifications are blocked. Allow them for this site in your browser’s settings, then try again.');
+    const {key}=await hqPost('hq-push',{op:'key'}),raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    await navigator.serviceWorker.register('/hq/sw.js',{scope:'/hq/'});const r=await navigator.serviceWorker.ready,old=await r.pushManager.getSubscription();if(old)await old.unsubscribe();
+    const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});await hqPost('hq-push',{op:'add',endpoint:s.endpoint});store('hq-push',s.endpoint);toast('Notifications are on for this device');pushCard()});
+}
+
+/* ---------- two-step sign-in ---------- */
+const TWOSQL=`-- Makes two-step sign-in count everywhere, not just on the HQ screen.
+-- Run once in Supabase: SQL Editor > New query > paste all of this > Run. Safe to run more than once.
+create or replace function public.is_hq_user()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.hq_users
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  ) and (
+    coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+    or not exists (select 1 from auth.mfa_factors where user_id = auth.uid() and status = 'verified')
+  );
+$$;
+`;
+const mfa=()=>SB?.auth?.mfa;
+async function twoStepCard(){
+  const put=h=>{const e=$('#s_two');if(e)e.innerHTML=h};if(!mfa()){put('<p class="mute">Not available here.</p>');return}
+  const {data,error}=await mfa().listFactors();if(error){put('<p class="mute">Couldn’t check. Reload the page and try again.</p>');return}
+  const on=(data.totp||[]).find(f=>f.status==='verified'),strict=store('hq-two-strict')===true;
+  put(on?`<p style="margin-top:0"><span class="tag on">On</span></p><p class="mute">HQ asks for a 6-digit code from your phone’s authenticator app after your password.</p>${strict?'':'<p class="note"><b>One more step, once only.</b> Copy the short script, open Supabase, choose SQL Editor and New query, paste it and press Run. Until then the code guards this screen but not the database behind it. This note goes away the next time you sign in after running it.<br><button class="sm" id="tw_sql" style="margin-top:8px">Copy the script</button></p>'}<div class="tools" style="justify-content:flex-start;margin-top:10px"><button class="sm" id="tw_new">New recovery code</button><button class="sm ghost" id="tw_off">Turn off</button></div>`
+   :'<p class="mute" style="margin-top:0">Adds a 6-digit code from your phone, so a stolen password isn’t enough to open HQ. You need a free authenticator app, such as Google Authenticator.</p><button class="sm pri" id="tw_on">Set it up</button>');
+  if($('#tw_on'))$('#tw_on').onclick=twoStepOn;
+  if($('#tw_sql'))$('#tw_sql').onclick=()=>ACT.copy('',{dataset:{text:TWOSQL}});
+  if($('#tw_new'))$('#tw_new').onclick=async()=>{try{showRecovery((await hqPost('hq-recovery',{op:'new'})).code,true)}catch(e){toast(e.message)}};
+  if($('#tw_off'))$('#tw_off').onclick=()=>confirmBox('Turn off two-step sign-in? HQ will only need your password.',async()=>{const {error}=await mfa().unenroll({factorId:on.id});if(error){toast(error.message);throw error}store('hq-two-strict',false);toast('Two-step sign-in is off');twoStepCard()},'Turn off');
+}
+function showRecovery(code,again){
+  setTimeout(()=>{openModal('Save your recovery code',`<p>If you lose your phone, this code gets you back into HQ. Write it down or keep it in a password manager, not only on your phone.${again?' Your old code no longer works.':''}</p><p style="font-size:22px"><b>${esc(code)}</b></p><button type="button" class="sm" id="rc_c">Copy</button><label class="chk" style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="rc_ok"> I’ve saved this code somewhere safe</label>`,async()=>{if(!$('#rc_ok').checked){toast('Save the code first, then tick the box');return false}twoStepCard()},{label:'Done'});
+    $('#rc_c').onclick=()=>ACT.copy('',{dataset:{text:code}})},60);
+}
+async function twoStepOn(){
+  const {data:l}=await mfa().listFactors();for(const f of (l?.all||[]).filter(f=>f.status!=='verified'))await mfa().unenroll({factorId:f.id});// left over from an unfinished try
+  const {data,error}=await mfa().enroll({factorType:'totp',friendlyName:'HQ '+Date.now(),issuer:'Coco and Lime HQ'});if(error){toast(error.message);return}
+  openModal('Set up two-step sign-in',`<ol style="padding-left:20px;line-height:1.7"><li>Install an authenticator app on your phone, such as Google Authenticator.</li><li><b>On a computer:</b> scan this with the app.<br><img src="${esc(data.totp.qr_code)}" alt="Code to scan with your authenticator app" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:10px;margin:8px 0"><br><b>On your phone:</b> <a href="${esc(data.totp.uri)}">open it in the app</a>, or copy this key and choose “Enter a setup key”.<br><code style="overflow-wrap:anywhere">${esc(data.totp.secret)}</code> <button type="button" class="sm" id="tw_k">Copy</button></li><li>Type the 6 digits the app shows.</li></ol><label class="field">6-digit code<input id="tw_c" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>`,
+  async()=>{const code=$('#tw_c').value.replace(/\D/g,'');if(code.length!==6){toast('Type the 6 digits from the app');return false}
+    const r=await mfa().challengeAndVerify({factorId:data.id,code});if(r.error){toast('That code didn’t match. Try the newest one.');return false}
+    try{const {code:rc}=await hqPost('hq-recovery',{op:'new'});store('hq-two-strict',false);showRecovery(rc)}
+    catch(e){await mfa().unenroll({factorId:data.id});toast('Couldn’t make your recovery code, so two-step sign-in is still off. Please try again.');twoStepCard()}},{label:'Turn on'});
+  $('#tw_k').onclick=()=>ACT.copy('',{dataset:{text:data.totp.secret}});
 }
 async function copyCsv(k){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1388,6 +1539,9 @@ function startData(){
   db.doc('config/pickup').onSnapshot(s=>{S.pickup=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/coupons').onSnapshot(s=>{S.couponBox=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/scentFinder').onSnapshot(s=>{S.scentFinder=s.exists?s.data():null;refresh()},()=>{});
+  db.doc('config/gift').onSnapshot(s=>{S.gift=!(s.exists&&s.data().on===false);refresh()},()=>{});
+  db.doc('config/words').onSnapshot(s=>{S.words=s.exists?s.data():{};refresh()},()=>{});
+  db.collection('waiting').onSnapshot(s=>{S.waiting=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
   db.doc('config/cartEmail').onSnapshot(s=>{S.cartEmail=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
 }
@@ -1395,20 +1549,33 @@ function startData(){
 const L={mode:'in'};
 function loginMode(m){L.mode=m;$('#l_msg').textContent='';
   const t={in:['Sign in to HQ','Your stock, orders and customers.','Sign in'],first:['Set your password','First time here? Choose a password of at least 10 characters.','Set password and sign in'],
-    forgot:['Reset your password','We’ll email you a link to choose a new password.','Email me a link'],reset:['Choose a new password','At least 10 characters.','Save password']}[m];
+    forgot:['Reset your password','We’ll email you a link to choose a new password.','Email me a link'],reset:['Choose a new password','At least 10 characters.','Save password'],
+    code:['Enter your code','Open your authenticator app and type the 6 digits for HQ.','Continue'],recover:['Use your recovery code','This turns two-step sign-in off, so you can set it up on a new phone.','Use this code']}[m],step=m==='code'||m==='recover';
   $('#l_t').textContent=t[0];$('#l_s').textContent=t[1];$('#l_go').textContent=t[2];
-  $('#l_pw').hidden=m==='forgot';$('#l_pw2').hidden=!(m==='first'||m==='reset');$('#l_e').closest('label').hidden=m==='reset';
+  $('#l_cw').hidden=!step;$('#l_c').value='';$('#l_c').inputMode=m==='code'?'numeric':'text';$('#l_ct').textContent=m==='code'?'6-digit code':'Recovery code';
+  $('#l_pw').hidden=m==='forgot'||step;$('#l_pw2').hidden=!(m==='first'||m==='reset');$('#l_e').closest('label').hidden=m==='reset'||step;
   $('#l_p').autocomplete=m==='in'?'current-password':'new-password';
-  $('#l_first').textContent=m==='in'?'First time? Set your password':'Back to sign in';$('#l_forgot').hidden=m!=='in';}
-function showLogin(m){$('#login').hidden=false;$('#signout').hidden=true;loginMode(m||'in');setTimeout(()=>($('#l_e').closest('label').hidden?$('#l_p'):$('#l_e')).focus(),50)}
+  $('#l_first').textContent=m==='in'?'First time? Set your password':m==='code'?'Lost your phone?':m==='recover'?'Back':'Back to sign in';$('#l_forgot').hidden=m!=='in';}
+function showLogin(m){$('#login').hidden=false;$('#signout').hidden=true;loginMode(m||'in');setTimeout(()=>(!$('#l_cw').hidden?$('#l_c'):$('#l_e').closest('label').hidden?$('#l_p'):$('#l_e')).focus(),50)}
+/* asks for the 6-digit code first if two-step sign-in is on and this sign-in hasn't had one */
+async function gate(next){
+  if(mfa()){const {data,error}=await mfa().getAuthenticatorAssuranceLevel();if(error)throw error;
+    if(data?.nextLevel==='aal2'&&data.currentLevel!=='aal2'){L.next=next;try{const {data:ok,error:e}=await SB.rpc('is_hq_user');if(!e)store('hq-two-strict',ok===false)}catch{}showLogin('code');return}}
+  next();
+}
 let started=false;
 function signedIn(){$('#login').hidden=true;$('#signout').hidden=false;if(!started){started=true;startData()}}
-$('#l_first').onclick=()=>loginMode(L.mode==='in'?'first':'in');
+$('#l_first').onclick=()=>loginMode({in:'first',code:'recover',recover:'code'}[L.mode]||'in');
 $('#l_forgot').onclick=()=>loginMode('forgot');
 $('#signout').onclick=async()=>{await SB.auth.signOut();location.reload()};
 $('#lf').onsubmit=async e=>{e.preventDefault();const msg=t=>$('#l_msg').textContent=t;
   const email=$('#l_e').value.trim(),pw=$('#l_p').value,pw2=$('#l_p2').value;const go=$('#l_go');go.disabled=true;msg('');
   try{
+    if(L.mode==='code'){const code=$('#l_c').value.replace(/\D/g,'');if(code.length!==6){msg('Type the 6 digits from your app.');return}
+      const {data,error}=await mfa().listFactors(),f=(data?.totp||[]).find(x=>x.status==='verified');if(error||!f){msg('Something went wrong. Reload the page and sign in again.');return}
+      const r=await mfa().challengeAndVerify({factorId:f.id,code});if(r.error){msg('That code didn’t match. Try the newest one.');$('#l_c').value='';return}L.next();return}
+    if(L.mode==='recover'){try{await hqPost('hq-recovery',{op:'use',code:$('#l_c').value})}catch(err){msg(err.message);return}
+      await SB.auth.signOut({scope:'local'});loginMode('in');$('#l_s').textContent='Two-step sign-in is off. Sign in again, then set it up on your new phone in Settings.';return}
     if(L.mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(email)){msg('Type your email address.');return}
     if(L.mode==='first'||L.mode==='reset'){if(pw.length<10){msg('Use at least 10 characters.');return}if(pw!==pw2){msg('The two passwords don’t match.');return}}
     if(L.mode==='first'){const r=await fetch('/.netlify/functions/hq-signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pw})});const j=await r.json().catch(()=>({}));if(!r.ok){msg(j.error||'Something went wrong.');return}}
@@ -1416,17 +1583,17 @@ $('#lf').onsubmit=async e=>{e.preventDefault();const msg=t=>$('#l_msg').textCont
     if(L.mode==='reset'){const {error}=await SB.auth.updateUser({password:pw});if(error){msg(error.message);return}toast('Password saved');signedIn();return}
     const {error}=await SB.auth.signInWithPassword({email,password:pw});
     if(error){msg(/invalid/i.test(error.message)?'That email and password don’t match. First time here? Tap “First time? Set your password”.':error.message);return}
-    $('#l_p').value='';$('#l_p2').value='';signedIn();
+    $('#l_p').value='';$('#l_p2').value='';await gate(signedIn);
   }catch(err){msg('Couldn’t connect. Check your internet and try again.')}finally{go.disabled=false}};
 route();
 (async()=>{
   try{const r=await fetch('/.netlify/functions/hq-config');const c=await r.json();if(!r.ok)throw new Error(c.error);
     SB=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
   catch(e){banner('HQ can’t connect to its database yet ('+esc(e?.message||'error')+').');return}
-  SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){showLogin('reset');return}if(ev==='SIGNED_OUT'){started&&location.reload()}});
+  SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>gate(()=>showLogin('reset')).catch(()=>showLogin('in')),0);return}if(ev==='SIGNED_OUT'){started&&location.reload()}});
   const {data:{session}}=await SB.auth.getSession();
   if(location.hash.includes('type=recovery'))return;
-  if(session)signedIn();else showLogin('in');
+  if(session)await gate(signedIn).catch(()=>banner('HQ couldn’t check your sign-in. Reload the page to try again.'));else showLogin('in');
 })();
 }
 </script>

@@ -12,6 +12,7 @@ const CL = (() => {
     const cat = structuredClone(file), shop = p.shop || { photos: {}, products: {} };
     for (const [id, x] of Object.entries(shop.products)) if (cat.products[id]) Object.assign(cat.products[id], x);
     for (const t of cat.types) {
+      if (shop.blurbs && shop.blurbs[t.id]) t.blurb = shop.blurbs[t.id];
       const all = Object.values(cat.products).filter(p => p.type === t.id), prices = all.map(p => p.price);
       t.price = Math.min(...prices); t.from = prices.some(p => p !== t.price); t.was = !t.from && all[0].was || null;
       t.sale = all.some(p => p.was); t.out = all.every(p => p.out);
@@ -35,8 +36,24 @@ const CL = (() => {
   // The deal to show against a product type: the one with the fewest items to buy.
   // Leaves out a deal that no longer saves anything because the product is on sale for less.
   const dealsFor = (t, deals) => deals.filter(d => d.types.includes(t.id) && (d.mix || t.from || d.qty * t.price > d.price)).sort((a, b) => a.qty - b.qty);
+  // Wording, markets, ABN and contact details from HQ. Spots with nothing to say stay hidden.
+  function showWords(p) {
+    const w = p.words || {}, all = s => document.querySelectorAll(s);
+    all('[data-word]').forEach(e => { const v = w[e.dataset.word]; if (!v) return; e.textContent = v; e.hidden = false; const box = e.closest('[data-need]'); if (box) box.hidden = false; });
+    if (w.strip) { const bar = document.querySelector('.bar'); if (bar) bar.textContent = w.strip; }
+    if (w.email) all('main a[href^="mailto:"]').forEach(a => { a.href = 'mailto:' + w.email; a.textContent = w.email; });
+    if (w.instagram) all('[data-insta]').forEach(a => { a.href = 'https://www.instagram.com/' + w.instagram + '/'; a.rel = 'noopener'; if (a.dataset.insta) a.textContent = '@' + w.instagram; a.hidden = false; const box = a.closest('[data-need]'); if (box) box.hidden = false; });
+    if (p.abn) all('[data-abn]').forEach(e => { e.textContent = ' · ABN ' + p.abn; e.hidden = false; });
+    const m = document.getElementById('markets');
+    if (m && (p.markets || []).length) {
+      m.innerHTML = p.markets.map(x => { const [y, mo, d] = x.date.split('-'), when = new Date(+y, mo - 1, +d).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }), rest = [x.place, x.time].filter(Boolean).map(esc).join(' · ');
+        return `<p><b>${when}</b> · ${esc(x.name)}${rest ? ` · <span class="mute">${rest}</span>` : ''}</p>`; }).join('');
+      m.closest('[data-need]').hidden = false;
+    }
+  }
   async function showPromos() {
     const p = await promos();
+    showWords(p);
     if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
     document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup
     const bar = document.querySelector('.bar');
@@ -86,5 +103,5 @@ const CL = (() => {
   // everywhere except the live shop, where it stays hidden (see style.css).
   if (!/(^|\.)cocoandlimecandles\.com\.au$/.test(location.hostname)) document.documentElement.classList.add('preview');
   document.addEventListener('DOMContentLoaded', () => { badge(); showPromos().catch(() => {}); });
-  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); } catch {} } };
+  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); } catch {} } };
 })();

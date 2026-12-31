@@ -1,11 +1,11 @@
-// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, subtotal, saving, code}
+// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, subtotal, saving, code, gift}
 // subtotal and saving are what the customer was shown. If either no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, shortage } from '../lib/shop.mjs';
 import { livePromos, findCode } from '../lib/promos.mjs';
 import { cleanEmail } from '../lib/db.mjs';
 import { cartId } from '../lib/reminders.mjs';
-import { packItems } from '../lib/stock.mjs';
+import { packItems, timesUsed } from '../lib/stock.mjs';
 import { applyAll } from '../../site/assets/deals.js';
 
 const cents = n => String(Math.round(n * 100));
@@ -57,6 +57,7 @@ export default async (req) => {
     });
     const code = findCode(promos, body.code);
     if (body.code && !code) return json({ error: 'That coupon code has stopped working, so we’ve taken it off. Please check your new total, then press Checkout again.', changed: true, noCode: true }, 409);
+    if (code && code.limit && await timesUsed(code.code).catch(() => { throw new Error('We couldn’t check your coupon code just now. Please try again in a minute.'); }) >= code.limit) return json({ error: 'That coupon code has already been used, so we’ve taken it off. Please check your new total, then press Checkout again.', changed: true, noCode: true }, 409);
     const deal = applyAll(cart.lines.map(l => ({ ...l, name: l.typeName })), promos.deals, code);
     if (Math.round(deal.saving * 100) !== shown) return json({ error: 'Our discounts have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
     if (deal.saving > 0) {
@@ -65,6 +66,8 @@ export default async (req) => {
       if (deals) f.set('metadata[deals]', deals);
       if (deal.code) f.set('metadata[coupon]', deal.code);
     }
+    const gift = String(body.gift || '').replace(/\s+/g, ' ').trim().slice(0, 250);
+    if (gift && promos.gift !== false) f.set('metadata[gift]', gift);   // shown on HQ's packing screen
     let ship = { name: 'Local pickup (free, by arrangement)', price: 0 };
     f.set('metadata[delivery]', pickup ? 'pickup' : 'ship');
     if (!pickup) {

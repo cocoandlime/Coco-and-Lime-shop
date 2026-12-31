@@ -8,8 +8,7 @@
 <meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -41,6 +40,9 @@
 <div id="opts" style="display:grid;gap:8px"></div>
 <p class="err small" id="qerr" role="alert"></p>
 </div>
+<details id="giftbox" class="giftbox" hidden><summary>Add a gift note (free)</summary>
+<label for="gift" class="small mute" style="font-weight:400;margin-top:8px">We’ll put your message in the parcel.</label>
+<textarea id="gift" maxlength="250" rows="3"></textarea><p class="small mute" id="giftn" style="margin:4px 0 0"></p></details>
 <form id="codebox" class="code" hidden>
 <label style="flex:0 1 220px">Coupon code<input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <button class="btn ghost" id="usecode">Apply</button>
@@ -54,17 +56,17 @@
 </div>
 <p class="err" id="cerr" role="alert"></p>
 <button class="btn" id="go" style="margin-top:12px;width:100%;min-height:56px;font-size:18px" hidden>Checkout</button>
-<p class="small mute" style="text-align:center">Secure payment by Stripe. Prices include GST where applicable.</p>
+<p class="small mute" style="text-align:center">Secure payment by Stripe. Prices include GST where applicable. <a href="returns.html">Returns</a> · <a href="privacy.html">Privacy</a></p>
 </section>
 </main>
 <footer class="site">
 <div class="wrap cols">
 <div><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a></div>
-<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="info.html#contact">Contact us</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a data-insta hidden>Instagram</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
 </div>
-<div class="wrap legal">© Coco and Lime · ABN [your ABN] · Prices in AUD and include GST where applicable</div>
+<div class="wrap legal">© Coco and Lime<span data-abn hidden></span> · Prices in AUD and include GST where applicable</div>
 </footer>
 <script src="assets/app.js"></script>
 <script>{
@@ -72,6 +74,7 @@
 const $ = id => document.getElementById(id);
 let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '';
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
+let gifts = false;   // whether the cart takes a gift note
 let coupon = null, coupons = false, codeErr = '';   // the coupon code in use, whether the cart has a box for one, and why the last one failed
 let deals = [], applyAll = null;   // live deals from HQ and the function that works out the saving
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
@@ -81,7 +84,7 @@ function draw() {
   const ls = lines();
   if (!ls.length) {
     $('lines').innerHTML = '<p class="mute">Your cart is empty.</p><a class="btn" href="index.html#shop">Shop the range</a>';
-    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; $('nudge').hidden = true; $('remind').hidden = true; $('codebox').hidden = true; return;
+    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; $('nudge').hidden = true; $('remind').hidden = true; $('codebox').hidden = true; $('giftbox').hidden = true; return;
   }
   $('lines').innerHTML = ls.map(l => { const p = cat.products[l.id], t = cat.types.find(t => t.id === p.type); return `
     <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6e6">
@@ -97,6 +100,7 @@ function draw() {
   $('opts').innerHTML = pickup ? '' : options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
   const deal = dealsOn(ls), goods = sub - deal.saving;
+  $('giftbox').hidden = !gifts;
   $('codebox').hidden = !coupons; $('nocode').hidden = !coupon; $('usecode').hidden = !!coupon; $('code').readOnly = !!coupon;
   if (coupon) $('code').value = coupon.code;
   $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
@@ -116,7 +120,7 @@ async function loadDeals(fresh) {
   const p = await CL.promos();
   if (p.deals.length || p.coupons) applyAll = (await import('./assets/deals.js')).applyAll;
   if (!fresh) cat = await CL.load();
-  deals = p.deals; remind = !!p.remind; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; coupons = !!p.coupons; if (!coupons) setCode(null); draw();
+  deals = p.deals; remind = !!p.remind; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; gifts = !!p.gift; coupons = !!p.coupons; if (!coupons) setCode(null); draw();
   let kept = ''; try { kept = sessionStorage.getItem('cocolime-code') || ''; } catch {}
   if (coupons && kept) await useCode(kept, true);
 }
@@ -193,6 +197,9 @@ CL.load().then(c => {
   $('remind').addEventListener('change', () => saveCart(lines()));
   $('m-ship').onclick = () => { method = 'ship'; draw(); };
   $('m-pick').onclick = () => { method = 'pickup'; $('qerr').textContent = ''; draw(); };
+  const giftText = () => { $('giftn').textContent = $('gift').value ? 250 - $('gift').value.length + ' characters left' : ''; try { sessionStorage.setItem('cocolime-gift', $('gift').value); } catch {} };
+  try { $('gift').value = sessionStorage.getItem('cocolime-gift') || ''; $('giftbox').open = !!$('gift').value; } catch {} giftText();
+  $('gift').oninput = giftText;
   $('getq').onclick = getQuote;
   $('codebox').onsubmit = async e => { e.preventDefault(); if (coupon) return;
     const typed = $('code').value.trim(); if (!typed) { codeErr = 'Type your code first.'; draw(); return; }
@@ -202,7 +209,7 @@ CL.load().then(c => {
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', gift: gifts ? $('gift').value : '', email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
     catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); draw(); }
   };
 });

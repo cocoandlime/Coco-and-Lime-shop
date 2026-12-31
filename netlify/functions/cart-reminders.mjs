@@ -1,6 +1,9 @@
-// Runs every hour on the live site. Emails people whose cart has sat unfinished, once each.
+// Runs every hour on the live site. Emails people whose cart has sat unfinished, once each, then anyone
+// waiting for a sold-out product that's back, then any order whose confirmation hasn't gone out.
 import { configured } from '../lib/hq.mjs';
 import { getDocs, getDoc, putDoc, deleteDoc } from '../lib/db.mjs';
+import { tellWaiting } from '../lib/waiting.mjs';
+import { mailMissed } from '../lib/orders-mail.mjs';
 import { DEFAULTS, canSend, cartId, sendReminder } from '../lib/reminders.mjs';
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
@@ -47,5 +50,8 @@ export async function run(now = Date.now()) {
   }
   return { sent };
 }
-export default async () => { try { console.log(JSON.stringify(await run())); } catch (e) { console.error('Cart reminders skipped:', e.message); } };
+export default async () => { try { console.log(JSON.stringify(await run())); } catch (e) { console.error('Cart reminders skipped:', e.message); }
+  try { if (configured()) console.log('Back in stock', JSON.stringify(await tellWaiting())); } catch (e) { console.error('Back in stock emails skipped:', e.message); }
+  try { if (configured()) await mailMissed(); } catch (e) { console.error('Order emails skipped:', e.message); }
+};
 export const config = { schedule: '@hourly' };

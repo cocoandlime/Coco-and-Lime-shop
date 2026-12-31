@@ -15,6 +15,15 @@ export function packItems(lines) {
 }
 export const unpackItems = meta => Object.keys(meta || {}).filter(k => /^items\d*$/.test(k)).flatMap(k => meta[k].split(',')).map(x => { const i = x.lastIndexOf(':'); return { id: x.slice(0, i), qty: Number(x.slice(i + 1)) || 0 }; });
 
+// How many paid orders used a coupon code, counting any HQ hasn't imported yet. Throws if it can't tell.
+export async function timesUsed(code) {
+  const q = await fetch(`${URL_()}/rest/v1/docs?select=stripeId:data->>stripeId,status:data->>status&collection=eq.orders&data->>coupon=eq.${code}`, { headers: secretHeaders(), signal: AbortSignal.timeout(4000) });
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions?status=complete&limit=100', { headers: { Authorization: 'Bearer ' + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(4000) });
+  if (!q.ok || !r.ok) throw new Error('uses');
+  const rows = await q.json(), known = new Set(rows.map(x => x.stripeId));
+  return rows.filter(x => x.status !== 'Cancelled').length + ((await r.json()).data || []).filter(s => s.payment_status === 'paid' && s.metadata && s.metadata.coupon === code && !known.has(s.id)).length;
+}
+
 // { product id: how many }. If Stripe or the database can't be reached, nothing is held back.
 export async function unimported() {
   const key = process.env.STRIPE_SECRET_KEY, sold = {};

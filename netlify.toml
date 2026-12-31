@@ -7,11 +7,23 @@
 
 # Settings to add in Netlify (Site configuration > Environment variables):
 #   STRIPE_SECRET_KEY  your Stripe secret key (starts sk_live_ or sk_test_)
-#   RESEND_API_KEY     sending key for unfinished-cart emails (resend.com)
+#   RESEND_API_KEY     sending key for all the shop's emails (resend.com)
 #   MAIL_FROM          optional: who those emails come from
 #   SUPABASE_URL              HQ database address
 #   SUPABASE_PUBLISHABLE_KEY  HQ database public key
 #   SUPABASE_SECRET_KEY       HQ database secret key (server only)
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
   for = "/hq/*"
@@ -19,3 +31,8 @@
     X-Robots-Tag = "noindex, nofollow"
     X-Frame-Options = "DENY"
     Referrer-Policy = "same-origin"
+
+[[headers]]
+  for = "/hq/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

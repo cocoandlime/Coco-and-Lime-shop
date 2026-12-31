@@ -1,3 +1,5 @@
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
+@font-face{font-family:Jost;font-weight:100 900;font-display:swap;src:url(fonts/jost.woff2) format('woff2')}
 :root{--ink:#111;--mute:#5e5e5e;--line:#e6e6e6;--soft:#f4f4f4;--max:1240px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -102,3 +104,8 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 .no-finder a[href^="scent-finder.html"],.no-finder [data-finder]{display:none!important}
 .code{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:24px}
 html:not(.no-finder) [data-nofinder]{display:none}
+.linkbtn+.linkbtn{margin-left:8px}
+[data-word=story]{white-space:pre-line}
+.backform{display:grid;gap:10px}.backform>div{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.giftbox{border:1px solid #e0e0e0;border-radius:14px;padding:14px 16px;margin-top:24px}.giftbox summary{font-weight:600;cursor:pointer;min-height:28px}.giftbox textarea{min-height:90px;margin-top:4px}
+#markets p{padding:18px 0;border-bottom:1px solid #d4d4d4;margin:0}#markets p:last-child{border:0}

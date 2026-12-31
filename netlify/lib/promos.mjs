@@ -1,7 +1,8 @@
 // Reads the deals and banners Tara sets up in HQ. Only clean, known fields get out to the shop.
 import catalogue from '../../site/assets/products.json';
-import { statusOf, bannerFor, priceNow, codeText } from '../../site/assets/deals.js';
+import { statusOf, bannerFor, priceNow, codeText, perthToday } from '../../site/assets/deals.js';
 import { canSend } from './reminders.mjs';
+import { cleanEmail } from './db.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
 
@@ -23,18 +24,37 @@ export function cleanBanner(id, b) {
 }
 export function cleanCoupon(id, c) {
   const x = { id, code: codeText(c.code), kind: c.kind === 'amount' ? 'amount' : 'percent', value: Math.round(+c.value * 100) / 100, min: Math.max(0, Math.round(+c.min * 100) / 100 || 0),
-    stack: !!c.stack, on: !!c.on, start: day(c.start), end: day(c.end) };
+    limit: Math.max(0, Math.floor(+c.limit) || 0), stack: !!c.stack, on: !!c.on, start: day(c.start), end: day(c.end) };
   return x.code.length >= 3 && x.value > 0 && (x.kind === 'amount' || x.value <= 90) ? x : null;
 }
 // The live coupon for what a shopper typed, or null. Always null while the coupon box is hidden.
 export const findCode = (promos, typed) => promos.coupons && codeText(typed) && promos.codes.find(c => c.code === codeText(typed)) || null;
 
+// The wording Tara changes in HQ > Website wording. Anything blank is left out, and the page keeps its own words or hides that spot.
+const WORDS = { strip: 140, heading: 90, intro: 300, posting: 300, story: 2500 };
+export function cleanWords(w) {
+  const x = Object.fromEntries(Object.entries(WORDS).map(([k, max]) => [k, text(w[k], max)])), insta = text(w.instagram, 60).replace(/^.*instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
+  if (/^[\w.]{1,30}$/.test(insta)) x.instagram = insta;
+  x.email = cleanEmail(w.email);
+  return Object.fromEntries(Object.entries(x).filter(([, v]) => v));
+}
+// Markets still to come, soonest first
+export const cleanMarkets = (rows, now) => rows.map(m => ({ date: day(m.date), name: text(m.name, 80), place: text(m.place, 80), time: text(m.time, 40) }))
+  .filter(m => m.date >= now && m.name).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+// An ABN only shows if its check digits add up, so a typo never reaches the website
+export function cleanAbn(v) {
+  const d = String(v ?? '').replace(/\D/g, '');
+  if (d.length !== 11 || [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19].reduce((a, w, i) => a + w * (d[i] - (i ? 0 : 1)), 0) % 89) return '';
+  return d.replace(/^(..)(...)(...)(...)$/, '$1 $2 $3 $4');
+}
+
 // Prices, photos and stock from HQ, for the products that differ from products.json:
-// { photos:{type id: photo id}, products:{id:{price, was, out, left}} }
+// { photos:{type id: photo id}, blurbs:{type id: description}, products:{id:{price, was, out, left}} }
 // Sold out only counts once Tara has counted that product in HQ. left is only given when it's low.
 export function shopFrom(rows, sold = {}) {
   const of = c => Object.fromEntries(rows.filter(x => x.collection === c).map(x => [x.id, x.data || {}])), set = of('shop'), hq = of('products');
-  const shop = { photos: {}, products: {} };
+  const shop = { photos: {}, blurbs: {}, products: {} };
+  for (const t of typeIds) if (text((set[t] || {}).blurb, 400)) shop.blurbs[t] = text(set[t].blurb, 400);
   for (const t of typeIds) if (/^[a-z0-9]{6,40}$/.test((set[t] || {}).photo || '')) shop.photos[t] = set[t].photo;
   for (const [id, p] of Object.entries(catalogue.products)) {
     const { price, was } = priceNow(set[p.type], p.scent, p.price), h = hq[id], x = {};
@@ -50,15 +70,18 @@ export function shopFrom(rows, sold = {}) {
 }
 
 // What's live right now: { deals, bar, home, remind, pickup, finder, coupons, codes, shop }. codes are the live coupons: never send them to the shop.
-// finder: whether the scent finder shows. coupons: whether the cart has a coupon box. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
+// finder: whether the scent finder shows. coupons: whether the cart has a coupon box.
+// words, markets, abn: from HQ. gift: whether the cart takes a gift note. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], shop: { photos: {}, products: {} } };
-  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], words: {}, markets: [], abn: '', gift: true, notify: false, shop: { photos: {}, products: {} } };
+  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
   const finder = (conf('scentFinder') || {}).on !== false, coupons = !!(conf('coupons') || {}).on;
   const banners = pick('banners', cleanBanner).map(b => !finder && b.link === 'scent-finder.html' ? { ...b, link: 'index.html#shop', button: '' } : b);   // never a button to a hidden page
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
+  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons,
+    words: cleanWords(conf('words') || {}), markets: cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday()), abn: cleanAbn((conf('settings') || {}).abn),
+    gift: (conf('gift') || {}).on !== false, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
 }
