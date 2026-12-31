@@ -41,6 +41,12 @@
 <div id="opts" style="display:grid;gap:8px"></div>
 <p class="err small" id="qerr" role="alert"></p>
 </div>
+<form id="codebox" class="code" hidden>
+<label style="flex:0 1 220px">Coupon code<input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<button class="btn ghost" id="usecode">Apply</button>
+<button class="linkbtn" type="button" id="nocode" hidden>Remove code</button>
+<p class="small" id="codemsg" role="status" style="margin:0;flex-basis:100%"></p>
+</form>
 <div id="sum" style="margin-top:24px;border-top:1px solid #e6e6e6;padding-top:18px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;font-size:17px"></div>
 <div id="remind" class="remind" hidden>
 <label style="max-width:420px">Email (optional)<input type="email" id="remail" autocomplete="email" maxlength="200"></label>
@@ -66,7 +72,8 @@
 const $ = id => document.getElementById(id);
 let cat, canPickup = false, method = 'ship', options = [], service = '', quotedFor = '';
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
-let deals = [], applyDeals = null;   // live deals from HQ and the function that works out the saving
+let coupon = null, coupons = false, codeErr = '';   // the coupon code in use, whether the cart has a box for one, and why the last one failed
+let deals = [], applyAll = null;   // live deals from HQ and the function that works out the saving
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
 const lines = () => CL.read().filter(l => cat.products[l.id]);
 const short = l => { const p = cat.products[l.id]; return p.out ? `Sold out. <button type="button" class="linkbtn" data-r="${l.id}">Remove</button>` : p.left && l.qty > p.left ? `Only ${p.left} left` : ''; };
@@ -74,7 +81,7 @@ function draw() {
   const ls = lines();
   if (!ls.length) {
     $('lines').innerHTML = '<p class="mute">Your cart is empty.</p><a class="btn" href="index.html#shop">Shop the range</a>';
-    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; $('nudge').hidden = true; $('remind').hidden = true; return;
+    $('deliver').hidden = true; $('go').hidden = true; $('sum').innerHTML = ''; $('nudge').hidden = true; $('remind').hidden = true; $('codebox').hidden = true; return;
   }
   $('lines').innerHTML = ls.map(l => { const p = cat.products[l.id], t = cat.types.find(t => t.id === p.type); return `
     <div style="display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e6e6e6">
@@ -90,6 +97,9 @@ function draw() {
   $('opts').innerHTML = pickup ? '' : options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${CL.money(o.price)}</b></label>`).join('');
   const sub = ls.reduce((a, l) => a + cat.products[l.id].price * l.qty, 0);
   const deal = dealsOn(ls), goods = sub - deal.saving;
+  $('codebox').hidden = !coupons; $('nocode').hidden = !coupon; $('usecode').hidden = !!coupon; $('code').readOnly = !!coupon;
+  if (coupon) $('code').value = coupon.code;
+  $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
   const sel = options.find(o => o.code === service);
   const ship = pickup ? 0 : sel ? sel.price : null;
   $('sum').innerHTML = `<span>Subtotal</span><span>${CL.money(sub)}</span>${deal.applied.map(a => `<span>${CL.esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('')}<span>${pickup ? 'Pickup' : 'Shipping'}</span><span>${ship === null ? '<span class="mute">enter postcode</span>' : CL.money(ship)}</span><b style="font-size:22px">Total</b><b style="font-size:22px">${ship === null ? '–' : CL.money(goods + ship)}</b><span class="mute small">Points you’ll earn</span><span class="small">${Math.floor(goods)}</span>`;
@@ -98,15 +108,25 @@ function draw() {
 }
 // The deal saving for this cart: { saving, applied:[{label, saving}] }
 function dealsOn(ls) {
-  if (!applyDeals || !deals.length) return { saving: 0, applied: [] };
-  return applyDeals(ls.map(l => { const p = cat.products[l.id]; return { type: p.type, name: cat.types.find(t => t.id === p.type).name, price: p.price, qty: l.qty }; }), deals);
+  if (!applyAll || !deals.length && !coupon) return { saving: 0, applied: [] };
+  return applyAll(ls.map(l => { const p = cat.products[l.id]; return { type: p.type, name: cat.types.find(t => t.id === p.type).name, price: p.price, was: p.was, qty: l.qty }; }), deals, coupon);
 }
 async function loadDeals(fresh) {
   if (fresh) cat = await CL.load(true);
   const p = await CL.promos();
-  if (p.deals.length) applyDeals = (await import('./assets/deals.js')).applyDeals;
+  if (p.deals.length || p.coupons) applyAll = (await import('./assets/deals.js')).applyAll;
   if (!fresh) cat = await CL.load();
-  deals = p.deals; remind = !!p.remind; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; draw();
+  deals = p.deals; remind = !!p.remind; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; coupons = !!p.coupons; if (!coupons) setCode(null); draw();
+  let kept = ''; try { kept = sessionStorage.getItem('cocolime-code') || ''; } catch {}
+  if (coupons && kept) await useCode(kept, true);
+}
+// The code is kept while the tab is open, so it's still there if the shopper comes back from Stripe
+function setCode(c) { coupon = c; try { c ? sessionStorage.setItem('cocolime-code', c.code) : sessionStorage.removeItem('cocolime-code'); } catch {} }
+async function useCode(typed, quiet) {
+  codeErr = '';
+  try { setCode((await api('coupon', { code: typed })).coupon); }
+  catch (e) { setCode(null); codeErr = quiet ? '' : e.message; }
+  draw();
 }
 // Remember the cart for one reminder email, but only while the box is ticked
 function saveCart(ls) {
@@ -127,7 +147,7 @@ async function api(name, body) {
   try { r = await fetch('/.netlify/functions/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
   catch { throw new Error('Checkout isn’t switched on yet. This is a preview of the shop.'); }
   const d = await r.json().catch(() => ({ error: 'Checkout isn’t switched on yet. This is a preview of the shop.' }));
-  if (!r.ok || d.error) throw Object.assign(new Error(d.error || 'Something went wrong.'), { changed: d.changed });
+  if (!r.ok || d.error) throw Object.assign(new Error(d.error || 'Something went wrong.'), { changed: d.changed, noCode: d.noCode });
   return d;
 }
 // "Add one more": ask the server what else fits in the same box, then offer it.
@@ -174,12 +194,16 @@ CL.load().then(c => {
   $('m-ship').onclick = () => { method = 'ship'; draw(); };
   $('m-pick').onclick = () => { method = 'pickup'; $('qerr').textContent = ''; draw(); };
   $('getq').onclick = getQuote;
+  $('codebox').onsubmit = async e => { e.preventDefault(); if (coupon) return;
+    const typed = $('code').value.trim(); if (!typed) { codeErr = 'Type your code first.'; draw(); return; }
+    $('usecode').disabled = true; await useCode(typed); $('usecode').disabled = false; };
+  $('nocode').onclick = () => { setCode(null); codeErr = ''; $('code').value = ''; draw(); $('code').focus(); };
   $('pc').onkeydown = e => { if (e.key === 'Enter') getQuote(); };
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
     $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
-    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.changed) await loadDeals(true).catch(() => {}); draw(); }
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode: $('pc').value.trim(), service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); draw(); }
   };
 });
 

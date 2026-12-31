@@ -1,22 +1,22 @@
-// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, subtotal, saving}
+// POST {items:[{id, qty}], delivery:'pickup'|'ship', postcode, service, subtotal, saving, code}
 // subtotal and saving are what the customer was shown. If either no longer matches, they're asked to check again.
 // Re-prices everything here, then opens a Stripe Checkout page and returns its url.
 import { json, priceCart, quote, shortage } from '../lib/shop.mjs';
-import { livePromos } from '../lib/promos.mjs';
+import { livePromos, findCode } from '../lib/promos.mjs';
 import { cleanEmail } from '../lib/db.mjs';
 import { cartId } from '../lib/reminders.mjs';
 import { packItems } from '../lib/stock.mjs';
-import { applyDeals } from '../../site/assets/deals.js';
+import { applyAll } from '../../site/assets/deals.js';
 
 const cents = n => String(Math.round(n * 100));
 
 // A Stripe coupon for this amount off. The same coupon is reused for every order with the same saving.
-async function couponFor(amount, secret) {
-  const id = 'website-deal-' + cents(amount);
+async function couponFor(amount, code, secret) {
+  const id = (code ? 'website-code-' + code + '-' : 'website-deal-') + cents(amount);
   const r = await fetch('https://api.stripe.com/v1/coupons', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + secret, 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ id, amount_off: cents(amount), currency: 'aud', duration: 'once', name: 'Deal savings' })
+    body: new URLSearchParams({ id, amount_off: cents(amount), currency: 'aud', duration: 'once', name: code ? 'Code ' + code : 'Deal savings' })
   });
   if (r.ok) return id;
   const s = await r.json().catch(() => ({}));
@@ -31,8 +31,8 @@ export default async (req) => {
   try {
     const body = await req.json();
     const shown = Math.round((Number(body.saving) || 0) * 100);
-    let promos = { deals: [], shop: { products: {} } };
-    try { promos = await livePromos(); } catch { if (shown) throw new Error('We couldn’t confirm your deal just now. Please try again in a minute.'); }
+    let promos = { deals: [], codes: [], shop: { products: {} } };
+    try { promos = await livePromos(); } catch { if (shown || body.code) throw new Error('We couldn’t confirm your discount just now. Please try again in a minute.'); }
     const live = promos.shop.products, cart = priceCart(body.items, live), short = shortage(cart.lines, live);
     const pickup = body.delivery === 'pickup';
     if (pickup && !promos.pickup) return json({ error: 'Local pickup isn’t available right now. Please enter your postcode for a shipping price.', changed: true }, 409);
@@ -55,11 +55,15 @@ export default async (req) => {
       f.set(`line_items[${i}][price_data][product_data][name]`, l.name);
       f.set(`line_items[${i}][price_data][product_data][metadata][hq_id]`, l.id);
     });
-    const deal = applyDeals(cart.lines.map(l => ({ ...l, name: l.typeName })), promos.deals);
-    if (Math.round(deal.saving * 100) !== shown) return json({ error: 'Our deals have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
+    const code = findCode(promos, body.code);
+    if (body.code && !code) return json({ error: 'That coupon code has stopped working, so we’ve taken it off. Please check your new total, then press Checkout again.', changed: true, noCode: true }, 409);
+    const deal = applyAll(cart.lines.map(l => ({ ...l, name: l.typeName })), promos.deals, code);
+    if (Math.round(deal.saving * 100) !== shown) return json({ error: 'Our discounts have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
     if (deal.saving > 0) {
-      f.set('discounts[0][coupon]', await couponFor(deal.saving, secret));
-      f.set('metadata[deals]', deal.applied.map(a => a.label).join('; ').slice(0, 490));
+      f.set('discounts[0][coupon]', await couponFor(deal.saving, deal.code, secret));
+      const deals = deal.applied.filter(a => a.label !== 'Code ' + deal.code).map(a => a.label).join('; ').slice(0, 490);
+      if (deals) f.set('metadata[deals]', deals);
+      if (deal.code) f.set('metadata[coupon]', deal.code);
     }
     let ship = { name: 'Local pickup (free, by arrangement)', price: 0 };
     f.set('metadata[delivery]', pickup ? 'pickup' : 'ship');

@@ -52,8 +52,13 @@
 <script>{
 
 const $ = id => document.getElementById(id);
-Promise.all([CL.load(), fetch('assets/scents.json').then(r => r.json())]).then(([cat, data]) => {
-  const { questions, scents } = data;
+Promise.all([CL.load(), fetch('/.netlify/functions/finder').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('assets/scents.json').then(r => r.json()))]).then(([cat, data]) => {
+  const { questions } = data, scents = data.scents.filter(s => !s.skip);
+  if (data.on === false) {   // hidden in HQ, but someone followed an old link
+    document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
+    $('quiz').innerHTML = `<h1 style="font-size:clamp(36px,6vw,46px)">The scent finder is taking a break</h1><p class="mute" style="margin:12px 0 24px">Here are all our fragrances instead.</p><a class="btn" href="index.html#fragrances">See our fragrances</a>`;
+    return;
+  }
   let at = 0, picked = [];
   const guess = s => s.check ? ' <span class="tbc small">Guessed description: please check</span>' : '';
   function ask(focus) {
@@ -74,7 +79,7 @@ Promise.all([CL.load(), fetch('assets/scents.json').then(r => r.json())]).then((
       <p style="font-size:19px;max-width:560px;margin:16px 0 0">${CL.esc(best.about)}${guess(best)}</p>
       <h2 style="font-size:26px;margin:40px 0 18px">Choose how you’d like it</h2>
       <div class="grid picks">${cat.types.map(t => `<a class="card" href="${link(t, best)}"><img src="${t.src}" alt="" style="object-position:${t.pos}"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.price(Object.values(cat.products).find(p => p.type === t.id && p.scent === best.name) || t)}</b></div></a>`).join('')}</div>
-      <div class="notice" style="margin-top:36px;padding:22px"><b>You might also love ${CL.esc(next.name)}</b><p class="mute" style="margin:6px 0 12px">${CL.esc(next.about)}${guess(next)}</p><a href="${link(cat.types[0], next)}">See ${CL.esc(next.name)}</a></div>
+      ${next ? `<div class="notice" style="margin-top:36px;padding:22px"><b>You might also love ${CL.esc(next.name)}</b><p class="mute" style="margin:6px 0 12px">${CL.esc(next.about)}${guess(next)}</p><a href="${link(cat.types[0], next)}">See ${CL.esc(next.name)}</a></div>` : ''}
       <button type="button" class="pill" id="again" style="margin-top:24px">Start again</button>`;
     $('again').onclick = () => { at = 0; picked = []; ask(true); };
     CL.showPromos().catch(() => {});

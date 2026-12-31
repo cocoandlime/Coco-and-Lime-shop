@@ -78,6 +78,30 @@ export function applyDeals(lines, deals) {
   return { saving: saving / 100, applied };
 }
 
+// Coupon codes. A code is { id, code, kind:'percent'|'amount', value, min, stack, start, end, on }.
+// A code never adds to a sale price or a deal unless stack is on. Without it, the code only counts items at
+// full price, and the shopper gets the code or the deals, whichever saves more. With it, the code comes off
+// what's left after sales and deals.
+export const codeText = v => String(v ?? '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+export const codeLabel = c => c.kind === 'amount' ? dollars(c.value) + ' off' : +c.value + '% off';
+
+// The cart's whole saving with the deals and one code: { saving, applied, note }. note tells the shopper what
+// happened if the code didn't simply add on. lines are as for applyDeals, plus was if the item is on sale.
+export function applyAll(lines, deals, c) {
+  const deal = applyDeals(lines, deals);
+  if (!c) return deal;
+  const cents = n => Math.round(n * 100), sum = ls => ls.reduce((a, l) => a + cents(l.price) * l.qty, 0);
+  const all = sum(lines), got = cents(deal.saving), min = cents(+c.min || 0);
+  if (all < min) return { ...deal, note: `${c.code} works when you spend ${dollars(min / 100)} or more. You’re ${dollars((min - all) / 100)} away.` };
+  const base = c.stack ? all - got : sum(lines.filter(l => !l.was)), left = all - (c.stack ? got : 0);
+  if (base <= 0) return { ...deal, note: `${c.code} only works on full-price items.` };
+  const off = Math.max(0, Math.min(c.kind === 'amount' ? cents(c.value) : Math.round(base * c.value / 100), base, left - 100));   // always leaves at least $1 to pay
+  const mine = { id: c.id, label: 'Code ' + c.code, saving: off / 100 };
+  if (c.stack) return { saving: (got + off) / 100, applied: off ? [...deal.applied, mine] : deal.applied, code: off ? c.code : '' };
+  if (off <= got) return { ...deal, note: `Your deal already saves you ${off === got ? 'as much as' : 'more than'} ${c.code}, so we’ve kept the deal.` };
+  return { saving: off / 100, applied: [mine], code: c.code, note: got ? `${c.code} saves you more than the deal, so we’ve used that instead.` : base < all ? `${c.code} is only off your full-price items.` : '' };
+}
+
 // Use an offer once, taking the dearest items in its pool. Returns the saving, or 0 if it can't be used.
 function take(o, left, kinds) {
   let need = o.d.qty, normal = 0;

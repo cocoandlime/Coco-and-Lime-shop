@@ -36,6 +36,18 @@ database (`docs` collections `deals` and `banners`). `netlify/functions/promos.m
 the live ones, `site/assets/deals.js` holds the rules, and checkout works the saving out again
 itself before adding it as a Stripe coupon.
 
+Coupon codes are in `coupons`. The box in the cart only shows, and codes only work, while
+`config/coupons` has `on`. Codes are never sent to the shop in `promos.mjs`: the cart checks a typed
+code with `coupon.mjs`, and checkout checks it again.
+
+`config/scentFinder` holds the scent finder's on/off switch and Tara's edits, which
+`site/assets/finder.js` lays over `site/assets/scents.json`.
+
+## Supplier invoices
+
+HQ keeps these in `bills` (details) and `billfiles` (each photo or PDF). They're read straight from the
+database by signed-in HQ users only. Never add a public function that serves them.
+
 ## Unfinished cart emails
 
 `cart-reminders.mjs` runs hourly on the live site and emails people who ticked the box in the cart,

@@ -1,9 +1,9 @@
-// GET -> {deals, bar, home, remind, pickup, shop}: the deals, banners, prices, photos and stock that are live now. Cached for a minute.
+// GET -> {deals, bar, home, remind, pickup, finder, coupons, shop}: the deals, banners, prices, photos and stock that are live now. Cached for a minute.
 import { livePromos } from '../lib/promos.mjs';
 
 export default async () => {
   let body = { deals: [], bar: null, home: null }, ok = true;
-  try { body = await livePromos(); } catch { ok = false; }
+  try { const { codes, ...open } = await livePromos(); body = open; } catch { ok = false; }
   return new Response(JSON.stringify(body), { headers: {
     'content-type': 'application/json',
     'cache-control': ok ? 'public, max-age=30' : 'no-store',

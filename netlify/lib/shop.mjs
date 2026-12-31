@@ -21,7 +21,7 @@ export function priceCart(items, live = {}) {
     const qty = Math.floor(Number(it && it.qty));
     if (!p || !(qty > 0) || qty > 500) continue;
     const t = typeById[p.type];
-    lines.push({ id: it.id, type: t.id, typeName: t.name, name: p.name, price: (live[it.id] || {}).price || p.price, qty, grams: t.weight, dims: t.dims || [15, 15, 15] });
+    lines.push({ id: it.id, type: t.id, typeName: t.name, name: p.name, price: (live[it.id] || {}).price || p.price, was: (live[it.id] || {}).was || null, qty, grams: t.weight, dims: t.dims || [15, 15, 15] });
   }
   if (!lines.length) throw new Error('Your cart is empty.');
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);

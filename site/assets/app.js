@@ -24,6 +24,9 @@ const CL = (() => {
   const price = x => `${x.from ? 'From ' : ''}${money(x.price)}${x.was ? ` <s class="was"><span class="sr">Usually </span>${money(x.was)}</s>` : ''}`;
   // Live deals and banners from HQ. Resolves to none if they can't be reached.
   const none = { deals: [], bar: null, home: null };
+  // The scent finder can be hidden in HQ. The last answer is remembered, so its links don't flash up on the next page.
+  const FINDER = 'cocolime-no-finder', noFinder = off => document.documentElement.classList.toggle('no-finder', off);
+  try { noFinder(localStorage.getItem(FINDER) === '1'); } catch {}
   let promoLoad = null;
   function promos(fresh) {
     if (!promoLoad || fresh) promoLoad = fetch('/.netlify/functions/promos' + (fresh ? '?t=' + Date.now() : '')).then(r => r.ok ? r.json() : none).catch(() => none);
@@ -34,6 +37,7 @@ const CL = (() => {
   const dealsFor = (t, deals) => deals.filter(d => d.types.includes(t.id) && (d.mix || t.from || d.qty * t.price > d.price)).sort((a, b) => a.qty - b.qty);
   async function showPromos() {
     const p = await promos();
+    if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
     document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup
     const bar = document.querySelector('.bar');
     if (p.bar && bar) bar.innerHTML = esc(p.bar.title) + (p.bar.link ? ` <a href="${esc(p.bar.link)}">${esc(p.bar.button || 'Shop now')}</a>` : '');
@@ -82,5 +86,5 @@ const CL = (() => {
   // everywhere except the live shop, where it stays hidden (see style.css).
   if (!/(^|\.)cocoandlimecandles\.com\.au$/.test(location.hostname)) document.documentElement.classList.add('preview');
   document.addEventListener('DOMContentLoaded', () => { badge(); showPromos().catch(() => {}); });
-  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => write([]) };
+  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); } catch {} } };
 })();

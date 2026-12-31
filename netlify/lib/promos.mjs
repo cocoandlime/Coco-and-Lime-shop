@@ -1,6 +1,6 @@
 // Reads the deals and banners Tara sets up in HQ. Only clean, known fields get out to the shop.
 import catalogue from '../../site/assets/products.json';
-import { statusOf, bannerFor, priceNow } from '../../site/assets/deals.js';
+import { statusOf, bannerFor, priceNow, codeText } from '../../site/assets/deals.js';
 import { canSend } from './reminders.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
@@ -21,6 +21,13 @@ export function cleanBanner(id, b) {
     link: LINKS.includes(b.link) ? b.link : '', img: images.includes(b.img) ? b.img : '', on: !!b.on, start: day(b.start), end: day(b.end), created: +b.created || 0 };
   return x.title ? x : null;
 }
+export function cleanCoupon(id, c) {
+  const x = { id, code: codeText(c.code), kind: c.kind === 'amount' ? 'amount' : 'percent', value: Math.round(+c.value * 100) / 100, min: Math.max(0, Math.round(+c.min * 100) / 100 || 0),
+    stack: !!c.stack, on: !!c.on, start: day(c.start), end: day(c.end) };
+  return x.code.length >= 3 && x.value > 0 && (x.kind === 'amount' || x.value <= 90) ? x : null;
+}
+// The live coupon for what a shopper typed, or null. Always null while the coupon box is hidden.
+export const findCode = (promos, typed) => promos.coupons && codeText(typed) && promos.codes.find(c => c.code === codeText(typed)) || null;
 
 // Prices, photos and stock from HQ, for the products that differ from products.json:
 // { photos:{type id: photo id}, products:{id:{price, was, out, left}} }
@@ -42,14 +49,16 @@ export function shopFrom(rows, sold = {}) {
   return shop;
 }
 
-// What's live right now: { deals, bar, home, remind, pickup, shop }. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
+// What's live right now: { deals, bar, home, remind, pickup, finder, coupons, codes, shop }. codes are the live coupons: never send them to the shop.
+// finder: whether the scent finder shows. coupons: whether the cart has a coupon box. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, shop: { photos: {}, products: {} } };
-  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], shop: { photos: {}, products: {} } };
+  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
-  const banners = pick('banners', cleanBanner);
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, shop: shopFrom(rows, sold) };
+  const finder = (conf('scentFinder') || {}).on !== false, coupons = !!(conf('coupons') || {}).on;
+  const banners = pick('banners', cleanBanner).map(b => !finder && b.link === 'scent-finder.html' ? { ...b, link: 'index.html#shop', button: '' } : b);   // never a button to a hidden page
+  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
 }

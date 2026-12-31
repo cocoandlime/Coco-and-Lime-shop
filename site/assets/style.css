@@ -99,3 +99,6 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 .pill.out{color:#5e5e5e;border-style:dashed}.pill.out[aria-pressed=true]{color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .linkbtn{background:none;border:0;padding:8px 4px;font:inherit;text-decoration:underline;cursor:pointer;color:inherit}
+.no-finder a[href^="scent-finder.html"],.no-finder [data-finder]{display:none!important}
+.code{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:24px}
+html:not(.no-finder) [data-nofinder]{display:none}
