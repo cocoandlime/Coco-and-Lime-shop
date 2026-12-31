@@ -1,16 +1,14 @@
 # Coco and Lime online shop
 
 The website (`site/`) plus two small server functions (`netlify/functions/`) that
-get Australia Post prices and open a secure Stripe checkout. Hosted on Netlify.
+work out postage and open a secure Stripe checkout. Hosted on Netlify.
 
 ## What you need before it goes live
 
 1. **Domain**: register cocoandlime.com.au (needs your ABN).
 2. **Stripe account**: sign up at stripe.com/au. Copy your *secret key*
    (Developers > API keys). Use the test key (sk_test_…) first.
-3. **Australia Post API key** (free): register for the Postage Assessment
-   Calculator (PAC) API at developers.auspost.com.au.
-4. **Netlify account** (free): netlify.com.
+3. **Netlify account** (free): netlify.com.
 
 ## Settings to add in Netlify
 
@@ -19,15 +17,13 @@ Site configuration > Environment variables:
 | Name | Value |
 |---|---|
 | STRIPE_SECRET_KEY | your Stripe secret key |
-| AUSPOST_API_KEY | your Australia Post PAC key |
-| FROM_POSTCODE | the postcode you post parcels from |
 
 ## Things to change in the files
 
-- `netlify/lib/shop.mjs`: the $1 bubble wrap charge, packing space, which
-  Australia Post services to offer, the packaging weight.
-- `site/assets/products.json`: prices and the estimated weight of each product
-  type: boxed weight in grams (`weight`) and boxed size in cm (`dims`).
+- `netlify/lib/settings.mjs`: Australia Post's box sizes and prices (they usually change each
+  July), what each box costs you, the $1 bubble wrap charge and the room left for bubble wrap.
+- `site/assets/products.json`: prices and the weight of each product type in grams
+  (`weight`) and its measured size in cm without bubble wrap (`dims`).
 - `site/assets/scents.json`: the scent descriptions and the scoring behind the scent finder.
 - Anything with `class="tbc"` or `"check": true` is a guess waiting to be confirmed. It shows
   in yellow on previews and is hidden on the live site. Remove the marker once it's right.

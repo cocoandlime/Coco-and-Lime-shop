@@ -7,8 +7,6 @@
 
 # Settings to add in Netlify (Site configuration > Environment variables):
 #   STRIPE_SECRET_KEY  your Stripe secret key (starts sk_live_ or sk_test_)
-#   AUSPOST_API_KEY    your free Australia Post Postage Assessment Calculator key
-#   FROM_POSTCODE      the postcode you post parcels from
 #   RESEND_API_KEY     sending key for unfinished-cart emails (resend.com)
 #   MAIL_FROM          optional: who those emails come from
 #   SUPABASE_URL              HQ database address
