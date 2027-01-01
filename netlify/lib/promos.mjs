@@ -8,6 +8,7 @@ import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
 import { cleanVote, cleanHunt, huntCodes, cleanMeter, cleanWall } from './fun.mjs';
 import { cleanRange, mergeRange } from '../../site/assets/range.js';
+import { popularNow } from '../../site/assets/finder.js';
 import { TONES, SECTIONS } from '../../site/assets/site.js';
 
 const images = catalogue.types.map(t => t.img);
@@ -101,7 +102,7 @@ export function shopFrom(rows, sold = {}, cat = catalogue) {
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box. ownCodes: whether Tara's own codes work. settings: HQ's settings, never sent to the shop.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, move: true, explore: true, giftbox: false, light: true, vote: null, hunt: null, meter: null, wall: null, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, move: true, explore: true, popular: popularNow(), giftbox: false, light: true, vote: null, hunt: null, meter: null, wall: null, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products,wall)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
@@ -118,6 +119,6 @@ export async function livePromos() {
   const banners = pick('banners', cleanBanner).map(b => gone(b.link) ? { ...b, link: 'index.html#shop', button: '' } : b).filter(b => b.id !== 'ban-post' || freePost);   // the ready-made free postage banner comes down with the offer
   return { deals, bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: isOn(conf('cartEmail')) && canSend(), pickup: isOn(conf('pickup')), finder, coupons, ownCodes,
     words: cleanWords(conf('words') || {}), markets, abn: cleanAbn((conf('settings') || {}).abn),
-    site, gift: isOn(conf('gift')), freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: isOn(conf('video')), move: isOn(conf('movement'), true), explore: isOn(conf('explore'), true), giftbox: isOn(conf('giftbox')), light: isOn(conf('light'), true), vote: cleanVote(conf('vote')), hunt: hunt && { round: hunt.round, items: hunt.items, words: hunt.words }, meter: freePost ? cleanMeter(conf('meter')) : null, wall, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat,
+    site, gift: isOn(conf('gift')), freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: isOn(conf('video')), move: isOn(conf('movement'), true), explore: isOn(conf('explore'), true), popular: popularNow(conf('popular')), giftbox: isOn(conf('giftbox')), light: isOn(conf('light'), true), vote: cleanVote(conf('vote')), hunt: hunt && { round: hunt.round, items: hunt.items, words: hunt.words }, meter: freePost ? cleanMeter(conf('meter')) : null, wall, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat,
     saleDates: Object.fromEntries(rows.filter(x => x.collection === 'shop').map(x => [x.id, { start: cleanWhen((x.data || {}).start), end: cleanWhen((x.data || {}).end) }])) };   // for the Google list only, never sent to the shop
 }

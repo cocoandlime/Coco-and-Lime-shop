@@ -1,4 +1,11 @@
 import { isOn } from './deals.js';
+// The "Popular" label beside fragrances that sell well (HQ's config document "popular": { on, start, end, word, scents:[names] }).
+// Gives { word, scents } while it's showing, or null.
+export const POPULAR = { word: 'Popular', scents: ['Lychee and Black Tea', 'Caramel Vanilla', 'Black Raspberry'] };
+export function popularNow(set) {
+  const scents = (Array.isArray(set?.scents) ? set.scents : POPULAR.scents).filter(s => typeof s === 'string' && s.length <= 40).slice(0, 60);
+  return isOn(set, true) && scents.length ? { word: String(set?.word ?? '').trim().slice(0, 14) || POPULAR.word, scents } : null;
+}
 // The scent finder's content: scents.json with HQ's changes on top. Used by the website and HQ.
 // set is what HQ saved: { on, questions:{key:{ask, options:{key:words}}}, scents:{name:{about, skip, score:{key:0-6}}} }
 const words = (v, normal, max) => String(v ?? '').trim().slice(0, max) || normal;

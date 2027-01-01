@@ -66,7 +66,7 @@
 <script>{
 
 const params = new URLSearchParams(location.search);
-let type, scent = 0, qty = 1, notify = false, smells = {};
+let type, scent = 0, qty = 1, notify = false, smells = {}, pop = null;
 const $ = id => document.getElementById(id);
 CL.load().then(cat => {
   type = cat.types.find(t => t.id === params.get('type')) || cat.types[0];
@@ -94,7 +94,7 @@ CL.load().then(cat => {
     $('pprice').innerHTML = CL.price(p);
     $('add').disabled = !!p.out; $('add').textContent = p.out ? 'Sold out' : 'Add to cart';
     $('inc').disabled = !!p.out || qty >= (p.left || 500); $('dec').disabled = !!p.out || qty <= 1;
-    $('scents').innerHTML = cat.scents.map((s, i) => `<button type="button" class="pill${item(i).out ? ' out' : ''}" aria-pressed="${i === scent}" data-i="${i}">${CL.esc(s)}${item(i).out ? ' · sold out' : ''}</button>`).join('');
+    $('scents').innerHTML = cat.scents.map((s, i) => `<button type="button" class="pill${item(i).out ? ' out' : ''}" aria-pressed="${i === scent}" data-i="${i}">${CL.esc(s)}${item(i).out ? ' · sold out' : pop && pop.scents.includes(s) ? ` <span class="pop">${CL.esc(pop.word)}</span>` : ''}</button>`).join('');
     $('qty').textContent = qty;
     $('pabout').textContent = smells[p.scent] || ''; $('pabout').hidden = !smells[p.scent];
     $('back').hidden = !p.out || !notify; $('backt').textContent = p.scent + ' is sold out right now';
@@ -123,7 +123,7 @@ CL.load().then(cat => {
   fetch('/.netlify/functions/finder').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('assets/scents.json').then(r => r.json())).then(d => { for (const s of d.scents) if (!s.check) smells[s.name] = s.about; draw(); }).catch(() => {});
   CL.showPromos().catch(() => {});
   CL.promos().then(async p => {
-    if (p.notify) { notify = true; draw(); }
+    notify = !!p.notify; pop = p.popular; if (notify || pop) draw();
     const ds = CL.dealsFor(type, p.deals); if (!ds.length) return;
     const { dealLabel, dealText } = await import('./assets/deals.js');
     $('pdeals').innerHTML = ds.map(d => `<p><span class="dealtag">${CL.esc(dealLabel(d))}</span> ${CL.esc(dealText(d, cat.types))}${d.set ? ' <a href="index.html#bundles">Choose fragrances</a>' : ''}</p>`).join('');

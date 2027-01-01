@@ -28,12 +28,12 @@ export function photosOf(name, pics = {}, url = photoUrl) {
   return { all, small: !first.own && /-1$/.test(first.key) ? first.src.replace('-1.jpg', '-s.jpg') : first.src };
 }
 const arrow = d => `<svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg>`;
-// Fills box with scents, [{name, about}], starting on number at. Returns show(number).
+// Fills box with scents, [{name, about, pop}] (pop: the "Popular" label, if it has one), starting on number at. Returns show(number).
 export function explore(box, scents, { pics, url, at = 0 } = {}) {
   const P = scents.map(s => photosOf(s.name, pics, url)), $ = s => box.querySelector(s);
   $('.expic').innerHTML = P.map(({ all }) => `<div class="n${all.length}">${all.map(x => `<img data-src="${esc(x.src)}" data-p="${x.key}" alt="${esc(x.alt)}" loading="lazy" draggable="false">`).join('')}</div>`).join('')
     + `<button type="button" class="prev" aria-label="Previous scent">${arrow('M12 4l-6 6 6 6')}</button><button type="button" class="next" aria-label="Next scent">${arrow('M8 4l6 6-6 6')}</button>`;
-  $('.expick').innerHTML = scents.map((s, i) => `<button type="button"><img src="${esc(P[i].small)}" alt="" loading="lazy" width="64" height="64">${esc(s.name)}</button>`).join('');
+  $('.expick').innerHTML = scents.map((s, i) => `<button type="button"><img src="${esc(P[i].small)}" alt="" loading="lazy" width="64" height="64">${esc(s.name)}${s.pop ? ` <span class="pop">${esc(s.pop)}</span>` : ''}</button>`).join('');
   $('.extext').innerHTML = '<h3></h3><p></p>';
   const slides = [...box.querySelectorAll('.expic>div')], picks = [...$('.expick').children], row = $('.expick'), text = $('.extext'), wrap = k => (k + scents.length) % scents.length;
   let now = 0;

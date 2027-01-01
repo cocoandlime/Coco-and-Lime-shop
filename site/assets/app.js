@@ -24,6 +24,8 @@ const CL = (() => {
   }
   // x is a product or a product type: "$15 $18" with the old price crossed out while it's on sale
   const price = x => `${x.from ? 'From ' : ''}${tidy(x.price)}${x.was ? ` <s class="was"><span class="sr">Usually </span>${tidy(x.was)}</s>` : ''}`;
+  // The "Popular" label for a fragrance, or '' (also once everything in it is sold out)
+  const popOf = (p, cat, s) => p.popular && p.popular.scents.includes(s) && Object.values(cat.products).some(x => x.scent === s && !x.out) ? p.popular.word : '';
   // Live deals and banners from HQ. Resolves to none if they can't be reached.
   const none = { deals: [], bar: null, home: null };
   // The scent finder can be hidden in HQ. The last answer is remembered, so its links don't flash up on the next page.
@@ -103,6 +105,7 @@ const CL = (() => {
     if (p.home && home) look.homeBanner(home, p.home, p.home.photo ? look.photoUrl(p.home.photo) : p.home.img ? 'assets/img/' + p.home.img : '');
     showBundles(p).catch(() => {});
     const cat = await load(); layRange(cat, await import('./range.js'));
+    document.querySelectorAll('#scentlist a.pill').forEach(a => { const w = popOf(p, cat, a.textContent); if (w) a.insertAdjacentHTML('beforeend', ` <span class="pop">${esc(w)}</span>`); });
     if (p.explore) showExplore(cat, p).catch(() => {});
     const funHome = document.getElementById('light');
     if (p.hunt || funHome && (p.light || p.vote || (p.wall || []).length)) import('./fun.js').then(f => f.showFun(p)).catch(() => {});
@@ -141,7 +144,7 @@ const CL = (() => {
     const box = document.getElementById('explore'); if (!box || !box.hidden) return;
     const [{ explore }, d] = await Promise.all([import('./explore.js'), fetch('/.netlify/functions/finder').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('assets/scents.json').then(r => r.json()))]);
     const about = Object.fromEntries(d.scents.filter(s => !s.check).map(s => [s.name, s.about]));
-    explore(box, cat.scents.map(name => ({ name, about: about[name] })), { pics: (p.site || {}).p });
+    explore(box, cat.scents.map(name => ({ name, about: about[name], pop: popOf(p, cat, name) })), { pics: (p.site || {}).p });
     document.getElementById('scentlist').style.display = 'none'; box.hidden = false;
     const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (to && performance.now() < 4000) to.scrollIntoView();   // the page just got longer
   }
