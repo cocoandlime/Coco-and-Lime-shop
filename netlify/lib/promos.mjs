@@ -12,7 +12,7 @@ import { TONES, SECTIONS } from '../../site/assets/site.js';
 const images = catalogue.types.map(t => t.img);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', 'index.html#fragrances', 'gift-box.html'];
+export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', 'index.html#fragrances', 'build-a-bundle.html'];
 
 export function cleanDeal(id, d, cat = catalogue) {
   const typeIds = cat.types.map(t => t.id);
@@ -61,7 +61,7 @@ export function cleanWords(w) {
 }
 // The pages' other wording, photos and hidden sections (HQ > Wording and photos). Spots a page doesn't have are simply ignored there.
 export function cleanSite(s) {
-  const some = (o, f) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => /^[a-z]+(-[a-z0-9]+)*$/.test(k) && k.length <= 40).slice(0, 120).map(([k, v]) => [k, f(v)]).filter(([, v]) => v));
+  const some = (o, f) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => /^[a-z]+(-[a-z0-9]+)*$/.test(k) && k.length <= 60).slice(0, 250).map(([k, v]) => [k, f(v)]).filter(([, v]) => v));
   return { t: some(s.t, v => text(v, 1500)), p: some(s.p, v => v && PHOTO.test(v.id || '') ? { id: v.id, alt: text(v.alt, 160) } : null), off: Object.keys(SECTIONS).filter(k => Array.isArray(s.off) && s.off.includes(k)) };
 }
 // Markets still to come, soonest first
@@ -100,7 +100,7 @@ export function shopFrom(rows, sold = {}, cat = catalogue) {
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box. ownCodes: whether Tara's own codes work. settings: HQ's settings, never sent to the shop.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, move: true, giftbox: false, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, move: true, explore: true, giftbox: false, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
@@ -112,9 +112,9 @@ export async function livePromos() {
   const freePost = cleanFreePost(conf('freePost') || {});
   const site = cleanSite(conf('site') || {}), deals = pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), markets = cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday());
   // Never a button to something that isn't showing
-  const gone = l => l === 'scent-finder.html' && !finder || l === 'gift-box.html' && !(conf('giftbox') || {}).on || l === 'index.html#markets' && !markets.length || l === 'index.html#club' && site.off.includes('club') || l === 'index.html#bundles' && !deals.some(d => d.set) || l.startsWith('index.html#b-') && !deals.some(d => d.set && l === 'index.html#b-' + d.id);
+  const gone = l => l === 'scent-finder.html' && !finder || l === 'build-a-bundle.html' && !(conf('giftbox') || {}).on || l === 'index.html#markets' && !markets.length || l === 'index.html#club' && site.off.includes('club') || l === 'index.html#bundles' && !deals.some(d => d.set) || l.startsWith('index.html#b-') && !deals.some(d => d.set && l === 'index.html#b-' + d.id);
   const banners = pick('banners', cleanBanner).map(b => gone(b.link) ? { ...b, link: 'index.html#shop', button: '' } : b).filter(b => b.id !== 'ban-post' || freePost);   // the ready-made free postage banner comes down with the offer
   return { deals, bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, ownCodes,
     words: cleanWords(conf('words') || {}), markets, abn: cleanAbn((conf('settings') || {}).abn),
-    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, move: (conf('movement') || {}).on !== false, giftbox: !!(conf('giftbox') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat };
+    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, move: (conf('movement') || {}).on !== false, explore: (conf('explore') || {}).on !== false, giftbox: !!(conf('giftbox') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat };
 }

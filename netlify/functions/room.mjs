@@ -1,5 +1,5 @@
 // POST {items:[{id, qty}], express} -> {types:[product type ids that still fit in the same box or mailer],
-// With box: true, types are the ones that still fit when everything has to go in one box (gift-box.html).
+// With box: true, types are the ones that still fit when everything has to go in one box (build-a-bundle.html).
 // packing: which boxes or mailer to use and what goes in each; empty if the order is too big to work out}
 import { json, priceCart, roomFor, boxRoom, packingNote } from '../lib/shop.mjs';
 import catalogue from '../../site/assets/products.json';

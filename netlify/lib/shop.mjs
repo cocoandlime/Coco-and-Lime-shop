@@ -43,7 +43,7 @@ export function roomFor(cart) {
   }).map(t => t.id);
 }
 
-// For the gift box builder: which product types could go in and still leave everything in a single Australia Post box?
+// For the bundle builder (build-a-bundle.html): which product types could go in and still leave everything in a single Australia Post box?
 export function boxRoom(cart, cat) {
   const lines = cart ? cart.lines : [], one = ls => postingPlans(ls, cart ? cart.rates : SETTINGS).some(p => p.parcels.length === 1);
   return cat.types.filter(t => one([...lines, { id: t.key, typeName: t.name, pack: t.pack ?? t.name, qty: 1, grams: t.weight, dims: t.dims }])).map(t => t.id);

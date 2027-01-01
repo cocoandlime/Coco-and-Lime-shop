@@ -102,6 +102,7 @@ const CL = (() => {
     if (p.home && home) look.homeBanner(home, p.home, p.home.photo ? look.photoUrl(p.home.photo) : p.home.img ? 'assets/img/' + p.home.img : '');
     showBundles(p).catch(() => {});
     const cat = await load(); layRange(cat, await import('./range.js'));
+    if (p.explore) showExplore(cat, p).catch(() => {});
     const cards = document.querySelectorAll('a.card[href*="type="]');
     if (!cards.length) return;
     const { dealLabel } = await import('./deals.js');
@@ -131,6 +132,15 @@ const CL = (() => {
     const pills = document.querySelector('#fragrances .pill')?.parentElement, want = cat.scents.join('|');
     if (pills && [...pills.children].map(a => a.textContent).join('|') !== want) pills.innerHTML = cat.scents.map(s => `<a class="pill" href="scent-finder.html?scent=${encodeURIComponent(s)}">${esc(s)}</a>`).join('');
     if (cat.scents.length !== 7) { const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, v = n.data.replace(/\bseven(?= (of our )?fragrances)/g, inWords(cat.scents.length)); if (v !== n.data) n.data = v; } }
+  }
+  // Explore the scents, switched in HQ. The plain list of fragrances stays if it's off or can't load.
+  async function showExplore(cat, p) {
+    const box = document.getElementById('explore'); if (!box || !box.hidden) return;
+    const [{ explore }, d] = await Promise.all([import('./explore.js'), fetch('/.netlify/functions/finder').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch('assets/scents.json').then(r => r.json()))]);
+    const about = Object.fromEntries(d.scents.filter(s => !s.check).map(s => [s.name, s.about]));
+    explore(box, cat.scents.map(name => ({ name, about: about[name] })), { pics: (p.site || {}).p });
+    document.getElementById('scentlist').style.display = 'none'; box.hidden = false;
+    const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (to && performance.now() < 4000) to.scrollIntoView();   // the page just got longer
   }
   // Set bundles from HQ, on the home page: a fragrance for each item, then everything goes in the cart together
   async function showBundles(p) {

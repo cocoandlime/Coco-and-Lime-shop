@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build your own gift box · Coco and Lime</title>
-<meta name="description" content="Choose hand-poured candles and reed diffusers, pick each fragrance and see the price as you build your gift box.">
+<title>Build your ultimate bundle · Coco and Lime</title>
+<meta name="description" content="Choose hand-poured candles and reed diffusers, pick each fragrance and see the price as you build your bundle.">
 <meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
 <meta property="og:site_name" content="Coco and Lime">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Build your own gift box · Coco and Lime">
-<meta property="og:description" content="Choose hand-poured candles and reed diffusers, pick each fragrance and see the price as you build your gift box.">
+<meta property="og:title" content="Build your ultimate bundle · Coco and Lime">
+<meta property="og:description" content="Choose hand-poured candles and reed diffusers, pick each fragrance and see the price as you build your bundle.">
 <meta property="og:image" content="https://cocoandlimecandles.com.au/assets/img/rose-gold-1.jpg">
-<link rel="canonical" href="https://cocoandlimecandles.com.au/gift-box.html">
+<link rel="canonical" href="https://cocoandlimecandles.com.au/build-a-bundle.html">
 <link rel="icon" href="assets/img/logo.png">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,27 +30,27 @@
 <main>
 
 <section class="wrap" style="padding-top:48px;padding-bottom:80px;min-height:560px">
-<h1 class="sprig" data-t="gift-h" style="font-size:clamp(36px,6vw,46px)">Build your own gift box</h1>
+<h1 class="sprig" data-t="gift-h" style="font-size:clamp(36px,6vw,46px)">Build your ultimate bundle</h1>
 <p class="mute" data-t="gift-p" style="font-size:17px;max-width:620px;margin:10px 0 0">Add what you’d like and pick each fragrance. We’ll pack it all together in one parcel.</p>
 <div class="gift" id="gift" hidden>
 <div class="side" id="gside">
-<div class="gbox"><div class="glid"><img src="assets/img/logo-white.png" alt=""></div><div class="gin" id="gin" role="group" aria-label="In your gift box"></div></div>
+<div class="gbox"><div class="glid"><img src="assets/img/logo-white.png" alt=""></div><div class="gin" id="gin" role="group" aria-label="In your bundle"></div></div>
 <p class="small mute" id="gfit" role="status" style="margin:0"></p>
 <div class="gtot" id="gtot" aria-live="polite"></div>
-<label class="tick"><input type="checkbox" id="ggift" checked><span><b>This is a gift</b><br><span class="mute">We’ll leave prices out of the parcel.</span></span></label>
-<button class="btn" id="gadd" type="button" style="min-height:56px;font-size:18px">Add box to cart</button>
+<label class="tick"><input type="checkbox" id="ggift"><span><b>This is a gift</b><br><span class="mute">We’ll leave prices out of the parcel.</span></span></label>
+<button class="btn" id="gadd" type="button" style="min-height:56px;font-size:18px">Add bundle to cart</button>
 <p class="small" id="gmsg" role="status" style="margin:0"></p>
 </div>
 <div class="gpick" id="gpick"></div>
 <a class="gbar" id="gbar" href="#gside" hidden></a>
 </div>
-<div id="goff" hidden><p style="font-size:18px;margin:24px 0">The gift box builder is taking a break.</p><a class="btn" href="index.html#shop">See the collection</a></div>
+<div id="goff" hidden><p style="font-size:18px;margin:24px 0">The bundle builder is taking a break.</p><a class="btn" href="index.html#shop">See the collection</a></div>
 </section>
 </main>
 <footer class="site">
 <div class="wrap cols">
 <div class="who"><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" data-t="foot-line" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
-<div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a><a href="gift-box.html" data-giftbox hidden>Build a gift box</a></div>
+<div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a><a href="build-a-bundle.html" data-giftbox hidden>Build a bundle</a></div>
 <div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a data-insta hidden>Instagram</a><a data-social="facebook" hidden>Facebook</a><a data-social="tiktok" hidden>TikTok</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a></div>
 </div>
@@ -71,9 +71,9 @@ Promise.all([CL.load(), CL.promos(), import('./assets/deals.js')]).then(([cat, p
   $('gpick').querySelectorAll('select').forEach(s => { const o = [...s.options].find(o => !o.disabled); if (o) s.value = o.value; });
   function draw() {
     const now = sums(box), total = box.reduce((a, id) => a + cat.products[id].price, 0);
-    $('gin').innerHTML = box.length ? box.map((id, i) => `<button type="button" data-i="${i}"${i === last ? ' class="new"' : ''} aria-label="Take out ${esc(cat.products[id].name)}"><img src="${type(id).src}" alt="" style="object-position:${type(id).pos}">${esc(cat.products[id].scent)}</button>`).join('') : '<p>Your box is empty.<br>Add something to start.</p>'; last = -1;
+    $('gin').innerHTML = box.length ? box.map((id, i) => `<button type="button" data-i="${i}"${i === last ? ' class="new"' : ''} aria-label="Take out ${esc(cat.products[id].name)}"><img src="${type(id).src}" alt="" style="object-position:${type(id).pos}">${esc(cat.products[id].scent)}</button>`).join('') : '<p>Your bundle is empty.<br>Add something to start.</p>'; last = -1;
     $('gtot').innerHTML = box.length ? (now.saving ? `<span>Usually</span><span>${CL.money(total)}</span>` + now.applied.map(a => `<span>${esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('') : '') + `<span class="big">${now.saving ? 'You pay' : 'Total'}</span><span class="big">${CL.money(total - now.saving)}</span><span class="small mute">Plus postage, worked out in your cart</span><span></span>` : '';
-    $('gadd').disabled = !box.length; $('gbar').hidden = !box.length; $('gbar').innerHTML = `<span>See your box (${box.length})</span><b>${CL.money(total - now.saving)}</b>`;
+    $('gadd').disabled = !box.length; $('gbar').hidden = !box.length; $('gbar').innerHTML = `<span>See your bundle (${box.length})</span><b>${CL.money(total - now.saving)}</b>`;
     for (const f of $('gpick').children) {
       const t = cat.types.find(t => t.id === f.dataset.t), id = f.querySelector('select').value, fits = !room || room.includes(t.id), b = f.querySelector('.btn'), tag = f.querySelector('.dealtag'), ok = id && cat.products[id] && spare(id);
       const more = ok && fits ? sums([...box, id]).saving - now.saving : 0;
@@ -98,7 +98,7 @@ Promise.all([CL.load(), CL.promos(), import('./assets/deals.js')]).then(([cat, p
     const n = {}; box.forEach(id => n[id] = (n[id] || 0) + 1);
     for (const [id, q] of Object.entries(n)) CL.add(id, q);
     if ($('ggift').checked) try { sessionStorage.setItem('cocolime-isgift', '1'); } catch {}
-    box = []; room = null; draw(); check(); $('gmsg').innerHTML = 'Added. <a href="cart.html">Go to your cart</a>'; CL.toast('Gift box added to your cart');
+    box = []; room = null; draw(); check(); $('gmsg').innerHTML = 'Added. <a href="cart.html">Go to your cart</a>'; CL.toast('Your bundle was added to your cart');
   };
   $('gift').hidden = false; draw(); check();
 }).catch(() => { $('goff').hidden = false; });

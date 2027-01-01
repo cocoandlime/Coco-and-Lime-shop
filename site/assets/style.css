@@ -191,7 +191,7 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 .move main::after{animation-duration:9s}.move .vines::before{transform-origin:top right;animation-duration:8s}.move .vines.low::before{transform-origin:bottom right}
 .move .sprig::after{transform-origin:left;animation:sway 6s ease-in-out infinite alternate}
 .rise{opacity:0;translate:0 18px}.rise.in{opacity:1;translate:none;transition:opacity .7s ease,translate .7s ease}
-/* Build your own gift box */
+/* Build your ultimate bundle */
 .gift{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 56px;align-items:start;margin-top:28px}
 .gift .side{position:sticky;top:104px;display:grid;gap:18px}
 .gbox{background:#111;border-radius:14px;padding:14px;box-shadow:0 22px 40px -22px rgba(0,0,0,.55)}
@@ -209,3 +209,18 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 .gpick .btn{white-space:nowrap}.gbar{display:none}#gside{scroll-margin-top:110px}
 @media(max-width:860px){.gbar:not([hidden]){order:1;position:sticky;bottom:14px;z-index:3;display:flex;justify-content:space-between;background:#000;color:#fff;text-decoration:none;border-radius:999px;padding:15px 24px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}}
 @media(max-width:600px){.gpick form{grid-template-columns:72px minmax(0,1fr);gap:6px 12px}.gpick img{width:72px;height:72px}.gpick select{padding-left:12px;padding-right:6px}.gpick .btn{padding:10px 16px}}
+/* Explore the scents, in Our fragrances */
+.explore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:56px;padding-top:44px}.explore[hidden]{display:none}
+.explore>:not(.expic){grid-column:2}.expic{grid-column:1;grid-row:1/5;position:relative;aspect-ratio:350/403;border-radius:20px;overflow:hidden;touch-action:pan-y;user-select:none}
+.expic>div{position:absolute;inset:0;display:grid;grid-template:280fr 117fr/1fr 1fr;gap:6px;background:#fff;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}.expic>div.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+.expic>.n1{grid-template:1fr/1fr}.expic>.n2{grid-template-columns:1fr}
+.expic img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;background:#f4f4f4}.expic>.n3 img:first-child{grid-column:1/3}
+.expic button{position:absolute;top:14px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;cursor:pointer}.expic .prev{right:66px}.expic .next{right:14px}
+.expick{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:20px 0 0;padding:4px 0}
+.expick button{flex:none;width:96px;border:0;background:none;padding:0 0 10px;font:inherit;font-size:13px;line-height:1.25;color:#555;cursor:pointer;overflow-wrap:anywhere}
+.expick img{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;margin:3px auto 8px;outline:2px solid transparent;outline-offset:2px}
+.expick [aria-pressed=true]{color:#111;font-weight:600}.expick [aria-pressed=true] img{outline-color:#111}
+.exwords h3{font-size:28px;margin:10px 0 0}.exwords .extext p{margin:8px 0 18px;color:#555;min-height:3.2em}.exwords .btn{width:100%;text-align:center}.exmore{margin:16px 0 0;text-align:center}
+.exin{animation:exin .6s ease}@keyframes exin{from{opacity:0;translate:0 8px}}
+@media(max-width:799px){.explore{display:block;padding-top:32px}.explore h2{margin-bottom:14px}.expic button{display:none}.expick{flex-wrap:nowrap;overflow-x:auto;margin:12px -20px 0;padding:4px 20px 8px;scrollbar-width:none}.expick::-webkit-scrollbar{display:none}.exwords .extext p{min-height:4.8em}}
+@media(prefers-reduced-motion:reduce){.exin{animation:none}.expic>div,.expic>div.on{transition:none}}
