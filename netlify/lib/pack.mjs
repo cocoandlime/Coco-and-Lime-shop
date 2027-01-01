@@ -4,7 +4,9 @@ import { SETTINGS } from './settings.mjs';
 // The starting prices with HQ's own on top (config document "postage"). Anything missing or odd is ignored.
 export function ratesFrom(conf) {
   const c = conf || {}, ok = (v, max, was) => typeof v === 'number' && v >= 0 && v <= max ? v : was;
+  const m = c.mailer || {}, M = SETTINGS.mailer;
   return { ...SETTINGS, bubbleWrap: ok(c.bubbleWrap, 20, SETTINGS.bubbleWrap), cardPercent: ok(c.cardPercent, 10, SETTINGS.cardPercent), cardFixed: ok(c.cardFixed, 5, SETTINGS.cardFixed),
+    mailer: { ...M, regular: ok(m.regular, 200, M.regular) || M.regular, express: ok(m.express, 200, M.express) || M.express, use: Object.fromEntries(Object.entries(M.use).map(([k, on]) => [k, typeof (m.use || {})[k] === 'boolean' ? m.use[k] : on])) },
     boxes: SETTINGS.boxes.map(b => { const x = (c.boxes || {})[b.name] || {}; return { ...b, cost: ok(x.cost, 50, b.cost), regular: ok(x.regular, 200, b.regular) || b.regular, express: ok(x.express, 200, b.express) || b.express }; }) };
 }
 // What to charge so that, once Stripe has taken its fee on the whole payment, the posting cost is left.
@@ -63,7 +65,7 @@ function share(units, big, next, biggest, boxes) {
 
 const sum = (list, k) => list.reduce((a, x) => a + x[k], 0);
 const cents = n => Math.round(n * 100) / 100;
-export const describe = parcels => parcels.map(p => p.name + ' box: ' + contents(p.units)).join('; ');
+export const describe = (parcels, service) => parcels.map(p => (p.use ? service === 'express' ? p.expressName : p.name : p.name + ' box') + ': ' + contents(p.units)).join('; ');
 
 // The sensible ways to post an order: [{parcels, regular, express}], where the prices include the boxes
 // and bubble wrap. Empty if something is too big, or there are too many items.
@@ -77,6 +79,7 @@ export function postingPlans(lines, rates = SETTINGS) {
     const extra = sum(parcels, 'cost') + rates.bubbleWrap * parcels.length;
     plans.push({ parcels, regular: cents(sum(parcels, 'regular') + extra), express: cents(sum(parcels, 'express') + extra) });
   };
+  if (units.length === 1 && rates.mailer.use[units[0].name]) { add([{ ...rates.mailer, units }]); return plans; }   // 1 tin on its own
   for (const h of SETTINGS.packedByHand) {
     const left = { ...h.items };
     if (units.length && units.every(u => left[u.name]-- > 0)) add([{ ...rates.boxes.find(b => b.name === h.box), units }]);
