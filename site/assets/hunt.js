@@ -18,7 +18,8 @@ const SPOTS = {
   returns: ['main h2'], enquire: ['main h1']
 };
 export const HIDEOUTS = [['index', 'Home page'], ['care', 'Candle care'], ['info', 'Help'], ['product', 'Product pages'], ['returns', 'Returns'], ['enquire', 'Wholesale and custom orders']];
-export const HUNTWORDS = { title: 'Can you find them all?', text: 'We’ve hidden a few little things around our website. Find them all to unlock a secret code.' };
+// The words in the little window. {item} is what they found and {left} is how many are still hidden.
+export const HUNTWORDS = { found: 'You found the {item}!', more: '{left} more to go to unlock a secret discount.', again: 'You’ve already found the {item}.', all: 'You found them all!', prize: 'Here’s your secret discount.' };
 // The heading an item sits beside: its own place if that's showing, or else the first free one on the page
 export const spot = (doc, page, key) => {
   const list = SPOTS[page] || [], ok = e => e && !e.closest('[hidden]') && e.getClientRects().length && !e.querySelector('.hid');

@@ -40,37 +40,42 @@ function vote(v) {
     try { await send({ op: 'vote', poll: v.poll, option: mine }); keep(KEY, { [v.poll]: mine }); thanks(); } catch (x) { mine = ''; draw(); say.textContent = x.message; } };
 }
 
-/* ---- the hunt: one small thing hidden on each of a few pages, and one code for finding them all ---- */
+/* ---- the hunt: one small thing hidden on each of a few pages, and one code for finding them all. It's a surprise, so nothing
+   mentions it until someone taps one. Only that tap opens the little window. ---- */
 function hunt(h) {
-  const KEY = 'cocolime-hunt', keys = Object.keys(h.items), $$ = n => CL.money(n).replace('.00', '');
-  let me = kept(KEY); if (!me || me.round !== h.round) me = { round: h.round, device: crypto.randomUUID(), found: [], code: null };
-  const left = () => keys.filter(k => !me.found.includes(k)), count = () => `${keys.length - left().length} of ${keys.length} found`, day = d => new Date(d + 'T00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });
-  const terms = `The code takes ${$$(h.off)} off when you spend ${$$(h.min)} or more on full-price items. It works once, within 7 days of finding them all.`;
-  const code = c => `<div class="secret"><code>${esc(c.code)}</code><button type="button" class="btn" data-copy>Copy</button></div><p class="small">${$$(c.off)} off when you spend ${$$(c.min)} or more on full-price items. Use it once, by ${day(c.end)}. It’s ready in your cart.</p>`;
-  const panel = $('hunt'), page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, ''), cards = new Set(); let problem = '', asking = false;
-  const inside = () => me.code ? me.code.used ? '<p>You’ve used your secret code. Thanks for playing.</p>' : '<p><b>You found them all. Here’s your secret code.</b></p>' + code(me.code) : left().length ? '' : problem ? `<p>${esc(problem)}</p><div class="secret"><button type="button" class="btn" data-again>Try again</button></div>` : '<p>You found them all. Getting your code…</p>';
+  const KEY = 'cocolime-hunt', keys = Object.keys(h.items), page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, ''), $$ = n => CL.money(n).replace('.00', '');
+  let me = kept(KEY), box = null, now = '', again = false, problem = '', asking = false; if (!me || me.round !== h.round) me = { round: h.round, device: crypto.randomUUID(), found: [], code: null };
+  const left = () => keys.filter(k => !me.found.includes(k)).length, name = k => ITEMS[k].name.toLowerCase(), day = d => new Date(d + 'T00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });
+  const say = t => esc(t.replace(/\{item\}/g, name(now)).replace(/\{left\}/g, left()));
+  const code = c => c.used ? '<p>You’ve used your secret code. Thanks for playing.</p>' : `<p>${say(h.words.prize)}</p><div class="secret"><code>${esc(c.code)}</code><button type="button" class="btn" data-copy>Copy</button></div><p class="small">${$$(c.off)} off when you spend ${$$(c.min)} or more on full-price items. Use it once, by ${day(c.end)}. It’s ready in your cart.</p>`;
   function draw() {
-    if (panel) { panel.innerHTML = `<div class="huntbox"><h2>${esc(h.title)}</h2><p>${esc(h.text)}</p><ul class="finds">${keys.map(k => `<li${me.found.includes(k) ? ' class="got"' : ''}><i>${ITEMS[k].art}</i>${ITEMS[k].name}<span class="sr">${me.found.includes(k) ? ', found' : ', not found yet'}</span></li>`).join('')}</ul><p role="status"><b>${count()}</b></p>${inside() || `<p class="small mute">${terms}</p>`}</div>`; panel.hidden = false; }
-    cards.forEach(c => c.innerHTML = inside());
+    if (!box || !box.open) return; const done = !left();
+    box.querySelector('.huntsay').innerHTML = `<h2 id="hunt-h" tabindex="-1">${say(again ? h.words.again : done ? h.words.all : h.words.found)}</h2>` + (!done ? `<p>${say(h.words.more)}</p>` : me.code ? code(me.code) : problem ? `<p>${esc(problem)}</p><div class="secret"><button type="button" class="btn" data-try>Try again</button></div>` : '<p>Getting your code…</p>');
+  }
+  function open(k) {
+    now = k;
+    if (!box) {
+      box = Object.assign(document.createElement('dialog'), { className: 'huntpop', innerHTML: '<button type="button" class="shut" data-shut aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="pic"></div><div class="huntsay" aria-live="polite"></div><button type="button" class="btn ghost" data-shut>Keep looking around</button>' });
+      box.setAttribute('aria-labelledby', 'hunt-h'); document.body.append(box);
+      box.onclick = async e => {
+        if (e.target === box || e.target.closest('[data-shut]')) return box.close();   // the dark part around it closes it too
+        if (e.target.closest('[data-try]')) return claim();
+        const c = e.target.closest('[data-copy]'); if (c) { try { await navigator.clipboard.writeText(me.code.code); c.textContent = 'Copied'; } catch { c.textContent = 'Hold the code to copy'; } }
+      };
+    }
+    box.querySelector('.pic').innerHTML = ITEMS[k].art; box.showModal(); draw(); box.querySelector('h2').focus();
   }
   async function claim() {
-    if (me.code || asking || left().length) return; asking = true; problem = ''; draw();
+    if (me.code || asking || left()) return; asking = true; problem = ''; draw();
     try { me.code = await send({ op: 'hunt', round: h.round, found: me.found, device: me.device }); keep(KEY, me); try { if (!sessionStorage.getItem('cocolime-code')) sessionStorage.setItem('cocolime-code', me.code.code); } catch {} }
     catch (e) { problem = e.message; }
     asking = false; draw();
   }
-  draw();
   for (const k of keys.filter(k => h.items[k] === page)) {
     const at = spot(document, page, k); if (!at) continue;
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'hid', innerHTML: ITEMS[k].art }), name = ITEMS[k].name.toLowerCase(), label = () => { const got = me.found.includes(k); b.setAttribute('aria-label', got ? `You found the ${name}` : `A hidden ${name}`); b.setAttribute('aria-disabled', got); };
-    label(); at.append(b);
-    b.onclick = () => {
-      if (me.found.includes(k)) return; me.found.push(k); keep(KEY, me); label(); draw();
-      const done = !left().length, note = document.createElement(done ? 'div' : 'p'); note.className = done ? 'huntcard' : 'huntnote'; note.setAttribute('role', 'status'); at.after(note);
-      if (done) { cards.add(note); claim(); } else note.innerHTML = `You found the ${name}. ${count()}. <a href="index.html#hunt">See what’s left</a>`;
-    };
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'hid', innerHTML: ITEMS[k].art }); b.setAttribute('aria-label', ITEMS[k].name); b.setAttribute('aria-haspopup', 'dialog'); at.append(b);
+    b.onclick = () => { again = me.found.includes(k); if (!again) { me.found.push(k); keep(KEY, me); } open(k); claim(); };
   }
-  document.addEventListener('click', async e => { if (e.target.closest('[data-again]')) claim(); const c = e.target.closest('.secret [data-copy]'); if (c) { try { await navigator.clipboard.writeText(me.code.code); CL.toast('Copied'); } catch { CL.toast('Press and hold the code to copy it'); } } });
   claim();   // in case the code didn't arrive last time
 }
 

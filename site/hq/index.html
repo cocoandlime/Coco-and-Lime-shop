@@ -1410,7 +1410,7 @@ let SHOP=null,DEALS=null,SITE=null,CAT=null,SCENTS=null,FINDER=null;// the websi
 Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js'),import('../assets/site.js'),import('../assets/range.js'),import('../assets/emails.js'),import('../assets/explore.js')]).then(([c,d,sc,f,look,range,mails,ex])=>{EXPLORE=ex;MAILS=mails;SITE=look;RANGE=range;CATBASE=c;SCENTS=sc;FINDER=f;setRange();DEALS=d;if(['website','words','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
-const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['build-a-bundle.html','Build a bundle'],['index.html#hunt','Secret discount hunt'],['index.html#vote','Scent vote'],['send-photo.html','Send us your photo'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['build-a-bundle.html','Build a bundle'],['index.html#vote','Scent vote'],['send-photo.html','Send us your photo'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
 const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
 function shopTag(x){
   const st=DEALS.statusOf(x);
@@ -1776,7 +1776,6 @@ function banStarters(){
     ['ban-dad','A candle for Dad','Matte black jars and tins, boxed for Father’s Day.','Shop gifts','index.html#shop','black','jar-textured.jpg',dad],
     ['ban-xmas','Christmas gifts, poured by hand','Candles and diffusers in seven fragrances, all gift boxed.','Shop gifts','index.html#shop','green','rose-gold-1.jpg',xmas],
     ['ban-post','Free postage is on',S.freePost?.over!=null?DEALS.freePostText(S.freePost)+'.':'Regular postage is on us for a short time.','Shop now','index.html#shop','cream','tin-large.jpg'],
-    ['ban-hunt','Opening week: find 5 hidden treasures for '+DEALS.dollars(huntNow().off)+' off','For orders with '+DEALS.dollars(huntNow().min)+' or more of full-price items.','How it works','index.html#hunt','green',''],
     ['ban-scent','A new scent has landed','Be one of the first to try it.','See our fragrances','index.html#fragrances','green','diffuser.jpg'],
     ['ban-market','Come and see us at the market','Smell every fragrance in person.','See dates','index.html#markets','cream',''],
     ['ban-bundle','Bundle up and save','Pick your fragrances and the saving comes off in your cart.','See bundles','index.html#bundles','light','rose-gold-1.jpg']]
@@ -1788,7 +1787,6 @@ function banProblem(b){
   if(/free (regular )?post/i.test(b.title+' '+(b.text||''))&&!(S.freePost&&['live','soon'].includes(DEALS.statusOf(S.freePost))))return'Your free postage offer is off. Turn it on further up this page first, so the banner is true.';
   if(b.link==='index.html#markets'&&!S.markets.some(m=>m.date>=today()))return'Add the market in Wording and photos first, so shoppers can see where and when.';
   if(b.link?.startsWith('index.html#b')&&!allSets().some(d=>DEALS.statusOf(d)==='live'&&(b.link==='index.html#bundles'||b.link==='index.html#b-'+d.id)))return'That bundle is off. Turn it on first, so the button goes somewhere.';
-  if(b.link==='index.html#hunt'&&!['live','soon'].includes(DEALS.statusOf(huntNow())))return'The hunt is off. Turn it on in Fun extras first, so there’s something to find.';
   if(b.link==='index.html#vote'&&!S.vote?.on)return'The vote is off. Turn it on in Fun extras first.';
   if(b.link==='send-photo.html'&&!S.wallOn)return'Customer photos are off. Turn them on in Fun extras first.';
   return'';
@@ -1819,7 +1817,7 @@ function bannerForm(id,preset){
 let HUNT=null;const sentPic={};
 import('../assets/hunt.js').then(h=>{HUNT=h;if(view==='extras')refresh()}).catch(()=>{});
 const FUNBASE={vote:{q:'Which scent should we make next?',text:''},hunt:{off:5,min:50,limit:100,days:'7'},meter:{more:'Spend {amount} more for free regular postage.',done:'You’ve got free regular postage.'}};
-const huntNow=()=>({...FUNBASE.hunt,title:HUNT?.HUNTWORDS.title||'',text:HUNT?.HUNTWORDS.text||'',...S.hunt});
+const huntNow=()=>({...FUNBASE.hunt,...S.hunt,words:{...HUNT?.HUNTWORDS,...S.hunt?.words}});
 const huntItems=h=>HUNT?Object.entries(HUNT.ITEMS).filter(([k])=>h.items?.[k]?.on!==false).map(([k,i])=>({k,name:i.name,page:h.items?.[k]?.page||i.page})):[];
 const huntCodes=()=>S.codes.filter(k=>k.for==='hunt');
 async function saveFun(k,v,msg){if(!db||!S.ready){toast('Still loading, try again in a moment');throw 0}
@@ -1876,7 +1874,7 @@ function huntCard(card,edit){
   return card('hunt','Secret discount hunt',on,`Shoppers look around your website for ${its.length} little thing${its.length===1?'':'s'}. Finding them all unlocks one code for <b>${DEALS.dollars(h.off)} off</b> when they spend ${DEALS.dollars(h.min)} or more on full-price items. Each code works once, for 7 days.`,
    `<ul class="finds">${its.map(i=>`<li>${HUNT.ITEMS[i.k].art}<span><b>${i.name}</b><br><span class="mute small">${HUNT.HIDEOUTS.find(p=>p[0]===i.page)?.[1]||i.page}</span></span></li>`).join('')}</ul>
     ${on?'':`<p class="note">${h.days==='own'&&h.end>=today()?`Turn it on and it runs from ${when(h)}.`:h.end>=today()&&h.round&&h.days!=='own'?`You stopped this one early. Turn it on and it carries on until ${fmtDate(h.end)}.`:'Turn it on and it runs for 7 days, then finishes by itself.'}</p>`}
-    ${mine.length?`<p class="small"><b>${mine.length}</b> of ${num(h.limit)} codes claimed, <b>${used}</b> used.</p>`:''}<p class="note" id="x_hw" hidden></p><p class="mute small" style="margin-bottom:0">There’s a ready-made banner for it in Sales and banners.</p>`,edit('hunt'),tag);
+    ${mine.length?`<p class="small"><b>${mine.length}</b> of ${num(h.limit)} codes claimed, <b>${used}</b> used.</p>`:''}<p class="note" id="x_hw" hidden></p><p class="mute small" style="margin-bottom:0">It’s a surprise, so nothing on the website mentions it. When someone taps one, a little window tells them how many are left.</p>`,edit('hunt'),tag);
 }
 /* what's left from the tightest orders that could use a hunt code */
 function huntNote(h){
@@ -1888,16 +1886,16 @@ function huntNote(h){
   return w.keep<-.004?{bad:true,text:`<b>Some orders would lose money.</b> The worst is ${what}: you’d lose about <b>${money(-w.keep)}</b>.${free?' Your free postage offer is part of that.':''} Try a smaller amount or a bigger minimum.${no}`}:{text:`No order HQ checked loses money. You’d keep the least on ${what}: about <b>${money(w.keep)}</b> after making it${free?' and paying for free postage':''}.${no}`};
 }
 function huntForm(){
-  const h=huntNow(),spec=[['off','Takes off ($)','number'],['min','Minimum spend on full-price items ($)','number'],['limit','Most codes to give out','number'],['days','When','select',[['7','7 days, from when I turn it on'],['own','Dates I choose']],1]],dates=[['start','First day','date'],['end','Last day','date']],words=[['title','Heading','text',0,1],['text','Words','area']];
+  const h=huntNow(),spec=[['off','Takes off ($)','number'],['min','Minimum spend on full-price items ($)','number'],['limit','Most codes to give out','number'],['days','When','select',[['7','7 days, from when I turn it on'],['own','Dates I choose']],1]],dates=[['start','First day','date'],['end','Last day','date']],words=[['found','When they find one','text',0,1],['more','How many are left','text',0,1],['again','When they tap one they already have','text',0,1],['all','When they’ve found everything','text',0,1],['prize','Above the code','text',0,1]];
   const sel=(k,i)=>`<label>${i.name} <span class="mute">hides on</span><select id="hu_${k}">${opts([...HUNT.HIDEOUTS,['','Nowhere, leave it out']],h.items?.[k]?.on===false?'':h.items?.[k]?.page||i.page)}</select></label>`;
-  openModal('Secret discount hunt',`${fields(spec,h)}<div id="hu_d" style="margin-top:12px">${fields(dates,h.days==='own'?h:{})}</div><p class="note" id="hu_n">Checking your costs…</p><div class="sect">Words on the home page</div>${fields(words,h)}<p class="mute small">The amount, the minimum spend and how long a code lasts are added for you, so they’re always right. Say how many things are hidden only if you keep it up to date.</p><div class="sect">What’s hidden, and where</div><div class="fgrid">${Object.entries(HUNT.ITEMS).map(([k,i])=>sel(k,i)).join('')}</div>`,async()=>{
-    const n={...S.hunt,...read(spec),...read(words),items:Object.fromEntries(Object.keys(HUNT.ITEMS).map(k=>{const p=$('#hu_'+k).value;return[k,{on:!!p,page:p||HUNT.ITEMS[k].page}]}))},d=read(dates);n.off=+n.off.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.floor(n.limit);
+  openModal('Secret discount hunt',`${fields(spec,h)}<div id="hu_d" style="margin-top:12px">${fields(dates,h.days==='own'?h:{})}</div><p class="note" id="hu_n">Checking your costs…</p><div class="sect">Words in the little window</div>${fields(words,h.words)}<p class="mute small">Keep <b>{item}</b> where you want the name of what they found, and <b>{left}</b> where you want how many are left. The code, the amount, the minimum spend and the last day to use it are added for you.</p><div class="sect">What’s hidden, and where</div><div class="fgrid">${Object.entries(HUNT.ITEMS).map(([k,i])=>sel(k,i)).join('')}</div>`,async()=>{
+    const n={...S.hunt,...read(spec),words:read(words),items:Object.fromEntries(Object.keys(HUNT.ITEMS).map(k=>{const p=$('#hu_'+k).value;return[k,{on:!!p,page:p||HUNT.ITEMS[k].page}]}))},d=read(dates);n.off=+n.off.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.floor(n.limit);
     if(!(n.off>0)){toast('Enter how much it takes off');return false}if(n.min<=n.off){toast(`Set a minimum spend above ${DEALS.dollars(n.off)}`);return false}if(!(n.limit>0)){toast('Enter how many codes to give out');return false}
-    if(!n.title||!n.text){toast('Fill in the heading and words');return false}if(!Object.values(n.items).some(i=>i.on)){toast('Hide at least one thing');return false}
+    if(Object.values(n.words).some(x=>!x)){toast('Fill in all the words');return false}if(!n.words.more.includes('{left}')){toast('Keep {left} in the second line, so people know how many are left');return false}{const odd=Object.values(n.words).join(' ').match(/\{(?!item\}|left\})[^}]*\}?/);if(odd){toast(`${odd[0]} won’t be filled in. Check the spelling`);return false}}for(const x in n.words)if(n.words[x]===HUNT.HUNTWORDS[x])delete n.words[x];if(!Object.values(n.items).some(i=>i.on)){toast('Hide at least one thing');return false}
     if(n.days==='own'){if(!d.start||!d.end){toast('Choose the first and last day');return false}if(badDates({...d}))return false;if(h.round&&h.end&&h.end<today()&&d.end>=today())n.round=uid();Object.assign(n,d)}
     else if(h.days==='own'){if(n.on){n.start=today();n.end=addDays(today(),6)}else n.start=n.end=''}
     n.round=n.round||uid();await saveFun('hunt',n,n.on?undefined:'Saved. It’s turned off.')});
-  $('#f_title').maxLength=80;$('#f_text').maxLength=300;
+  for(const[x]of words)$('#f_'+x).maxLength=140;
   const draw=()=>{const e=$('#hu_n');if(!e)return;const n={...read(spec)};$('#hu_d').style.display=n.days==='own'?'':'none';const most=num(n.off)*Math.floor(num(n.limit));e.innerHTML=!(n.off>0)||n.min<=n.off?'Enter an amount, and a minimum spend above it.':`${FP.rows===null&&!FP.done?'':huntNote(n).text}<br>If every code gets used, that’s ${money(most)} off in total.`};
   $('#mform').addEventListener('input',draw);$('#mform').addEventListener('change',draw);$('#hu_d').style.display=h.days==='own'?'':'none';freePostLoad(true).then(()=>{FP.done=true;draw()});
 }

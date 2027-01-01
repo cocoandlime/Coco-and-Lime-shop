@@ -14,7 +14,7 @@ export function cleanHunt(h) {
   if (!h || !KEY.test(h.round || '')) return null;
   const x = { on: !!h.on, start: day(h.start), end: day(h.end) }, off = Math.round(+h.off * 100) / 100, min = Math.round(+h.min * 100) / 100, limit = Math.floor(+h.limit), pages = HIDEOUTS.map(p => p[0]), set = h.items || {};
   const items = Object.fromEntries(Object.entries(ITEMS).filter(([k]) => (set[k] || {}).on !== false).map(([k, i]) => [k, pages.includes((set[k] || {}).page) ? set[k].page : i.page]));
-  return x.end && statusOf(x) === 'live' && off > 0 && min > off && limit > 0 && Object.keys(items).length ? { round: h.round, off, min, limit, items, title: text(h.title, 80) || HUNTWORDS.title, text: text(h.text, 300) || HUNTWORDS.text } : null;
+  return x.end && statusOf(x) === 'live' && off > 0 && min > off && limit > 0 && Object.keys(items).length ? { round: h.round, off, min, limit, items, words: Object.fromEntries(Object.entries(HUNTWORDS).map(([k, v]) => [k, text((h.words || {})[k], 140) || v])) } : null;
 }
 // Codes from a hunt last a week, so the cart keeps its coupon box for a week after the last day, even if Tara stops the hunt early
 export const huntCodes = h => !!(h && KEY.test(h.round || '') && day(h.end) && (!day(h.start) || h.start <= perthToday()) && Date.parse(h.end) + 7 * 864e5 >= Date.parse(perthToday()));
