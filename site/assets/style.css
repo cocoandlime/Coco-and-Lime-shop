@@ -108,7 +108,10 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 .code{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:24px}
 html:not(.no-finder) [data-nofinder]{display:none}
 .linkbtn+.linkbtn{margin-left:8px}
-[data-word=story]{white-space:pre-line}
+[data-lines]{white-space:pre-line}
+.story{padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:32px 56px;align-items:center}.story>div{flex:1.2 1 340px}.story>img{flex:1 1 300px;width:300px;height:auto;max-height:560px;object-fit:cover;border-radius:18px}.story p{font-size:17px;line-height:1.7;margin:14px 0 0;max-width:620px}
+/* the market dates just above already show the stall */
+section:not([hidden]):has([data-p=stall])+.story>img[src$="market-stall.jpg"]{display:none}
 .backform{display:grid;gap:10px}.backform>div{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .giftbox{border:1px solid #e0e0e0;border-radius:14px;padding:14px 16px;margin-top:24px}.giftbox .tick{flex-direction:row;align-items:flex-start;gap:12px;font-weight:400;font-size:15px;cursor:pointer}.giftbox .tick input{width:22px;height:22px;flex:none}.giftbox textarea{min-height:90px;margin-top:4px}
 #markets p{padding:18px 0;border-bottom:1px solid #d4d4d4;margin:0}#markets p:last-child{border:0}
@@ -181,7 +184,7 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 #homebanner.over::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.58)}
 #homebanner.over .wrap{min-height:clamp(260px,34vw,420px)}
 /* Parts of the site hidden in HQ */
-.off-fragrances #fragrances,.off-fragrances a[href$="#fragrances"],.off-making [data-sec=making],.off-club #club,.off-club #rewards,.off-club #pts,.off-club :is(nav,.links,.herobtns) a[href$="#club"],.off-wholesale [data-sec=wholesale],.off-wholesale a[href="enquire.html"],.off-custom [data-sec=custom],.off-custom a[href="enquire.html?type=custom"],.off-wholesale.off-custom section:has(>[data-sec=custom]),.off-leaves .vine{display:none!important}
+.off-fragrances #fragrances,.off-fragrances a[href$="#fragrances"],.off-making [data-sec=making],.off-story #story,.off-story a[href$="#story"],.off-club #club,.off-club #rewards,.off-club #pts,.off-club :is(nav,.links,.herobtns) a[href$="#club"],.off-wholesale [data-sec=wholesale],.off-wholesale a[href="enquire.html"],.off-custom [data-sec=custom],.off-custom a[href="enquire.html?type=custom"],.off-wholesale.off-custom section:has(>[data-sec=custom]),.off-leaves .vine{display:none!important}
 .off-leaves :is(main,.edge,.vines,footer.site,.sprig)::before,.off-leaves :is(main,.edge,.vines,footer.site,.sprig)::after{display:none!important}
 .off-leaves footer.site .cols{padding-top:56px}
 

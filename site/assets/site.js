@@ -2,13 +2,13 @@
 // previews both use this, so a preview always matches the website. A page marks a spot with data-t="name" (wording)
 // or data-p="name" (a photo). Spots without a mark can't be changed in HQ.
 export const TONES = { light: 'Light grey', black: 'Black', green: 'Soft green', rose: 'Soft rose gold', cream: 'Warm cream' };
-export const SECTIONS = { fragrances: 'Our fragrances', making: 'Made by hand', club: 'Rewards', wholesale: 'Wholesale', custom: 'Custom orders', leaves: 'Leaves' };
+export const SECTIONS = { fragrances: 'Our fragrances', making: 'Made by hand', story: 'Our story', club: 'Rewards', wholesale: 'Wholesale', custom: 'Custom orders', leaves: 'Leaves' };
 export const photoUrl = id => '/.netlify/functions/photo?id=' + id;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const list = e => /^(UL|OL)$/.test(e.tagName);
 
 // The wording in a spot now. A list is one line for each point.
-export const textOf = e => (list(e) ? [...e.children].map(li => li.textContent) : [e.textContent]).map(t => t.replace(/\s+/g, ' ').trim()).join('\n');
+export const textOf = e => (list(e) ? [...e.children].map(li => li.textContent) : e.hasAttribute('data-lines') ? e.textContent.trim().split('\n') : [e.textContent]).map(t => t.replace(/\s+/g, ' ').trim()).join('\n');
 export function putText(e, v) {
   e.hidden = false;
   if (list(e)) return e.replaceChildren(...v.split('\n').map(l => l.trim()).filter(Boolean).map(l => Object.assign(e.ownerDocument.createElement('li'), { textContent: l })));

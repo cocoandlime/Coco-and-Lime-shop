@@ -48,7 +48,7 @@ export function cleanFreePost(f) {
 export const findCode = (promos, typed) => promos.ownCodes && codeText(typed) && promos.codes.find(c => c.code === codeText(typed)) || null;
 
 // The wording Tara changes in HQ > Website wording. Anything blank is left out, and the page keeps its own words or hides that spot.
-const WORDS = { strip: 140, heading: 90, intro: 300, posting: 300, story: 2500 };
+const WORDS = { strip: 140, heading: 90, intro: 300, posting: 300 };
 export function cleanWords(w) {
   const x = Object.fromEntries(Object.entries(WORDS).map(([k, max]) => [k, text(w[k], max)])), insta = text(w.instagram, 60).replace(/^.*instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
   if (/^[\w.]{1,30}$/.test(insta)) x.instagram = insta;

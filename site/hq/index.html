@@ -380,7 +380,6 @@ const STARTERS=[
   ['pick','st-leaves','Which leaves?','Green trailing leaves, or black and white like your logo. Green stays unless you choose the other.'],
   ['pick','st-near','Cheaper postage for people nearby?','Right now the price is the same for every postcode.'],
   ['hold','st-ads','Video ads','Several versions are saved.'],
-  ['hold','st-story','“Our story”','A few lines about you and how you started. Rough notes are fine.','#words'],
   ['hold','st-gift','Gift note message','Built, but switched off. The gift tick box stays.','#website'],
   ['no','st-burn','Burn times','Not shown anywhere on the website.'],
   ['no','st-mind','Change-of-mind returns','Faulty items are still looked after.'],
@@ -394,7 +393,7 @@ const STARTERS=[
 const BUILT=[
   ['HQ: changing the website yourself','Add, hide, rename and reorder products|Add and hide fragrances|Words on every page, with a preview|Photos around the site|Hide parts of the home page|Explore the scents, with your own photos|Words in automatic emails|Facebook, TikTok and phone details|Gentle movement, with a switch'],
   ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Set bundles|Build your ultimate bundle|Banners with your own photos and colours|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
-  ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup'],
+  ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Our story|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup'],
   ['HQ: running the website','Sales and banners|Website products|Your own coupon codes|Edit website wording|Show or hide switches'],
   ['HQ: making and selling','Market day|Pour planner|Batch approval and history|Old and faulty stock|Packing screen'],
   ['HQ: money and safety','Dashboard|Visitors and carts|Money in and out|Wholesale invoices|Supplier invoices|To-do list|Two-step sign-in for HQ|Remove a customer’s details|Backups'],
@@ -1482,7 +1481,7 @@ const SWITCHES=[['scentFinder','Scent finder',()=>S.scentFinder?.on!==false,'The
   ['giftbox','Build your ultimate bundle',()=>S.giftbox,'A page where shoppers make their own bundle and watch the price change. Your deals and bundles count, so turn some on first. It only lets in what fits one Australia Post box.'],
   ['gift','Gift note',()=>S.gift,'A box for a short message, when a shopper ticks “This is a gift”. You see it on the Packing screen.'],
   ['pickup','Local pickup',()=>S.pickup,'Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
-const SECNOTE={fragrances:'The list of fragrances on the home page, and its menu link.',making:'The three photos of how your candles are made.',club:'The Rewards sign-up and everything about points. People already in it keep their points.',wholesale:'The wholesale card and its menu links.',custom:'The custom orders card and its menu links.',leaves:'The green leaves around every page.'};
+const SECNOTE={fragrances:'The list of fragrances on the home page, and its menu link.',making:'The three photos of how your candles are made.',story:'How Coco and Lime began, near the bottom of the home page, and its link at the bottom of every page.',club:'The Rewards sign-up and everything about points. People already in it keep their points.',wholesale:'The wholesale card and its menu links.',custom:'The custom orders card and its menu links.',leaves:'The green leaves around every page.'};
 async function saveSite(part,msg){if(!db||!S.ready){toast('Still loading, try again in a moment');throw 0}
   try{await db.doc('config/site').set({...S.site,...part})}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast(msg||'Saved. The website updates within a minute or two.')}
 async function switchSec(k){const off=S.site.off||[],hide=!off.includes(k);try{await saveSite({off:hide?[...off,k]:off.filter(x=>x!==k)},SITE.SECTIONS[k]+(hide?' hidden':' showing')+'. The website updates within a minute or two.')}catch{}}
@@ -1496,8 +1495,8 @@ async function switchSite(k){
 }
 
 /* website wording and markets */
-const WORDSPEC=[['strip','Thin strip at the top of every page (a banner replaces it while one is on)','text',0,1],['heading','Home page heading','text',0,1],['intro','Home page introduction','area'],['posting','How long orders take to pack and post','area'],['story','Our story','area'],['instagram','Instagram name','text'],['facebook','Facebook page (the part after facebook.com/)','text'],['tiktok','TikTok name','text'],['phone','Phone number (only if you want shoppers to call)','text'],['email','Contact email','email']];
-const WORDMAX={strip:140,heading:90,intro:300,posting:300,story:2500,instagram:60,facebook:120,tiktok:60,phone:20,email:200};
+const WORDSPEC=[['strip','Thin strip at the top of every page (a banner replaces it while one is on)','text',0,1],['heading','Home page heading','text',0,1],['intro','Home page introduction','area'],['posting','How long orders take to pack and post','area'],['instagram','Instagram name','text'],['facebook','Facebook page (the part after facebook.com/)','text'],['tiktok','TikTok name','text'],['phone','Phone number (only if you want shoppers to call)','text'],['email','Contact email','email']];
+const WORDMAX={strip:140,heading:90,intro:300,posting:300,instagram:60,facebook:120,tiktok:60,phone:20,email:200};
 const WORDBASE={strip:'Hand-poured soy candles · Earn points on every order',heading:'Hand-poured soy wax candles, made to be gifted',intro:'Clean-burning soy wax in matte black jars and tins, boxed and ready to give. Reed diffusers to match, in all seven of our fragrances.',email:'cocoandlime@outlook.com.au'};
 function wordsView(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
@@ -1509,8 +1508,8 @@ function wordsView(){
 /* other wording and photos: config document site, {t:{spot:words},p:{spot:{id,alt,before}},off:[sections]}. The spots are found in the pages themselves (data-t and data-p), so this list never falls behind. */
 const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['build-a-bundle','Build your ultimate bundle'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
 const PAGENOTE={care:'The safety advice stays as it is, so it can’t be changed by accident.',returns:'The policy itself is fixed, because it covers your customers’ legal rights. Ask Claude if you want it changed.',info:'The shipping, returns and Rewards parts are fixed, because they follow your settings.',cart:'The rest of this page is fixed so checkout always works.','scent-finder':'The questions and fragrances are in Sales and banners.'};
-const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['giftbox','index','Build your ultimate bundle photo'],['care','care','Candle care photo']];
-const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg',giftbox:'rose-gold-1.jpg'};
+const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['giftbox','index','Build your ultimate bundle photo'],['story','index','Our story photo'],['care','care','Candle care photo']];
+const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg',giftbox:'rose-gold-1.jpg',story:'market-stall.jpg'};
 /* Explore the scents has three photos for each fragrance, see assets/explore.js */
 const scentSpots=()=>(CAT?.scents||[]).filter(n=>!(S.range?.hide?.scents||[]).includes(n)).flatMap(n=>EXPLORE.spotsOf(n));
 const picSpot=k=>{const x=PICS.find(i=>i[0]===k),s=!x&&scentSpots().find(i=>i.key===k);return x?{page:x[1],name:x[2],src:'../assets/img/'+PICFILE[k]}:s?{page:'index',name:s.name,src:s.src&&'../'+s.src,scent:true}:null};
@@ -1534,7 +1533,7 @@ async function drawPreview(page,change,focus){
   document.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pw==='1'===prevWide));
   let doc;try{doc=await shopPage(page)}catch{box.innerHTML='<p class="mute small">The preview couldn’t load. You can still save.</p>';return}if(mine!==prevNo||!box.isConnected)return;
   doc.querySelectorAll('script,link[rel=preload],link[rel=canonical]').forEach(e=>e.remove());doc.head.prepend(Object.assign(doc.createElement('base'),{href:new URL('../',location).href}));
-  for(const k of ['heading','intro','story'])if(S.words[k])doc.querySelectorAll(`[data-word=${k}]`).forEach(e=>{e.textContent=S.words[k];e.hidden=false});if(S.words.strip)doc.querySelector('.bar').textContent=S.words.strip;
+  for(const k of ['heading','intro'])if(S.words[k])doc.querySelectorAll(`[data-word=${k}]`).forEach(e=>{e.textContent=S.words[k];e.hidden=false});if(S.words.strip)doc.querySelector('.bar').textContent=S.words.strip;
   if(page==='index'&&EXPLORE&&CAT&&(focus&&doc.querySelector(focus)?.closest('#explore')||S.explore&&!(focus&&doc.querySelector(focus)?.closest('#scentlist'))))fillExplore(doc,S.site.p||{},SITE.photoUrl);
   SITE.applySite(doc,S.site);change(doc);doc.querySelectorAll('[data-need],[data-giftbox],#bundles,#gift').forEach(e=>{if(focus&&(e.matches(focus)||e.querySelector(focus)))e.hidden=false});
   const f=document.createElement('iframe'),k=Math.min(1,box.clientWidth/w);f.title='Preview of the website';f.tabIndex=-1;f.sandbox='allow-same-origin';f.dataset.focus=focus||'';f.dataset.w=w;
@@ -1548,7 +1547,7 @@ async function pageForm(p){
   if(!db||!S.ready||!SITE){toast('Still loading, try again in a moment');return}
   let doc;try{doc=await shopPage(p)}catch{toast('That page couldn’t be opened. Check your connection and try again.');return}
   const spots=[...doc.querySelectorAll('[data-t]')].filter(e=>p==='index'||!e.closest('footer')),t=S.site.t||{},name=PAGES.find(x=>x[0]===p)[1],was=Object.fromEntries(spots.map(e=>[e.dataset.t,SITE.textOf(e)]));
-  openModal(name,`${PAGENOTE[p]?`<p class="note" style="margin-top:0">${PAGENOTE[p]}</p>`:''}${p==='index'?'<p class="mute small">The top heading and introduction are under “Main words and contact details”.</p>':''}<div class="fgrid">${spots.map(e=>{const k=e.dataset.t,v=t[k]||was[k];return`<label class="full">${k==='foot-line'?'Line under the logo at the bottom of every page':spotName(e)}<textarea class="pg_t" data-k="${k}" maxlength="1500" rows="${Math.min(6,Math.max(1,v.split('\n').length,Math.ceil(v.length/45)))}">${esc(v)}</textarea></label><button type="button" class="sm ghost full pg_o" data-k="${k}" style="justify-self:start"${v===was[k]?' hidden':''}>Put the original back</button>`}).join('')}</div>${PREVBAR}`,async()=>{
+  openModal(name,`${PAGENOTE[p]?`<p class="note" style="margin-top:0">${PAGENOTE[p]}</p>`:''}${p==='index'?'<p class="mute small">The top heading and introduction are under “Main words and contact details”.</p>':''}<div class="fgrid">${spots.map(e=>{const k=e.dataset.t,v=t[k]||was[k];return`<label class="full">${k==='foot-line'?'Line under the logo at the bottom of every page':spotName(e)}<textarea class="pg_t" data-k="${k}" maxlength="1500" rows="${Math.min(12,Math.max(1,v.split('\n').length,Math.ceil(v.length/45)))}">${esc(v)}</textarea></label><button type="button" class="sm ghost full pg_o" data-k="${k}" style="justify-self:start"${v===was[k]?' hidden':''}>Put the original back</button>`}).join('')}</div>${PREVBAR}`,async()=>{
     const n={...t,...grab()};for(const k of Object.keys(was))if(!n[k]||n[k]===was[k])delete n[k];await saveSite({t:n})});
   const grab=()=>Object.fromEntries([...document.querySelectorAll('.pg_t')].map(e=>[e.dataset.k,e.value.replace(/\r/g,'').trim()]));let at='';
   const draw=()=>drawPreview(p,d=>SITE.applySite(d,{...S.site,t:{...was,...Object.fromEntries(Object.entries(grab()).filter(([k,v])=>v&&v!==was[k]))}}),at);
