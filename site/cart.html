@@ -51,6 +51,7 @@
 <label style="flex:0 1 220px">Coupon code<input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <button class="btn ghost" id="usecode">Apply</button>
 <button class="linkbtn" type="button" id="nocode" hidden>Remove code</button>
+<label id="friendbox" style="flex:1 1 100%;max-width:420px" hidden>Your email, so we can check it’s your first order<input type="email" id="femail" autocomplete="email" maxlength="200"></label>
 <p class="small" id="codemsg" role="status" style="margin:0;flex-basis:100%"></p>
 </form>
 <div id="sum" style="margin-top:24px;border-top:1px solid #e6e6e6;padding-top:18px;display:grid;grid-template-columns:1fr auto;gap:6px 24px;font-size:17px"></div>
@@ -113,6 +114,7 @@ function draw() {
   $('paynote').hidden = $('sum').hidden = false; $('giftbox').hidden = false; $('giftnote').hidden = !gifts || !$('isgift').checked;
   $('codebox').hidden = !coupons; $('nocode').hidden = !coupon; $('usecode').hidden = !!coupon; $('code').readOnly = !!coupon;
   if (coupon) $('code').value = coupon.code;
+  $('friendbox').hidden = !(coupon && coupon.friend && deal.code);
   $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
   const sel = options.find(o => o.code === service);
   const ship = pickup ? 0 : sel ? priceOf(sel, goods) : null;
@@ -226,8 +228,10 @@ CL.load().then(c => {
   $('nocode').onclick = () => { setCode(null); codeErr = ''; $('code').value = ''; draw(); $('code').focus(); };
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {
-    $('cerr').textContent = ''; $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
-    try { const d = await api('checkout', { items: lines(), delivery: method, postcode, service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: priceOf(options.find(o => o.code === service) || {}, lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0) - dealsOn(lines()).saving) } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
+    $('cerr').textContent = '';
+    if (!$('friendbox').hidden && (!$('femail').value.trim() || !$('femail').checkValidity())) { $('cerr').textContent = 'Please enter your email, so we can check your friend’s code.'; $('femail').focus(); return; }
+    $('go').disabled = true; $('go').textContent = 'Opening secure checkout…';
+    try { const d = await api('checkout', { items: lines(), delivery: method, postcode, service, subtotal: lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0), saving: dealsOn(lines()).saving, code: coupon ? coupon.code : '', friendEmail: coupon && coupon.friend ? $('femail').value.trim() : '', isGift: $('isgift').checked, gift: gifts && $('isgift').checked ? $('gift').value : '', ...(method === 'ship' ? { shipping: priceOf(options.find(o => o.code === service) || {}, lines().reduce((a, l) => a + cat.products[l.id].price * l.qty, 0) - dealsOn(lines()).saving) } : {}), email: $('ragree').checked ? $('remail').value.trim() : '' }); location.href = d.url; }
     catch (e) { $('cerr').textContent = e.message; $('go').textContent = 'Checkout'; if (e.noCode) { setCode(null); $('code').value = ''; } if (e.changed) await loadDeals(true).catch(() => {}); if (e.changed) requote(); else draw(); }
   };
 });

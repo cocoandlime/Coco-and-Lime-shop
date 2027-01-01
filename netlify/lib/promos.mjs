@@ -2,6 +2,7 @@
 import catalogue from '../../site/assets/products.json';
 import { statusOf, bannerFor, priceNow, codeText, perthToday, freePostText } from '../../site/assets/deals.js';
 import { canSend } from './reminders.mjs';
+import { publicRewards } from './rewards.mjs';
 import { cleanEmail } from './db.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
@@ -32,10 +33,9 @@ export function cleanFreePost(f) {
   const over = Math.round(Number(f.over ?? NaN) * 100) / 100;
   return over >= 0 && over <= 10000 && statusOf({ on: !!f.on, start: day(f.start), end: day(f.end) }) === 'live' ? { over, text: freePostText({ over }) } : null;
 }
-// The Rewards figures the website mentions: points needed, what the reward is worth and the least to spend to use it
-export const rewardsOf = s => Object.fromEntries([['points', s.threshold, 100], ['off', s.reward, 10], ['min', s.rewardMin, 35]].map(([k, v, was]) => [k, v !== '' && v != null && Number(v) >= 0 && Number(v) <= 100000 ? Number(v) : was]));
-// The live coupon for what a shopper typed, or null. Always null while the coupon box is hidden.
-export const findCode = (promos, typed) => promos.coupons && codeText(typed) && promos.codes.find(c => c.code === codeText(typed)) || null;
+// The live coupon of Tara's for what a shopper typed, or null. Always null while the coupon box is hidden in HQ.
+// Codes that belong to one shopper are in rewards.mjs.
+export const findCode = (promos, typed) => promos.ownCodes && codeText(typed) && promos.codes.find(c => c.code === codeText(typed)) || null;
 
 // The wording Tara changes in HQ > Website wording. Anything blank is left out, and the page keeps its own words or hides that spot.
 const WORDS = { strip: 140, heading: 90, intro: 300, posting: 300, story: 2500 };
@@ -77,18 +77,19 @@ export function shopFrom(rows, sold = {}) {
 }
 
 // What's live right now: { deals, bar, home, remind, pickup, finder, coupons, codes, shop }. codes are the live coupons: never send them to the shop.
-// finder: whether the scent finder shows. coupons: whether the cart has a coupon box.
+// finder: whether the scent finder shows. coupons: whether the cart has a coupon box. ownCodes: whether Tara's own codes work. settings: HQ's settings, never sent to the shop.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], words: {}, markets: [], abn: '', gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
-  const finder = (conf('scentFinder') || {}).on !== false, coupons = !!(conf('coupons') || {}).on;
+  const rewards = publicRewards(conf('settings')), ownCodes = !!(conf('coupons') || {}).on, coupons = ownCodes || rewards.auto || !!rewards.friend || !!rewards.bday;   // emailed codes need the box too
+  const finder = (conf('scentFinder') || {}).on !== false;
   const banners = pick('banners', cleanBanner).map(b => !finder && b.link === 'scent-finder.html' ? { ...b, link: 'index.html#shop', button: '' } : b);   // never a button to a hidden page
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons,
+  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, ownCodes,
     words: cleanWords(conf('words') || {}), markets: cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday()), abn: cleanAbn((conf('settings') || {}).abn),
-    gift: !!(conf('gift') || {}).on, freePost: cleanFreePost(conf('freePost') || {}), rewards: rewardsOf(conf('settings') || {}), postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
+    gift: !!(conf('gift') || {}).on, freePost: cleanFreePost(conf('freePost') || {}), rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
 }

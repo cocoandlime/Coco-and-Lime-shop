@@ -77,16 +77,17 @@
 <div class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
 <div style="flex:1 1 420px">
 <h2 style="font-size:46px">Coco and Lime Rewards</h2>
-<p style="font-size:18px;color:#cfcfcf;margin:18px 0 26px;max-width:520px">Earn a point for every dollar you spend online or at our market stall. Reach <span data-rw="points">100</span> points and take <span data-rw="off">$10</span> off full-price items<span data-rwmin> when you spend <span data-rw="min">$35</span> or more on them</span>.</p>
+<p style="font-size:18px;color:#cfcfcf;margin:18px 0 26px;max-width:520px">Earn a point for every dollar you spend online or at our market stall. Reach <span data-rw="points">100</span> points and take <span data-rw="off">$10</span> off full-price items<span data-rwif="min"> when you spend <span data-rw="min">$35</span> or more on them</span>.<span data-rwif="join" hidden> You get <span data-rw="join">20</span> points just for joining.</span><span data-rwif="friend" hidden> Share your code and you and a friend each get <span data-rw="friend">$10</span> off.</span><span data-rwif="bday" hidden> Tell us your birthday month and get <span data-rw="bday">10%</span> off that month.</span></p>
 <form name="coco-club" method="POST" action="sent.html?f=club" data-netlify="true" netlify-honeypot="company" style="display:flex;flex-wrap:wrap;gap:10px;max-width:540px">
 <input type="hidden" name="form-name" value="coco-club">
 <p hidden><label>Leave empty<input name="company"></label></p>
 <label style="flex:1 1 200px">Name<input name="name" autocomplete="name" required style="border:0"></label>
 <label style="flex:1 1 240px">Email<input type="email" name="email" autocomplete="email" required style="border:0"></label>
 <label style="flex:1 1 200px">Mobile (optional)<input type="tel" name="mobile" autocomplete="tel" style="border:0"></label>
+<label style="flex:1 1 200px" data-rwif="bday" hidden>Birthday month (optional)<select name="birthmonth" style="border:0;color:#000"><option value="">Choose a month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
 <label style="flex-basis:100%;flex-direction:row;align-items:center;gap:10px;font-weight:400;color:#cfcfcf"><input type="checkbox" name="marketing" value="yes" style="width:22px;height:22px;flex:none">Yes, send me emails or texts about rewards and new scents (optional)</label>
 <button class="btn light" type="submit">Join free</button>
-<p class="small" style="flex-basis:100%;margin:0;color:#bdbdbd">We use your details to run your points. <a href="privacy.html" style="color:inherit">Privacy</a> · <a href="info.html#rewards" style="color:inherit">How points work</a></p>
+<p class="small" style="flex-basis:100%;margin:0;color:#bdbdbd">We’ll email you about your points, rewards and codes. You can unsubscribe at any time. <a href="privacy.html" style="color:inherit">Privacy</a> · <a href="info.html#rewards" style="color:inherit">How points work</a></p>
 </form>
 </div>
 <div style="flex:1 1 340px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">

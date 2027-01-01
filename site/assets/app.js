@@ -44,8 +44,8 @@ const CL = (() => {
     if (w.strip) { const bar = document.querySelector('.bar'); if (bar) bar.textContent = w.strip; }
     if (w.email) all('main a[href^="mailto:"]').forEach(a => { a.href = 'mailto:' + w.email; a.textContent = w.email; });
     if (w.instagram) all('[data-insta]').forEach(a => { a.href = 'https://www.instagram.com/' + w.instagram + '/'; a.rel = 'noopener'; if (a.dataset.insta) a.textContent = '@' + w.instagram; a.hidden = false; const box = a.closest('[data-need]'); if (box) box.hidden = false; });
-    if (p.rewards) all('[data-rw]').forEach(e => { const v = p.rewards[e.dataset.rw]; e.textContent = e.dataset.rw === 'points' ? v : '$' + (Number.isInteger(v) ? v : v.toFixed(2)); });
-    if (p.rewards) all('[data-rwmin]').forEach(e => e.hidden = !p.rewards.min);
+    if (p.rewards) all('[data-rw]').forEach(e => { const v = p.rewards[e.dataset.rw]; e.textContent = /^(points|join)$/.test(e.dataset.rw) ? v : e.dataset.rw === 'bday' ? v + '%' : '$' + (Number.isInteger(v) ? v : v.toFixed(2)); });
+    if (p.rewards) all('[data-rwif]').forEach(e => e.hidden = e.dataset.rwif[0] === '!' ? !!p.rewards[e.dataset.rwif.slice(1)] : !p.rewards[e.dataset.rwif]);
     if (p.abn) all('[data-abn]').forEach(e => { e.textContent = ' · ABN ' + p.abn; e.hidden = false; });
     const m = document.getElementById('markets');
     if (m && (p.markets || []).length) {
@@ -66,7 +66,14 @@ const CL = (() => {
     b.onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
     box.append(v, b); v.play().catch(() => {});
   }
+  // A link from a Rewards email (?code=THANKS-ABC123) keeps the code ready for the cart
+  function keepCode() {
+    const c = (new URLSearchParams(location.search).get('code') || '').toUpperCase(); if (!/^[A-Z]+-[A-Z0-9]{6}$/.test(c)) return;
+    try { sessionStorage.setItem('cocolime-code', c); } catch { return; }
+    history.replaceState(null, '', location.pathname + location.hash); toast('Your code ' + c + ' is ready in your cart');
+  }
   async function showPromos() {
+    keepCode();
     const p = await promos();
     showWords(p);
     if (p.video) showVideo();
