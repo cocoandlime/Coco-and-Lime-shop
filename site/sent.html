@@ -42,7 +42,7 @@
 </footer>
 <script src="assets/app.js"></script>
 <script>{
-if (new URLSearchParams(location.search).get('f') === 'club') { document.getElementById('h').textContent = 'Welcome to Coco and Lime Rewards'; document.getElementById('p').textContent = 'You’ll start earning a point for every dollar you spend, online or at our markets.'; }
+if (new URLSearchParams(location.search).get('f') === 'club') { document.getElementById('h').textContent = 'Welcome to Coco and Lime Rewards'; document.getElementById('p').textContent = 'You’ll start earning a point for every dollar you spend online.'; CL.promos().then(p => { if (p.rewards && p.rewards.market) document.getElementById('p').textContent = 'You’ll start earning a point for every dollar you spend, online or at our markets.'; }); }
 }</script>
 </body>
 </html>

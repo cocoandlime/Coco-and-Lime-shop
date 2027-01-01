@@ -15,11 +15,11 @@ const DAY = 864e5, MONTHS = ['January', 'February', 'March', 'April', 'May', 'Ju
 export function rewardConf(s) {
   s = s || {};
   const n = (k, was, max = 100000) => s[k] !== '' && s[k] != null && Number(s[k]) >= 0 && Number(s[k]) <= max ? Number(s[k]) : was;
-  const on = k => s[k] !== false, points = n('threshold', 100), off = n('reward', 10), friendOff = n('friendOff', 10), bdayKind = s.bdayKind === 'percent' ? 'percent' : 'amount', bdayOff = n('bdayOff', 5, bdayKind === 'percent' ? 90 : 100000);
-  return { ppd: n('ppd', 1), points, off, min: n('rewardMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayOff > 0, bdayOff, bdayKind, bdayMin: n('bdayMin', 35) };
+  const on = k => s[k] !== false, market = s.marketRewards === true, points = n('threshold', 100), off = n('reward', 10), friendOff = n('friendOff', 10), bdayKind = s.bdayKind === 'percent' ? 'percent' : 'amount', bdayOff = n('bdayOff', 5, bdayKind === 'percent' ? 90 : 100000);
+  return { market, ppd: n('ppd', 1), points, off, min: n('rewardMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayOff > 0, bdayOff, bdayKind, bdayMin: n('bdayMin', 35) };
 }
 // What the website can say. The emailed extras only count once there's a sending account.
-export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? (c.bdayKind === 'percent' ? c.bdayOff + '%' : dollars(c.bdayOff)) : '', bdayMin: c.bday && m ? c.bdayMin : 0 }; };
+export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { market: c.market, points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? (c.bdayKind === 'percent' ? c.bdayOff + '%' : dollars(c.bdayOff)) : '', bdayMin: c.bday && m ? c.bdayMin : 0 }; };
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode = word => word + '-' + Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join('');
@@ -125,9 +125,10 @@ export async function sendCode(key, settings, now = Date.now()) {
   const x = await getDoc('codes', key); if (!x || x.mailedAt || x.for === 'friend' || statusOf(x) !== 'live') return false;
   const c = await getDoc('customers', x.who); if (!await canMail(c)) return false;
   const amount = x.kind === 'percent' ? x.value + '%' : dollars(x.value), month = x.end ? MONTHS[+x.end.slice(5, 7) - 1] : '';
-  const say = { reward: [`Your ${amount} reward from Coco and Lime`, `Thank you for shopping with us. Your points have earned you ${amount} off.`, 'Use it online once, or give us the code at a market.'],
-    thanks: [`Your friend ordered, so here’s ${amount}`, `Thanks for sharing Coco and Lime. A friend has just used your code, so here’s ${amount} off for you too.`, 'Use it online once, or give us the code at a market.'],
-    birthday: [`Happy birthday month! Here’s ${amount} off`, `Happy birthday from Coco and Lime. Here’s ${amount} off to treat yourself in ${month}.`, `Use it once, online or at a market, by the end of ${month}.`] }[x.for];
+  const how = rewardConf(settings).market ? 'Use it online once, or give us the code at a market.' : 'Use it once on our website.', at = rewardConf(settings).market ? ', online or at a market,' : ' on our website';
+  const say = { reward: [`Your ${amount} reward from Coco and Lime`, `Thank you for shopping with us. Your points have earned you ${amount} off.`, how],
+    thanks: [`Your friend ordered, so here’s ${amount}`, `Thanks for sharing Coco and Lime. A friend has just used your code, so here’s ${amount} off for you too.`, how],
+    birthday: [`Happy birthday month! Here’s ${amount} off`, `Happy birthday from Coco and Lime. Here’s ${amount} off to treat yourself in ${month}.`, `Use it once${at} by the end of ${month}.`] }[x.for];
   await putDoc('codes', key, { ...x, mailedAt: now });   // marked first, so nobody is emailed twice
   try { await send({ id: x.who, c, settings, subject: say[0], paras: [say[1], say[2]], code: x.code, small: rules(x.min), link: use(x.code), label: 'Shop with my code', key: 'code-' + key }); return true; }
   catch (e) { await putDoc('codes', key, x); throw e; }

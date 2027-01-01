@@ -197,7 +197,7 @@ const KINDS=['Medium tin','Large tin','Black Monaco','Rose gold','Reed diffuser'
 const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','Reeds','Bottle','Label / packaging','Other'];
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
-const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
+const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
 const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes'];// deals, banners and shop (prices and photos) are what the website shows
@@ -402,7 +402,7 @@ function calcOrder(o){
   const red=o.redeemed?num(S.settings.reward):num(o.codeOff);
   const after=Math.max(0,sub-num(o.discount)-red);
   const total=after+num(o.shipping);
-  const c=o.customerId||o._newCust;const earn=c&&(o.channel!=='Wholesale'||S.settings.wpoints)&&o.status!=='Cancelled'?Math.floor(after*num(S.settings.ppd)):0;
+  const c=o.customerId||o._newCust;const earn=c&&(o.channel!=='Wholesale'||S.settings.wpoints)&&(o.channel!=='Market'||S.settings.marketRewards||num(o.points))&&o.status!=='Cancelled'?Math.floor(after*num(S.settings.ppd)):0;
   return{sub,red,total,earn};
 }
 /* What an order spends on full-price items: no old or faulty stock, sale prices or items in a website deal. Any other discount comes off it too. */
@@ -478,7 +478,7 @@ function orderForm(id,channel){
   },{label:old?'Save order':'Save order',del:old?()=>confirmBox('Delete order #'+o.no+'? Its stock goes back on the shelf and Rewards points are reversed.',async()=>{await remove('orders',o.id);await applyChange(old,null);toast('Order deleted')}):null});
 
   const items=$('#items'),site=old?.stripeId&&old.coupon&&!old.codeOff;// a website order's own code stays as it was
-  let red=old?.redeemed?'points':!site&&old?.coupon?S.codes.find(k=>k.code===old.coupon)?.id||'':'',choices=[];
+  let red=old?.redeemed?'points':!site&&old?.coupon?S.codes.find(k=>k.code===old.coupon)?.id||'':'',choices=[];const was=red;// what this order already had off it
   function gather(){
     const pick=choices.find(x=>x.v===red&&x.ok);
     return{...o,...(site?{}:{coupon:pick?.code||'',codeOff:pick?.code?pick.off:0}),date:$('#o_date').value||today(),channel:$('#o_ch').value,status:$('#o_st').value,customerId:$('#o_c').value,discount:num($('#o_disc').value),shipping:num($('#o_ship').value),redeemed:pick?.v==='points',notes:$('#o_notes').value.trim(),
@@ -488,7 +488,7 @@ function orderForm(id,channel){
     const cid=$('#o_c').value;$('#o_new').style.display=cid==='__new'?'grid':'none';
     const cu=C(cid);
     const avail=cu?num(cu.points)+(old&&old.customerId===cid&&old.status!=='Cancelled'?num(old.redeemed)-num(old.points):0):0;
-    const full=fullPriceSpend(gather());choices=site?[]:rewardChoices(cu,avail,full,old&&old.customerId===cid?old:null);
+    const n0=gather(),full=fullPriceSpend(n0);choices=site?[]:rewardChoices(cu,avail,full,old&&old.customerId===cid?old:null).filter(x=>n0.channel!=='Market'||S.settings.marketRewards||old?.channel==='Market'&&x.v===was);
     if(!choices.some(x=>x.v===red&&x.ok))red='';
     $('#redWrap').style.display=choices.length?'flex':'none';$('#o_red').innerHTML=rewardSelect(choices,red);$('#redLbl').textContent=rewardWhy(choices,full);
     const n=gather();
@@ -771,9 +771,9 @@ function stocktakeInit(){
 
 /* ---------- messages ---------- */
 const TPL={
- 'Reward ready':{s:'You’ve earned a reward at Coco and Lime',b:'Hi {first},\n\nThank you for being part of the Coco and Lime family! You now have {points} Rewards points, which means {reward} off full-price items when you spend {minimum} or more on them. Just mention it at checkout or at our next market.\n\nWarmly,\nCoco and Lime'},
+ 'Reward ready':{s:'You’ve earned a reward at Coco and Lime',b:'Hi {first},\n\nThank you for being part of the Coco and Lime family! You now have {points} Rewards points, which means {reward} off full-price items when you spend {minimum} or more on them. Just reply to this message and we’ll send you a code to use on our website.\n\nWarmly,\nCoco and Lime'},
  'New scent':{s:'A new scent has arrived',b:'Hi {first},\n\nWe’ve just poured a brand new scent and you’re one of the first to hear about it. It’s available now online and at our next market.\n\nWarmly,\nCoco and Lime'},
- 'Market this weekend':{s:'Come and see us this weekend',b:'Hi {first},\n\nWe’ll be at the market this weekend with the full range of candles and reed diffusers. Come and say hello. You currently have {points} Rewards points.\n\nCoco and Lime'},
+ 'Market this weekend':{s:'Come and see us this weekend',b:'Hi {first},\n\nWe’ll be at the market this weekend with the full range of candles and reed diffusers. Come and say hello.\n\nCoco and Lime'},
  'Thank you':{s:'Thank you for your order',b:'Hi {first},\n\nThank you so much for your recent order. We hope you love it! You earned points with this purchase and now have {points} in total.\n\nCoco and Lime'},
  'Wholesale restock':{s:'Time to restock?',b:'Hi {first},\n\nJust checking in to see if your shelves need a top-up before the busy season. Reply with your order and we’ll get it poured and packed.\n\nThanks,\nCoco and Lime'}
 };
@@ -963,6 +963,7 @@ function webProductForm(tid){
 /* ---------- market day ---------- */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const NEWSALE=()=>({cart:{},deals:true,disc:'',cust:'',given:'',red:''});
+const mkCust=()=>S.settings.marketRewards?C(MK.cust):null;// Rewards can be online only
 const MK={kind:'',...NEWSALE(),...store('hq-market-sale')};
 let MQ=store('hq-market-queue')||[],flushing=false;// sales not fully saved yet, kept on this device
 const keepSale=()=>store('hq-market-sale',{kind:MK.kind,cart:MK.cart,deals:MK.deals,disc:MK.disc,cust:MK.cust,given:MK.given,red:MK.red});
@@ -981,7 +982,7 @@ function marketSums(){
   let deal={saving:0,applied:[]};
   if(MK.deals&&DEALS)deal=DEALS.applyDeals(items.filter(i=>siteType(i.productId)).map(i=>({type:siteType(i.productId),name:typeName(siteType(i.productId)),price:i.price,qty:i.qty})),S.deals.filter(d=>DEALS.statusOf(d)==='live'));
   const disc=Math.min(sub-deal.saving,Math.max(0,num(MK.disc)));
-  const c=C(MK.cust),pts=c?num(c.points)-MQ.reduce((a,e)=>a+(e.o.customerId===c.id&&!e.done.points?num(e.o.redeemed):0),0):0,full=fullPriceSpend({items,discount:deal.saving+disc}),choices=rewardChoices(c,pts,full),pick=choices.find(x=>x.v===MK.red&&x.ok);
+  const c=mkCust(),pts=c?num(c.points)-MQ.reduce((a,e)=>a+(e.o.customerId===c.id&&!e.done.points?num(e.o.redeemed):0),0):0,full=fullPriceSpend({items,discount:deal.saving+disc}),choices=rewardChoices(c,pts,full),pick=choices.find(x=>x.v===MK.red&&x.ok);
   const red=pick?Math.min(pick.off,sub-deal.saving-disc):0;
   return{items,sub,deal,disc,full,choices,pick,red,total:+(sub-deal.saving-disc-red).toFixed(2)};
 }
@@ -1008,7 +1009,7 @@ function marketView(){
    <div class="mk-pay"><button class="pri" data-mk="Cash"${n?'':' disabled'}>Paid cash</button><button class="pri" data-mk="Card"${n?'':' disabled'}>Paid card</button></div>
    <div class="fgrid" style="margin-top:14px"><label>Cash handed over ($)<input id="mk_given" type="number" inputmode="decimal" min="0" step="any" value="${esc(MK.given)}"></label><label>Extra discount ($)<input id="mk_disc" type="number" inputmode="decimal" min="0" step="any" value="${esc(MK.disc)}"></label></div>
    ${given&&n?`<p class="mk-c">${given>=m.total?`Change: <b>${money(given-m.total)}</b>`:`Still owing: <b>${money(m.total-given)}</b>`}</p>`:''}
-   <div class="fgrid" style="margin-top:12px"><label class="full">Rewards customer (optional)<select id="mk_cust">${opts([['','No customer'],...custs.map(c=>[c.id,c.name+' · '+num(c.points)+' pts'])],MK.cust)}</select></label>${m.choices.length?`<label class="full">Use a reward<select id="mk_red">${rewardSelect(m.choices,MK.red)}</select><span class="mute small">${rewardWhy(m.choices,m.full)}</span></label>`:''}<label class="chk full"><input type="checkbox" id="mk_deals"${MK.deals?' checked':''}> Use the website’s deals and sale prices here too</label></div>
+   <div class="fgrid" style="margin-top:12px">${S.settings.marketRewards?`<label class="full">Rewards customer (optional)<select id="mk_cust">${opts([['','No customer'],...custs.map(c=>[c.id,c.name+' · '+num(c.points)+' pts'])],MK.cust)}</select></label>`:''}${m.choices.length?`<label class="full">Use a reward<select id="mk_red">${rewardSelect(m.choices,MK.red)}</select><span class="mute small">${rewardWhy(m.choices,m.full)}</span></label>`:''}<label class="chk full"><input type="checkbox" id="mk_deals"${MK.deals?' checked':''}> Use the website’s deals and sale prices here too</label></div>
   </div>
    <div class="card mk-d"><h2>Today <span class="num">${money(took)}</span></h2><p class="mute" style="margin:0">${sales.length} sale${sales.length===1?'':'s'} · cash ${money(by('Cash'))} · card ${money(by('Card'))}</p>
    ${MQ.length?`<p class="note">${MQ.length} sale${MQ.length===1?' is':'s are'} kept on this device and will save when you’re back online. Don’t sign out until this clears.</p>`:''}
@@ -1030,7 +1031,7 @@ function marketInit(){
 }
 function sell(pay){
   const m=marketSums();if(!m.items.length)return;
-  const c=C(MK.cust),no=Math.max(1000,...S.orders.map(o=>num(o.no)),...MQ.map(e=>num(e.o.no)))+1;
+  const c=mkCust(),no=Math.max(1000,...S.orders.map(o=>num(o.no)),...MQ.map(e=>num(e.o.no)))+1;
   const o={id:uid(),no,date:today(),channel:'Market',status:'Complete',pay,items:m.items,discount:+(m.deal.saving+m.disc).toFixed(2),shipping:0,redeemed:m.pick?.v==='points'?num(S.settings.threshold):0,...(m.pick?.code?{coupon:m.pick.code,codeOff:m.red}:{}),customerId:c?c.id:'',customerName:c?c.name:'',notes:m.deal.applied.map(a=>'Deal: '+a.label).join('\n'),tier:0};
   const k=calcOrder(o);o.total=+k.total.toFixed(2);o.points=k.earn;
   const dp={};o.items.forEach(i=>dp[i.productId]=(dp[i.productId]||0)-i.qty);
@@ -1540,7 +1541,7 @@ function billForm(id){
 const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','Business email','email'],['phone','Business phone','tel'],['web','Website','text',0,1],['gst','Registered for GST (prices include GST)','check',0,1]];
 const ISPEC=[['terms','Payment due after (days)','number'],['bank','How stores pay you (bank name, BSB, account number)','area']];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
-const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['rewardMin','Least they spend on full-price items to use it ($)','number'],['joinPoints','Points for joining','number'],['friendOff','Refer a friend: $ off for each','number'],['bdayOff','Birthday treat: amount off','number'],['bdayKind','Birthday treat is in','select',[['amount','Dollars ($)'],['percent','Percent (%)']]],['bdayMin','Birthday treat: least they spend ($)','number'],['autoReward','Email the reward code by itself once they have enough points','check',0,1],['friendOn','Refer a friend','check',0,1],['bdayOn','Birthday treat','check',0,1],['wpoints','Wholesale orders earn points too','check',0,1]];
+const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['rewardMin','Least they spend on full-price items to use it ($)','number'],['joinPoints','Points for joining','number'],['friendOff','Refer a friend: $ off for each','number'],['bdayOff','Birthday treat: amount off','number'],['bdayKind','Birthday treat is in','select',[['amount','Dollars ($)'],['percent','Percent (%)']]],['bdayMin','Birthday treat: least they spend ($)','number'],['autoReward','Email the reward code by itself once they have enough points','check',0,1],['friendOn','Refer a friend','check',0,1],['bdayOn','Birthday treat','check',0,1],['marketRewards','Rewards work at markets too','check',0,1],['wpoints','Wholesale orders earn points too','check',0,1]];
 const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1],['joinMail','Email me when someone joins Rewards','check',0,1],['joinPush','Phone notification when someone joins Rewards','check',0,1]];
 function setupShell(){
   $('#view').innerHTML=head('Settings','Your details, Rewards, wholesale and invoice settings, then everything else')+`
