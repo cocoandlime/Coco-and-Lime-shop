@@ -4,25 +4,25 @@
       ["fruity", "Fresh, fruity and citrus"], ["warm", "Warm and sweet"] ] },
     { "key": "mood", "ask": "How do you want the room to feel?", "options": [
       ["cosy", "Warm and cosy"], ["calm", "Calm and quiet"], ["fresh", "Clean and fresh"], ["happy", "Bright and cheerful"] ] },
-    { "key": "mixed", "ask": "What would you like mixed in with it?", "options": [
-      ["creamy", "Something creamy, like vanilla or coconut"], ["flowers", "Soft flowers"], ["wood", "A little wood, like cedar or sandalwood"], ["tea", "Freshly brewed tea"] ] },
+    { "key": "season", "ask": "What’s your favourite season?", "options": [
+      ["summer", "Summer"], ["autumn", "Autumn"], ["winter", "Winter"], ["spring", "Spring"] ] },
     { "key": "sweet", "ask": "How sweet do you like your scents?", "options": [
       ["very", "The sweeter the better"], ["some", "A little sweet"], ["none", "Not sweet at all"] ] }
   ],
   "scents": [
     { "name": "Black Raspberry", "about": "Juicy blackberry and raspberry with soft white flowers, finished with creamy vanilla.",
-      "score": { "fruity": 4, "warm": 5, "cosy": 2, "happy": 1, "creamy": 2, "flowers": 2, "very": 2, "some": 2 } },
+      "score": { "fruity": 3, "warm": 5, "cosy": 2, "happy": 1, "autumn": 4, "winter": 3, "very": 2, "some": 2 } },
     { "name": "Caramel Vanilla", "about": "Burnt sugar, white chocolate and caramel vanilla, with a touch of nutmeg. Our warmest, sweetest scent.",
-      "score": { "warm": 6, "cosy": 3, "calm": 1, "creamy": 3, "very": 3, "some": 1 } },
+      "score": { "warm": 6, "cosy": 3, "calm": 1, "autumn": 3, "winter": 4, "very": 3, "some": 1 } },
     { "name": "Grapefruit and Lime", "about": "Grapefruit, lime and lemon over soft white flowers and smooth sandalwood. Zesty and bright.",
-      "score": { "fruity": 5, "fresh": 2, "happy": 3, "flowers": 3, "wood": 2, "some": 2, "none": 1 } },
+      "score": { "fruity": 5, "fresh": 2, "happy": 3, "summer": 3, "spring": 2, "some": 2, "none": 1 } },
     { "name": "Island Spa", "about": "Orange peel and green apple with ylang ylang and lilac, settling into cedarwood. Fresh, floral and relaxing.",
-      "score": { "fruity": 5, "calm": 3, "fresh": 2, "flowers": 3, "wood": 2, "none": 1, "some": 1 } },
+      "score": { "fruity": 5, "calm": 3, "fresh": 2, "winter": 1, "spring": 4, "none": 1, "some": 1 } },
     { "name": "Lychee and Black Tea", "about": "Lychee and freshly brewed tea, brightened with mandarin and grapefruit. Light, fruity and refreshing.",
-      "score": { "fruity": 4, "calm": 2, "fresh": 2, "tea": 6, "some": 3 } },
+      "score": { "fruity": 6, "calm": 2, "fresh": 2, "summer": 2, "autumn": 2, "spring": 5, "some": 3 } },
     { "name": "Passionfruit and Lime", "about": "Ripe passionfruit with peach, orange and berries over creamy coconut. Sweet, summery and tropical.",
-      "score": { "fruity": 5, "warm": 2, "happy": 3, "fresh": 1, "creamy": 3, "very": 1, "some": 2 } },
+      "score": { "fruity": 5, "warm": 2, "happy": 3, "fresh": 1, "summer": 5, "very": 1, "some": 2 } },
     { "name": "Persian Lime and Lemongrass", "about": "Persian lime and lemon with crushed greens and a little cedarwood. Our crispest scent.",
-      "score": { "fruity": 5, "fresh": 3, "calm": 1, "wood": 3, "none": 3 } }
+      "score": { "fruity": 5, "fresh": 3, "calm": 1, "summer": 3, "spring": 3, "none": 3 } }
   ]
 }
