@@ -6,15 +6,16 @@ import { publicRewards } from './rewards.mjs';
 import { cleanEmail } from './db.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
+import { cleanRange, mergeRange } from '../../site/assets/range.js';
 import { TONES, SECTIONS } from '../../site/assets/site.js';
 
-const typeIds = catalogue.types.map(t => t.id);
 const images = catalogue.types.map(t => t.img);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', ...typeIds.map(t => 'product.html?type=' + t)];
+export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', 'index.html#fragrances', 'gift-box.html'];
 
-export function cleanDeal(id, d) {
+export function cleanDeal(id, d, cat = catalogue) {
+  const typeIds = cat.types.map(t => t.id);
   const deal = { id, qty: Math.floor(+d.qty), price: Math.round(+d.price * 100) / 100, mix: !!d.mix, on: !!d.on, start: day(d.start), end: day(d.end),
     types: (Array.isArray(d.types) ? d.types : []).filter(t => typeIds.includes(t)) };
   if (d.set && typeof d.set === 'object') {   // a set bundle
@@ -26,10 +27,10 @@ export function cleanDeal(id, d) {
   }
   return deal.qty >= 1 && deal.qty <= 100 && deal.price > 0 && deal.types.length ? deal : null;
 }
-const PHOTO = /^[a-z0-9]{6,40}$/, okLink = l => LINKS.includes(l) || /^index\.html#b-[\w-]{3,60}$/.test(l || '') || catalogue.scents.some(s => l === 'scent-finder.html?scent=' + encodeURIComponent(s.name || s));
-export function cleanBanner(id, b) {
+const PHOTO = /^[a-z0-9]{6,40}$/, okLink = (l, cat) => LINKS.includes(l) || cat.types.some(t => l === 'product.html?type=' + t.id) || /^index\.html#b-[\w-]{3,60}$/.test(l || '') || cat.scents.some(s => l === 'scent-finder.html?scent=' + encodeURIComponent(s));
+export function cleanBanner(id, b, cat = catalogue) {
   const x = { id, place: b.place === 'home' ? 'home' : 'bar', title: text(b.title, 120), text: text(b.text, 300), button: text(b.button, 40),
-    link: okLink(b.link) ? b.link : '', photo: PHOTO.test(b.photo || '') ? b.photo : '', look: b.look === 'over' ? 'over' : 'side', tone: TONES[b.tone] ? b.tone : '', img: images.includes(b.img) ? b.img : '', on: !!b.on, start: day(b.start), end: day(b.end), created: +b.created || 0 };
+    link: okLink(b.link, cat) ? b.link : '', photo: PHOTO.test(b.photo || '') ? b.photo : '', look: b.look === 'over' ? 'over' : 'side', tone: TONES[b.tone] ? b.tone : '', img: images.includes(b.img) ? b.img : '', on: !!b.on, start: day(b.start), end: day(b.end), created: +b.created || 0 };
   return x.title ? x : null;
 }
 export function cleanCoupon(id, c) {
@@ -76,12 +77,13 @@ export function cleanAbn(v) {
 // Prices, photos and stock from HQ, for the products that differ from products.json:
 // { photos:{type id: photo id}, blurbs:{type id: description}, products:{id:{price, was, out, left}} }
 // Sold out only counts once Tara has counted that product in HQ. left is only given when it's low.
-export function shopFrom(rows, sold = {}) {
+export function shopFrom(rows, sold = {}, cat = catalogue) {
+  const typeIds = cat.types.map(t => t.id);
   const of = c => Object.fromEntries(rows.filter(x => x.collection === c).map(x => [x.id, x.data || {}])), set = of('shop'), hq = of('products');
   const shop = { photos: {}, blurbs: {}, products: {} };
   for (const t of typeIds) if (text((set[t] || {}).blurb, 400)) shop.blurbs[t] = text(set[t].blurb, 400);
   for (const t of typeIds) if (/^[a-z0-9]{6,40}$/.test((set[t] || {}).photo || '')) shop.photos[t] = set[t].photo;
-  for (const [id, p] of Object.entries(catalogue.products)) {
+  for (const [id, p] of Object.entries(cat.products)) {
     const { price, was } = priceNow(set[p.type], p.scent, p.price), h = hq[id], x = {};
     if (price !== p.price || was) x.price = Math.round(price * 100) / 100;
     if (was) x.was = Math.round(was * 100) / 100;
@@ -98,12 +100,13 @@ export function shopFrom(rows, sold = {}) {
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box. ownCodes: whether Tara's own codes work. settings: HQ's settings, never sent to the shop.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
-  const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {})).filter(Boolean);
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
+  const range = cleanRange(conf('range')), cat = mergeRange(catalogue, range);
+  const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {}, cat)).filter(Boolean);
   const rewards = publicRewards(conf('settings')), ownCodes = !!(conf('coupons') || {}).on, coupons = ownCodes || rewards.auto || !!rewards.friend || !!rewards.bday;   // emailed codes need the box too
   const finder = (conf('scentFinder') || {}).on !== false;
   const freePost = cleanFreePost(conf('freePost') || {});
@@ -113,5 +116,5 @@ export async function livePromos() {
   const banners = pick('banners', cleanBanner).map(b => gone(b.link) ? { ...b, link: 'index.html#shop', button: '' } : b).filter(b => b.id !== 'ban-post' || freePost);   // the ready-made free postage banner comes down with the offer
   return { deals, bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, ownCodes,
     words: cleanWords(conf('words') || {}), markets, abn: cleanAbn((conf('settings') || {}).abn),
-    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
+    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat };
 }

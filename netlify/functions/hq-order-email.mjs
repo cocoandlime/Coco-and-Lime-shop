@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { json, configured, hqUser } from '../lib/hq.mjs';
 import { getDoc, cleanEmail } from '../lib/db.mjs';
-import { mailReady, contactOf, escHtml as esc, button, layout, sendMail } from '../lib/mail.mjs';
+import { mailReady, contactOf, escHtml as esc, button, layout, para, wordsFor, sendMail } from '../lib/mail.mjs';
 import { invoiceHTML, invoiceText, invoiceNo, invoiceTitle } from '../../site/hq/invoice.js';
 
 export default async (req) => {
@@ -22,10 +22,10 @@ export default async (req) => {
     if (b.kind === 'posted' && o.status === 'Shipped') {
       const track = /^[A-Z0-9]{6,40}$/.test(o.tracking || '') ? 'https://auspost.com.au/track/' + o.tracking : '';
       const list = (o.items || []).map(i => i.qty + ' × ' + i.name), hi = 'Hi ' + (String((customer && customer.name) || '').trim().split(/\s+/)[0] || 'there') + ',';
-      const intro = 'Good news: your order is packed and on its way with Australia Post.';
-      await sendMail({ to, replyTo, key: 'posted-' + b.id + '-' + randomUUID(), subject: 'Your Coco and Lime order is on its way',
-        text: `${hi}\n\n${intro}\n\n${list.join('\n')}\n\n${track ? 'Tracking number: ' + o.tracking + '\nTrack it: ' + track + '\n\n' : ''}If anything isn’t right when it arrives, just reply to this email.\n\n${business}`,
-        html: layout('Your order is on its way', `<p style="margin:0 0 14px">${esc(hi)}</p><p style="margin:0 0 18px">${intro}</p><p style="line-height:1.8;margin:0 0 22px">${list.map(esc).join('<br>')}</p>${track ? `<p style="margin:0 0 18px">Tracking number: <b>${o.tracking}</b></p>${button(track, 'Track my parcel')}` : ''}<p style="margin:24px 0 0">If anything isn’t right when it arrives, just reply to this email.</p>`, foot) });
+      const w = await wordsFor('posted'), intro = w.text;
+      await sendMail({ to, replyTo, key: 'posted-' + b.id + '-' + randomUUID(), subject: w.subject,
+        text: `${hi}\n\n${intro}\n\n${list.join('\n')}\n\n${track ? 'Tracking number: ' + o.tracking + '\nTrack it: ' + track + '\n\n' : ''}If anything isn’t right when it arrives, just reply to this email.\n\n${w.signoff || business}`,
+        html: layout(w.heading, `<p style="margin:0 0 14px">${esc(hi)}</p>${para(intro)}<p style="line-height:1.8;margin:0 0 22px">${list.map(esc).join('<br>')}</p>${track ? `<p style="margin:0 0 18px">Tracking number: <b>${o.tracking}</b></p>${button(track, 'Track my parcel')}` : ''}<p style="margin:24px 0 0">If anything isn’t right when it arrives, just reply to this email.</p>${w.signoff && para(w.signoff)}`, foot) });
       return json(200, { to });
     }
     if (b.kind === 'invoice' && o.inv) {

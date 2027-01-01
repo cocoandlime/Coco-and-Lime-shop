@@ -70,22 +70,25 @@ let type, scent = 0, qty = 1, notify = false, smells = {};
 const $ = id => document.getElementById(id);
 CL.load().then(cat => {
   type = cat.types.find(t => t.id === params.get('type')) || cat.types[0];
+  cat.scents = cat.scents.filter(s => Object.values(cat.products).some(p => p.type === type.id && p.scent === s));   // some products only come in some fragrances
+  const candle = ['Tin', 'Jar'].includes(type.kind), boxed = type.boxed !== false, many = cat.scents.length, NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   const item = i => { const id = Object.keys(cat.products).find(k => cat.products[k].type === type.id && cat.products[k].scent === cat.scents[i]); return { id, ...cat.products[id] }; };
   const want = cat.scents.indexOf(params.get('scent')); scent = want >= 0 ? want : Math.max(0, cat.scents.findIndex((_, i) => !item(i).out));   // start on one that's in stock
-  document.title = type.name + (type.kind === 'Diffuser' ? '' : ' soy candle') + ' · Coco and Lime';
+  document.title = type.name + (candle ? ' soy candle' : '') + ' · Coco and Lime';
   // For Google: a description, one address per product (whatever fragrance is picked), and its price
-  const page = 'https://cocoandlimecandles.com.au/product.html?type=' + type.id, about = type.blurb + ' ' + type.size + ', in seven fragrances. Hand-poured by Coco and Lime.';
+  const page = 'https://cocoandlimecandles.com.au/product.html?type=' + type.id, about = [type.blurb, type.size].filter(Boolean).join(' ') + ', in ' + (many === 1 ? 'one fragrance' : (NUM[many] || many) + ' fragrances') + '. Hand-poured by Coco and Lime.';
   document.querySelector('meta[name=description]').content = about;
   document.head.append(Object.assign(document.createElement('link'), { rel: 'canonical', href: page }),
     Object.assign(document.createElement('script'), { type: 'application/ld+json', textContent: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Coco and Lime ' + type.name, description: about,
       image: new URL(type.src, 'https://cocoandlimecandles.com.au/').href, brand: { '@type': 'Brand', name: 'Coco and Lime' },
       offers: { '@type': 'Offer', url: page, price: item(scent).price.toFixed(2), priceCurrency: 'AUD', availability: 'https://schema.org/' + (type.out ? 'OutOfStock' : 'InStock'), itemCondition: 'https://schema.org/NewCondition' } }) }));
   $('crumb').textContent = type.name; $('pname').textContent = type.name;
-  $('psize').textContent = type.size + ' · gift boxed';
+  $('psize').textContent = [type.size, boxed && 'gift boxed'].filter(Boolean).join(' · ');
   $('pblurb').textContent = type.blurb;
-  $('pimg').src = type.src; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + ' with its gift box';
-  $('pdetail').textContent = type.kind === 'Diffuser' ? '200 ml fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + type.size + '. Gift boxed.';
-  $('pcare').textContent = type.kind === 'Diffuser' ? 'Place the reeds in the bottle and flip them every few days for a stronger scent. Keep away from children, pets and polished surfaces.' : 'Burn for 2–3 hours the first time so the wax melts to the edge. Trim the wick to 5 mm before each burn. Never leave a burning candle unattended.';
+  $('pimg').src = type.src; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + (boxed ? ' with its gift box' : '');
+  $('pdetail').textContent = type.detail ? type.detail : type.added && !candle ? [type.size, boxed && 'Gift boxed'].filter(Boolean).join('. ') : type.kind === 'Diffuser' ? type.size + ' fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + [type.size, boxed && 'Gift boxed.'].filter(Boolean).join('. ');
+  $('pdetail').closest('details').hidden = !$('pdetail').textContent;
+  $('pcare').textContent = type.kind === 'Other' ? '' : type.kind === 'Diffuser' ? 'Place the reeds in the bottle and flip them every few days for a stronger scent. Keep away from children, pets and polished surfaces.' : 'Burn for 2–3 hours the first time so the wax melts to the edge. Trim the wick to 5 mm before each burn. Never leave a burning candle unattended.';
   const draw = () => {
     const p = item(scent); if (p.left) qty = Math.min(qty, p.left);
     $('pprice').innerHTML = CL.price(p);

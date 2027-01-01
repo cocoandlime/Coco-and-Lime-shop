@@ -35,7 +35,7 @@ export default async (req) => {
     const shown = Math.round((Number(body.saving) || 0) * 100);
     let promos = { deals: [], codes: [], shop: { products: {} } };
     try { promos = await livePromos(); } catch { if (shown || body.code) throw new Error('We couldn’t confirm your discount just now. Please try again in a minute.'); }
-    const live = promos.shop.products, cart = priceCart(body.items, live, ratesFrom(promos.postage)), short = shortage(cart.lines, live);
+    const live = promos.shop.products, cart = priceCart(body.items, live, ratesFrom(promos.postage), promos.cat), short = shortage(cart.lines, live);
     const pickup = body.delivery === 'pickup';
     if (pickup && !promos.pickup) return json({ error: 'Local pickup isn’t available right now. Please enter your postcode for a shipping price.', changed: true }, 409);
     if (short) return json({ error: short, changed: true }, 409);

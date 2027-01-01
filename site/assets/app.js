@@ -10,7 +10,7 @@ const CL = (() => {
   async function load(fresh) {
     base = base || fetch('assets/products.json').then(r => r.json());
     const [file, p] = await Promise.all([base, Promise.race([promos(fresh), new Promise(r => setTimeout(r, 3000, none))])]);
-    const cat = structuredClone(file), shop = p.shop || { photos: {}, products: {} };
+    const cat = p.range ? (await import('./range.js')).mergeRange(file, p.range) : structuredClone(file), shop = p.shop || { photos: {}, products: {} };
     for (const [id, x] of Object.entries(shop.products)) if (cat.products[id]) Object.assign(cat.products[id], x);
     for (const t of cat.types) {
       if (shop.blurbs && shop.blurbs[t.id]) t.blurb = shop.blurbs[t.id];
@@ -92,9 +92,10 @@ const CL = (() => {
     const home = document.getElementById('homebanner');
     if (p.home && home) look.homeBanner(home, p.home, p.home.photo ? look.photoUrl(p.home.photo) : p.home.img ? 'assets/img/' + p.home.img : '');
     showBundles(p).catch(() => {});
+    const cat = await load(); layRange(cat, await import('./range.js'));
     const cards = document.querySelectorAll('a.card[href*="type="]');
     if (!cards.length) return;
-    const cat = await load(), { dealLabel } = await import('./deals.js');
+    const { dealLabel } = await import('./deals.js');
     cards.forEach(c => {
       const q = new URL(c.href).searchParams, t = cat.types.find(t => t.id === q.get('type')); if (!t) return;
       const x = Object.values(cat.products).find(p => p.type === t.id && p.scent === q.get('scent')) || t;   // some cards are for one fragrance
@@ -104,6 +105,23 @@ const CL = (() => {
       const tags = x.out ? ['Sold out'] : [...(x.was || x.sale ? ['Sale'] : []), ...dealsFor(t, p.deals).filter(d => !d.set).map(d => esc(dealLabel(d)))];
       if (tags.length && !c.querySelector('.dealtag')) c.insertAdjacentHTML('beforeend', `<span class="dealtag">${tags.join(' · ')}</span>`);
     });
+  }
+  // Puts the home page, menus and footer in step with the range: new products and fragrances, hidden ones gone, in HQ's order
+  function layRange(cat, { inWords }) {
+    const href = t => 'product.html?type=' + t.id, has = id => cat.types.some(t => t.id === id), typeOf = a => new URL(a.href).searchParams.get('type');
+    document.querySelectorAll('a[href*="product.html?type="]').forEach(a => { if (!has(typeOf(a))) a.remove(); });
+    const grid = document.querySelector('#shop .grid'), tile = grid && grid.querySelector('.tile');
+    if (grid) for (const t of cat.types) {
+      let c = [...grid.querySelectorAll('a.card[href*="type="]')].find(a => typeOf(a) === t.id);
+      if (!c) { c = Object.assign(document.createElement('a'), { className: 'card', href: href(t) }); c.innerHTML = `<img src="${esc(t.src)}" alt="${esc(t.name)}" style="object-position:${t.pos}" loading="lazy"><div class="row"><span><b style="font-size:17px"></b><br><span class="mute small"></span></span><b class="cost">${price(t)}</b></div>`; }
+      const [b, s] = c.querySelectorAll('.row>span>b,.row>span>span'); if (b.textContent !== t.name) b.textContent = t.name; if (s.textContent !== t.size) s.textContent = t.size;
+      grid.insertBefore(c, tile);
+    }
+    const foot = document.querySelector('footer .links');
+    if (foot) for (const t of cat.types) { let a = [...foot.querySelectorAll('a')].find(a => typeOf(a) === t.id); if (!a) { a = Object.assign(document.createElement('a'), { href: href(t) }); foot.append(a); } a.textContent = t.name; }
+    const pills = document.querySelector('#fragrances .pill')?.parentElement, want = cat.scents.join('|');
+    if (pills && [...pills.children].map(a => a.textContent).join('|') !== want) pills.innerHTML = cat.scents.map(s => `<a class="pill" href="scent-finder.html?scent=${encodeURIComponent(s)}">${esc(s)}</a>`).join('');
+    if (cat.scents.length !== 7) { const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, v = n.data.replace(/\bseven(?= (of our )?fragrances)/g, inWords(cat.scents.length)); if (v !== n.data) n.data = v; } }
   }
   // Set bundles from HQ, on the home page: a fragrance for each item, then everything goes in the cart together
   async function showBundles(p) {

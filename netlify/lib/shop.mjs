@@ -6,7 +6,6 @@ import { realPostcode } from './postcodes.mjs';
 import { postingPlans, describe, withFee } from './pack.mjs';
 
 
-const typeById = Object.fromEntries(catalogue.types.map(t => [t.id, t]));
 
 export function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -15,19 +14,20 @@ export function json(body, status = 200) {
 // Turn [{id, qty}] from the browser into priced lines, ignoring anything unknown.
 // rates: postage costs from ratesFrom in pack.mjs.
 // live is what HQ has changed (see shopFrom in promos.mjs). Leave it out when prices don't matter, such as postage.
-export function priceCart(items, live = {}, rates = SETTINGS) {
+// cat: the range from livePromos, with HQ's own products.
+export function priceCart(items, live = {}, rates = SETTINGS, cat = catalogue) {
   if (!Array.isArray(items)) throw new Error('Your cart is empty.');
   const lines = [];
   for (const it of items.slice(0, 60)) {
-    const p = catalogue.products[it && it.id];
+    const p = Object.hasOwn(cat.products, it && it.id) && cat.products[it.id];
     const qty = Math.floor(Number(it && it.qty));
     if (!p || !(qty > 0) || qty > 500) continue;
-    const t = typeById[p.type];
-    lines.push({ id: it.id, type: t.id, typeName: t.name, name: p.name, price: (live[it.id] || {}).price || p.price, was: (live[it.id] || {}).was || null, qty, grams: t.weight, dims: t.dims || [15, 15, 15] });
+    const t = cat.types.find(t => t.id === p.type);
+    lines.push({ id: it.id, type: t.id, typeName: t.name, pack: t.pack ?? t.name, name: p.name, price: (live[it.id] || {}).price || p.price, was: (live[it.id] || {}).was || null, qty, grams: t.weight, dims: t.dims || [15, 15, 15] });
   }
   if (!lines.length) throw new Error('Your cart is empty.');
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  return { lines, subtotal, plans: postingPlans(lines, rates), rates };
+  return { lines, subtotal, plans: postingPlans(lines, rates), rates, cat };
 }
 
 const cheapest = (plans, service) => plans.reduce((a, b) => a && a[service] <= b[service] ? a : b, null);
@@ -37,8 +37,8 @@ const cheapest = (plans, service) => plans.reduce((a, b) => a && a[service] <= b
 export function roomFor(cart) {
   const now = cheapest(cart.plans, 'regular');
   if (!now || now.parcels.length !== 1) return [];
-  return catalogue.types.filter(t => {
-    const more = cheapest(postingPlans([...cart.lines, { id: t.key, typeName: t.name, qty: 1, grams: t.weight, dims: t.dims }], cart.rates), 'regular');
+  return cart.cat.types.filter(t => {
+    const more = cheapest(postingPlans([...cart.lines, { id: t.key, typeName: t.name, pack: t.pack ?? t.name, qty: 1, grams: t.weight, dims: t.dims }], cart.rates), 'regular');
     return more && more.parcels.length === 1 && more.regular === now.regular && more.express === now.express;
   }).map(t => t.id);
 }

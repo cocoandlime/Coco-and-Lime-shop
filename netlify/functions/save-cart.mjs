@@ -4,12 +4,13 @@ import { randomUUID } from 'node:crypto';
 import { json } from '../lib/shop.mjs';
 import { configured } from '../lib/hq.mjs';
 import { getDoc, putDoc, deleteDoc, cleanEmail } from '../lib/db.mjs';
+import { liveRange } from '../lib/range.mjs';
 import { cartId, cleanItems, canSend } from '../lib/reminders.mjs';
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   try {
-    const b = await req.json(), email = cleanEmail(b.email), items = cleanItems(b.items);
+    const b = await req.json(), email = cleanEmail(b.email), items = cleanItems(b.items, await liveRange());
     if (!configured() || !email) return json({ saved: false });
     const id = cartId(email), old = await getDoc('carts', id);
     if (b.agree !== true) { if (old && !old.sentAt) await deleteDoc('carts', id); return json({ saved: false }); }

@@ -7,7 +7,7 @@ import { ratesFrom } from '../lib/pack.mjs';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   try {
-    const body = await req.json(), cart = priceCart(body.items, {}, ratesFrom((await livePromos().catch(() => ({}))).postage));
+    const body = await req.json(), live = await livePromos().catch(() => ({})), cart = priceCart(body.items, {}, ratesFrom(live.postage), live.cat);
     return json({ types: roomFor(cart), packing: packingNote(cart, body.express ? 'express' : 'regular') });
   } catch (e) {
     return json({ error: e.message || 'Something went wrong.' }, 400);

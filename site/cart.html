@@ -87,7 +87,7 @@ const priceOf = (o, goods) => o.code === 'AUS_PARCEL_REGULAR' && freePost(free, 
 let deals = [], applyAll = null;   // live deals from HQ and the function that works out the saving
 let allRoom = false;   // whether every suggestion is showing
 let room = [], roomKey = '';   // product types that still fit in the box, and the cart they were worked out for
-const lines = () => CL.read().filter(l => cat.products[l.id]);
+const lines = () => { const all = CL.read(), ls = all.filter(l => cat.products[l.id]); if (ls.length < all.length) CL.write(ls); return ls; };   // drops anything no longer on the website
 const short = l => { const p = cat.products[l.id]; return p.out ? `Sold out. <button type="button" class="linkbtn" data-r="${l.id}">Remove</button>` : p.left && l.qty > p.left ? `Only ${p.left} left` : ''; };
 function draw() {
   const ls = lines();

@@ -74,14 +74,14 @@ Promise.all([CL.load(), fetch('/.netlify/functions/finder').then(r => r.ok ? r.j
   }
   function show(only) {
     const ranked = only ? [only] : scents.map(s => ({ s, n: picked.reduce((a, k) => a + (s.score[k] || 0), 0) })).sort((a, b) => b.n - a.n).map(r => r.s);
-    const [best, next] = ranked, link = (t, s) => 'product.html?type=' + t.id + '&scent=' + encodeURIComponent(s.name);
+    const has = (t, s) => Object.values(cat.products).some(p => p.type === t.id && p.scent === s.name), [best, next] = ranked, link = (t, s) => 'product.html?type=' + t.id + '&scent=' + encodeURIComponent(s.name);
     $('quiz').hidden = true; $('result').hidden = false;
     $('result').innerHTML = `<p class="mute" style="margin:0 0 8px">${only ? '<a class="mute" href="index.html#fragrances">All fragrances</a>' : 'Your scent is'}</p>
       <h1 id="best" tabindex="-1" style="font-size:clamp(38px,7vw,60px);outline:none">${CL.esc(best.name)}</h1>
       <p style="font-size:19px;max-width:560px;margin:16px 0 0">${CL.esc(best.about)}${guess(best)}</p>
       <h2 style="font-size:26px;margin:40px 0 18px">Choose how you’d like it</h2>
-      <div class="grid picks">${cat.types.map(t => `<a class="card" href="${link(t, best)}"><img src="${t.src}" alt="" style="object-position:${t.pos}"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.price(Object.values(cat.products).find(p => p.type === t.id && p.scent === best.name) || t)}</b></div></a>`).join('')}</div>
-      ${next ? `<div class="notice" style="margin-top:36px;padding:22px"><b>You might also love ${CL.esc(next.name)}</b><p class="mute" style="margin:6px 0 12px">${CL.esc(next.about)}${guess(next)}</p><a href="${link(cat.types[0], next)}">See ${CL.esc(next.name)}</a></div>` : ''}
+      <div class="grid picks">${cat.types.filter(t => has(t, best)).map(t => `<a class="card" href="${link(t, best)}"><img src="${t.src}" alt="" style="object-position:${t.pos}"><div class="row"><b>${CL.esc(t.name)}</b><b>${CL.price(Object.values(cat.products).find(p => p.type === t.id && p.scent === best.name) || t)}</b></div></a>`).join('')}</div>
+      ${next ? `<div class="notice" style="margin-top:36px;padding:22px"><b>You might also love ${CL.esc(next.name)}</b><p class="mute" style="margin:6px 0 12px">${CL.esc(next.about)}${guess(next)}</p><a href="${link(cat.types.find(t => has(t, next)) || cat.types[0], next)}">See ${CL.esc(next.name)}</a></div>` : ''}
       ${data.on === false ? '' : `<button type="button" class="pill" id="again" style="margin-top:28px">${only ? 'Find my scent with four questions' : 'Start again'}</button>`}`;
     if (only) document.title = only.name + ' · Coco and Lime';
     if ($('again')) $('again').onclick = () => { at = 0; picked = []; ask(true); };

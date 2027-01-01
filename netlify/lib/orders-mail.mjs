@@ -1,7 +1,7 @@
 // What happens when a website order is paid: its Rewards points are added, then a confirmation email to the shopper, and an email and phone
 // notification to Tara. The emails need Resend; the phone notification doesn't.
 // Each order is only emailed once, whether the thank-you page or the hourly job gets to it first.
-import { SITE, mailReady, contactOf, escHtml as esc, button, layout, sendMail } from './mail.mjs';
+import { SITE, mailReady, contactOf, escHtml as esc, button, layout, para, wordsFor, sendMail } from './mail.mjs';
 import { getDoc, getDocs, putDoc, deleteDoc, cleanEmail } from './db.mjs';
 import { pushAll } from './push.mjs';
 import { cleanAbn, cleanWords } from './promos.mjs';
@@ -58,9 +58,10 @@ export async function mailOrder(id, now = Date.now()) {
     if (!to || settings.mailShopper === false) done.shopper = 'skipped';
     else {
       const foot = [business, abn && 'ABN ' + abn, contact].filter(Boolean).join(' · ');
-      await sendMail({ to, replyTo: contact, subject: 'Thanks for your order', key: 'order-' + id,
-        text: `Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},\n\nThank you for your order. ${next}\n\n${plain(items)}\n\n${plain(sums)}\n${pickup ? '' : '\nPosting to:\n' + where.join('\n') + '\n'}${meta.gift ? '\nGift note: ' + meta.gift + '\n' : ''}${extra.line ? '\n' + extra.line + '\n' : ''}${extra.friend ? '\n' + extra.text + ' Your code to share: ' + extra.friend + '\n' : ''}\nIf anything looks wrong, reply to this email.\nReturns: ${SITE()}/returns.html\n\n${foot}${extra.stop ? '\nUnsubscribe from Rewards emails: ' + extra.stop : ''}`,
-        html: layout('Thanks for your order', `<p>Hi${c.name ? ' ' + esc(c.name.split(' ')[0]) : ''}, thank you for your order. ${esc(next)}</p>${table(items)}${table(sums)}${pickup ? '' : `<p><b>Posting to</b><br>${where.map(esc).join('<br>')}</p>`}${meta.gift ? `<p><b>Gift note</b><br>${esc(meta.gift)}</p>` : ''}${extra.line ? `<p style="background:#f4f4f4;border-radius:12px;padding:14px 16px"><b>Rewards</b><br>${esc(extra.line)}${extra.friend ? `<br><br>${esc(extra.text)}<br>Your code to share: <b>${esc(extra.friend)}</b>` : ''}</p>` : ''}<p>If anything looks wrong, reply to this email.</p>`, `${extra.stop ? `<a href="${esc(extra.stop)}" style="color:#5e5e5e">Unsubscribe from Rewards emails</a><br>` : ''}${esc(foot)}<br><a href="${SITE()}/returns.html" style="color:#5e5e5e">Returns</a> · <a href="${SITE()}/care.html" style="color:#5e5e5e">Candle care</a>`) });
+      const w = await wordsFor('order'), hello = c.name ? c.name.split(' ')[0] : '';
+      await sendMail({ to, replyTo: contact, subject: w.subject, key: 'order-' + id,
+        text: `Hi${hello && ' ' + hello},\n\n${w.text} ${next}\n\n${plain(items)}\n\n${plain(sums)}\n${pickup ? '' : '\nPosting to:\n' + where.join('\n') + '\n'}${meta.gift ? '\nGift note: ' + meta.gift + '\n' : ''}${extra.line ? '\n' + extra.line + '\n' : ''}${extra.friend ? '\n' + extra.text + ' Your code to share: ' + extra.friend + '\n' : ''}\nIf anything looks wrong, reply to this email.\nReturns: ${SITE()}/returns.html\n\n${w.signoff && w.signoff + '\n\n'}${foot}${extra.stop ? '\nUnsubscribe from Rewards emails: ' + extra.stop : ''}`,
+        html: layout(w.heading, `${para(`Hi${hello && ' ' + hello},\n${w.text} ${next}`)}${table(items)}${table(sums)}${pickup ? '' : `<p><b>Posting to</b><br>${where.map(esc).join('<br>')}</p>`}${meta.gift ? `<p><b>Gift note</b><br>${esc(meta.gift)}</p>` : ''}${extra.line ? `<p style="background:#f4f4f4;border-radius:12px;padding:14px 16px"><b>Rewards</b><br>${esc(extra.line)}${extra.friend ? `<br><br>${esc(extra.text)}<br>Your code to share: <b>${esc(extra.friend)}</b>` : ''}</p>` : ''}<p>If anything looks wrong, reply to this email.</p>${w.signoff && para(w.signoff)}`, `${extra.stop ? `<a href="${esc(extra.stop)}" style="color:#5e5e5e">Unsubscribe from Rewards emails</a><br>` : ''}${esc(foot)}<br><a href="${SITE()}/returns.html" style="color:#5e5e5e">Returns</a> · <a href="${SITE()}/care.html" style="color:#5e5e5e">Candle care</a>`) });
       done.shopper = 'sent';
     }
     await putDoc('mailed', id, { ...done, at: now });

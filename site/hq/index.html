@@ -208,7 +208,7 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},site:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},site:{},range:null,emails:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos'];// deals, banners and shop (prices and photos) are what the website shows
 const MENU=[['Every day',[['overview','Overview'],['todo','To do'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
@@ -308,7 +308,7 @@ function shell(){
   if(view==='words')v.innerHTML=head('Wording and photos','Change what the website says and shows. You see a preview before you save, and you can always put the original back.','<button data-a="newMarket">Add market</button><button class="pri" data-a="editWords">Edit wording</button>')+'<div id="body"></div>';
   if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
   if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
-  if(view==='webproducts')v.innerHTML=head('Website products','Prices, sale prices, photos and stock. Changes show on the website within a minute or two.')+'<div id="body"></div>';
+  if(view==='webproducts')v.innerHTML=head('Website products','Everything about what you sell online. Changes show on the website within a minute or two.','<button data-a="newScent">Add fragrance</button><button class="pri" data-a="newType">Add product</button>')+'<div id="body"></div>';
   if(view==='visitors'){v.innerHTML=head('Visitors and carts','Who’s looking at your website, what they look at and where they stop')+'<div id="body"></div>';visitData()}
   if(view==='dashboard')v.innerHTML=head('Dashboard','Sales, profit and best sellers')+'<div id="body"></div>';
   if(view==='website')v.innerHTML=head('Sales and banners','What shoppers see on the website. Changes show there within a minute or two.','<button data-a="newCoupon">Add coupon code</button><button data-a="newBanner">Add banner</button><button data-a="newSet">Add bundle</button><button class="pri" data-a="newDeal">Add deal</button>')+'<div id="body"></div>';
@@ -328,7 +328,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={switchSec:k=>switchSec(k),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={editMail:k=>mailForm(k),newType:()=>typeForm(),newScent:()=>scentForm(),moveType:(id,b)=>moveType(id,+b.dataset.by),hideScent:n=>hideScent(n),hideType:id=>hideType(id),switchSec:k=>switchSec(k),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -1013,7 +1013,7 @@ const sellSecond=id=>{const x=S.seconds.find(s=>s.id===id);MK.cart['s:'+id]=Math
 
 /* ---------- website products: price, sale price, photo and stock ---------- */
 const shopRow=t=>S.shop.find(x=>x.id===t.id)||{id:t.id};
-const webItems=t=>Object.entries(CAT.products).filter(([,p])=>p.type===t.id).map(([id,p])=>({id,scent:p.scent,base:p.price,hq:P(id)}));
+const webItems=t=>Object.entries(CAT.products).filter(([,p])=>p.type===t.id).map(([id,p])=>({id,scent:p.scent,base:p.price,hide:p.hide,hq:P(id)}));
 const thumb=t=>{const r=shopRow(t);return r.photo?'/.netlify/functions/photo?id='+encodeURIComponent(r.photo):'../assets/img/'+t.img};
 const normalPrice=t=>num(shopRow(t).price)||t.price;
 function saleText(t){
@@ -1023,11 +1023,48 @@ function saleText(t){
 }
 function webProductsList(){
   if(!S.ready||!CAT||!DEALS)return'<p class="mute">Loading…</p>';
-  const all=SHOP.flatMap(webItems),un=all.filter(i=>i.hq&&!i.hq.counted).length,none=all.filter(i=>!i.hq).length;
+  const all=SHOP.flatMap(webItems).filter(i=>!i.hide),un=all.filter(i=>i.hq&&!i.hq.counted).length,none=all.filter(i=>!i.hq).length;
   return`${un?`<p class="note" style="margin:0 0 14px">${un===all.length?'None of your stock has':un+' product'+(un===1?' hasn’t':'s haven’t')} been counted yet, so the website keeps selling ${un===1?'it':'them'} even at 0. Once you count a product here or in <a href="#stocktake" style="color:var(--lk)">Stocktake</a>, it shows “Sold out” when it reaches 0.</p>`:''}
   ${none?`<p class="note" style="margin:0 0 14px">${none} website product${none===1?' isn’t':'s aren’t'} in HQ’s product list yet, so ${none===1?'its':'their'} stock can’t be tracked. Bring your products in from Settings first.</p>`:''}
-  <div class="grid2">${SHOP.map(t=>`<div class="card wp"><img src="${esc(thumb(t))}" alt=""><div><h2>${esc(t.name)} <button class="sm pri" data-a="webProduct" data-id="${esc(t.id)}">Edit</button></h2><p style="margin:0 0 6px"><b>${money(normalPrice(t))}</b> ${saleText(t)}</p>
-  <ul class="list">${webItems(t).map(i=>`<li><span>${esc(i.scent)}</span>${!i.hq?'<span class="mute small">Not in HQ</span>':i.hq.counted?num(i.hq.stock)<=0?'<span class="tag w">Sold out</span>':`<span class="num">${num(i.hq.stock)}</span>`:`<span class="mute small">${num(i.hq.stock)}, not counted</span>`}${waitingFor(i.id)}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+  <div class="grid2">${SHOP.map((t,n)=>`<div class="card wp"><img src="${esc(thumb(t))}" alt=""><div><h2>${esc(t.name)} ${t.hide?'<span class="tag">Hidden</span> ':''}<button class="sm pri" data-a="webProduct" data-id="${esc(t.id)}" aria-label="Edit ${esc(t.name)}">Edit</button></h2><div class="tools" style="justify-content:flex-start;margin:0 0 10px"><button class="sm ghost" data-a="moveType" data-by="-1" data-id="${esc(t.id)}" aria-label="Move ${esc(t.name)} earlier"${n?'':' disabled'}>↑</button><button class="sm ghost" data-a="moveType" data-by="1" data-id="${esc(t.id)}" aria-label="Move ${esc(t.name)} later"${n<SHOP.length-1?'':' disabled'}>↓</button><button class="sm ghost" data-a="hideType" data-id="${esc(t.id)}">${t.hide?'Show':'Hide'}</button></div><p style="margin:0 0 6px"><b>${money(normalPrice(t))}</b> ${saleText(t)}</p>
+  <ul class="list">${webItems(t).map(i=>`<li><span>${esc(i.scent)}</span>${i.hide?'<span class="tag">Hidden</span>':!i.hq?'<span class="mute small">Not in HQ</span>':i.hq.counted?num(i.hq.stock)<=0?'<span class="tag w">Sold out</span>':`<span class="num">${num(i.hq.stock)}</span>`:`<span class="mute small">${num(i.hq.stock)}, not counted</span>`}${waitingFor(i.id)}</li>`).join('')}</ul></div></div>`).join('')}</div>
+  <div class="card" style="margin-top:16px"><h2>Fragrances</h2><p class="mute" style="margin-top:0">Hide a fragrance and it comes off every product. To change what it smells like, tap its name.</p><table class="stack"><tbody>${CAT.scents.map(n=>{const off=(S.range?.hide?.scents||[]).includes(n);return`<tr class="click" tabindex="0" data-open="f:${esc(n)}"><td><b>${esc(n)}</b>${off?' <span class="tag">Hidden</span>':''}<br><span class="mute small">${esc(finderNow().scents.find(x=>x.name===n)?.about||'No description yet')}</span></td><td><div class="tools" style="justify-content:flex-end"><button class="sm" data-a="hideScent" data-id="${esc(n)}" aria-label="${off?'Show':'Hide'} ${esc(n)}">${off?'Show':'Hide'}</button></div></td></tr>`}).join('')}</tbody></table></div>`;
+}
+/* changes to the range */
+async function saveRange(change,msg){if(!db||!S.ready||!RANGE){toast('Still loading, try again in a moment');throw 0}
+  const n=RANGE.cleanRange(S.range);change(n);if(!Object.values(RANGE.mergeRange(CATBASE,n,true).products).some(p=>!p.hide)){toast('Keep at least one product and one fragrance on the website');throw 0}
+  try{await db.doc('config/range').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}if(msg)toast(msg+'. The website updates within a minute or two.')}
+const flip=(list,x)=>list.includes(x)?list.filter(i=>i!==x):[...list,x];
+const hideType=id=>saveRange(n=>{const t=SHOP.find(x=>x.id===id);if(t.hide){n.hide.types=n.hide.types.filter(x=>x!==id);if(webItems(t).every(i=>n.hide.products.includes(i.id)))n.hide.products=n.hide.products.filter(p=>!webItems(t).some(i=>i.id===p))}else n.hide.types.push(id)},typeName(id)+(SHOP.find(x=>x.id===id).hide?' is showing':' is hidden')).catch(()=>{});
+const hideScent=s=>saveRange(n=>{n.hide.scents=flip(n.hide.scents,s)},s+((S.range?.hide?.scents||[]).includes(s)?' is showing':' is hidden')).catch(()=>{});
+const moveType=(id,by)=>saveRange(n=>{const o=SHOP.map(t=>t.id),i=o.indexOf(id);o.splice(i+by,0,...o.splice(i,1));n.order=o},'Order changed').catch(()=>{});
+/* HQ keeps its own product for each one sold online, for stock, costs and Market day */
+async function addToHq(t,scents){for(const s of scents){const id=t.key+'-'+RANGE.slug(s);if(P(id))continue;const like=S.products.find(p=>siteType(p.id)===t.id);await save('products',{id,name:t.name+' – '+s,kind:like?.kind||t.name,scent:s,size:like?.size||t.size||'',price:normalPrice(t),active:true,recipe:[],bundle:[],overhead:num(like?.overhead),stock:0,reorder:5})}}
+const SIZESPEC=[['name','Name','text',0,1],['size','Size, such as 150 g soy wax','text',0,1]],BOXSPEC=[['weight','Weight in its box (g)','number'],['l','Box length (cm)','number'],['w','Box width (cm)','number'],['h','Box height (cm)','number']];
+const SIZENOTE='<p class="mute small" style="margin:6px 0 0">These work out the postage, so measure it in its own box, without bubble wrap.</p>';
+/* null if the size is fine, or what's wrong with it */
+function badSize(n){const d=[n.l,n.w,n.h];if(!(n.weight>0)||d.some(x=>!(x>0)))return'Enter the weight and all three box sizes, so postage can be worked out';return RANGE.canPost(d,n.weight)?'':'That’s too big or heavy for Australia Post’s largest box. Check the numbers: sizes are in cm and weight is in grams'}
+function typeForm(){
+  if(!S.ready||!RANGE||!CAT){toast('Still loading, try again in a moment');return}
+  const spec=[...SIZESPEC,['kind','What sort of thing is it?','select',RANGE.KINDS.map(k=>[k,{Tin:'Candle in a tin',Jar:'Candle in a jar',Diffuser:'Diffuser',Other:'Something else'}[k]])],['price','Price ($)','number'],['blurb','Description','area'],['detail','Details, such as what’s in it (optional)','area'],['boxed','It comes gift boxed','check',0,1]];
+  openModal('Add a product to the website',`<div class="sect" style="margin-top:0">Photo</div>${picField('','')}<div class="sect">About it</div>${fields(spec,{kind:'Other'})}<div class="sect">Postage</div>${fields(BOXSPEC,{})}${SIZENOTE}<div class="sect">Which fragrances does it come in?</div><div class="fgrid">${CAT.scents.map(x=>`<label class="chk"><input type="checkbox" class="nt_s" value="${esc(x)}" checked> ${esc(x)}</label>`).join('')}</div><p class="note">It’s added to HQ’s products too, so you can track stock, costs and market sales. It shows on the website straight away, and sells even at 0 until you count it.</p>`,async()=>{
+    const n=read(spec),z=read(BOXSPEC),id=RANGE.slug(n.name),picks=[...document.querySelectorAll('.nt_s:checked')].map(e=>e.value);
+    if(!id){toast('Give it a name');return false}if(!st.pic){toast('Choose a photo');return false}if(!(n.price>0)){toast('Enter the price');return false}if(!n.blurb){toast('Type a description');return false}
+    if(SHOP.some(t=>t.id===id||t.key===id||t.name.toLowerCase()===n.name.toLowerCase())||Object.keys(CAT.products).some(k=>k.startsWith(id+'-'))){toast('There’s already a product with that name');return false}
+    const bad=badSize(z);if(bad){toast(bad);return false}if(!picks.length){toast('Tick at least one fragrance');return false}
+    const t={name:n.name,size:n.size,kind:n.kind,detail:n.detail,blurb:n.blurb.slice(0,400),boxed:n.boxed,price:+n.price.toFixed(2),weight:z.weight,dims:[z.l,z.w,z.h],added:true},photo=uid();
+    await save('photos',{id:photo,jpg:st.pic.split(',')[1]});await save('shop',{id,price:t.price,sale:0,scents:[],photo});
+    await saveRange(r=>{r.types[id]=t;r.hide.products.push(...CAT.scents.filter(x=>!picks.includes(x)).map(x=>id+'-'+RANGE.slug(x)))});
+    await addToHq({...t,id,key:id},picks);toast(n.name+' is on the website within a minute or two.')},{label:'Add product'});
+  $('#f_name').maxLength=40;$('#f_size').maxLength=40;const st=picPick('',()=>{});
+}
+function scentForm(){
+  if(!S.ready||!RANGE||!CAT||S.scentFinder===undefined){toast('Still loading, try again in a moment');return}
+  openModal('Add a fragrance',`<div class="fgrid"><label class="full">Name<input id="ns_n" maxlength="40"></label><label class="full">What does it smell like?<textarea id="ns_a" maxlength="200"></textarea></label></div><div class="sect">Which products come in it?</div><div class="fgrid">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="ns_t" value="${esc(t.id)}"${t.hide?'':' checked'}> ${esc(t.name)}</label>`).join('')}</div><p class="note">It’s added to HQ’s products too. Afterwards, tap it under Fragrances to choose when the scent finder suggests it.</p>`,async()=>{
+    const name=$('#ns_n').value.replace(/\s+/g,' ').trim(),about=$('#ns_a').value.trim(),picks=SHOP.filter(t=>document.querySelector(`.ns_t[value="${t.id}"]`).checked);
+    if(!RANGE.slug(name)){toast('Type its name');return false}if(CAT.scents.some(x=>RANGE.slug(x)===RANGE.slug(name))){toast('You already have that fragrance');return false}if(!about){toast('Say what it smells like');return false}if(!picks.length){toast('Tick at least one product');return false}
+    await saveRange(r=>{r.scents.push(name);r.hide.products.push(...SHOP.filter(t=>!picks.includes(t)).map(t=>t.key+'-'+RANGE.slug(name)))});
+    await saveFinder({scents:{[name]:{about,skip:false,score:{}}}});for(const t of picks)await addToHq(t,[name]);toast(name+' is on the website within a minute or two.')},{label:'Add fragrance'});
 }
 const waitingFor=id=>{const n=S.waiting.filter(w=>w.product===id).length;return n?`<span class="tag">${n} waiting</span>`:''};// people who asked to hear when it's back
 /* Shrinks a photo in the browser and turns it into a JPEG small enough to keep in the database */
@@ -1043,13 +1080,18 @@ function webProductForm(tid){
   const t=SHOP.find(x=>x.id===tid),r=shopRow(t),its=webItems(t),on=r.scents||[];let pic=null,reset=false;
   const spec=[['price','Normal price ($)','number'],['sale','Sale price ($, blank = no sale)','number']],dates=[['start','Sale starts (blank = now)','date'],['end','Last day (blank = until you stop it)','date']];
   const differ=its.filter(i=>i.hq&&num(i.hq.price)!==normalPrice(t));
+  const size={name:t.name,size:t.size,detail:t.detail||'',weight:t.weight,l:t.dims[0],w:t.dims[1],h:t.dims[2]},szs=[...SIZESPEC,['detail','Details (blank = the usual wording)','area'],...BOXSPEC];
   openModal(t.name,`<div class="sect" style="margin-top:0">Photo</div><div class="wphoto"><img id="wp_i" src="${esc(thumb(t))}" alt="Current photo"><div><label>Choose a new photo<input type="file" id="wp_f" accept="image/*"></label>${r.photo?'<button type="button" class="sm ghost" id="wp_o" style="margin-top:8px">Use the original photo</button>':''}<p class="mute small">Square photos look best. The website crops the edges to fit.</p></div></div>
    <div class="sect">Description</div><label class="field"><textarea id="wp_b" maxlength="400" aria-label="Description">${esc(r.blurb||t.blurb)}</textarea></label>
+   <div class="sect">Name, size and postage</div>${fields(szs,size)}${SIZENOTE}
    <div class="sect">Price</div>${fields(spec,{price:normalPrice(t),sale:r.sale||''})}<div style="height:10px"></div>${fields(dates,r)}
    <p class="mute small" style="margin:12px 0 4px">Which fragrances are on sale?</p><div class="fgrid">${its.map(i=>`<label class="chk"><input type="checkbox" class="wp_s" value="${esc(i.scent)}"${!on.length||on.includes(i.scent)?' checked':''}> ${esc(i.scent)}</label>`).join('')}</div>
    <p class="note" id="wp_n"></p>
-   <div class="sect">Stock</div><p class="mute small" style="margin:0 0 8px">Type what you actually have. Leave a box alone to keep it as it is. At 0 the website says “Sold out”.</p><div class="fgrid">${its.map(i=>`<label>${esc(i.scent)}<input type="number" min="0" step="1" inputmode="numeric" class="wp_q" data-id="${esc(i.id)}"${i.hq?i.hq.counted?` value="${num(i.hq.stock)}"`:` placeholder="${num(i.hq.stock)}, not counted"`:' disabled placeholder="Not in HQ"'}></label>`).join('')}</div>`,
-  async()=>{const n={...read(spec),...read(dates)},ticked=[...document.querySelectorAll('.wp_s:checked')].map(e=>e.value);
+   <div class="sect">Stock</div><p class="mute small" style="margin:0 0 8px">Type what you actually have. Leave a box alone to keep it as it is. At 0 the website says “Sold out”.</p><div class="fgrid">${its.map(i=>`<label>${esc(i.scent)}<input type="number" min="0" step="1" inputmode="numeric" class="wp_q" data-id="${esc(i.id)}"${i.hq?i.hq.counted?` value="${num(i.hq.stock)}"`:` placeholder="${num(i.hq.stock)}, not counted"`:' disabled placeholder="Not in HQ"'}></label>`).join('')}</div>
+   <div class="sect">Which fragrances does it come in?</div><div class="fgrid">${its.map(i=>`<label class="chk"><input type="checkbox" class="wp_h" value="${esc(i.id)}"${(S.range?.hide?.products||[]).includes(i.id)?'':' checked'}> ${esc(i.scent)}</label>`).join('')}</div>`,
+  async()=>{const n={...read(spec),...read(dates)},z=read(szs),off=[...document.querySelectorAll('.wp_h')].filter(e=>!e.checked).map(e=>e.value),moved=JSON.stringify(z)!==JSON.stringify(size),shut=(S.range?.hide?.products||[]).filter(p=>its.some(i=>i.id===p));
+    if(!z.name){toast('Give it a name');return false}if(SHOP.some(x=>x.id!==t.id&&x.name.toLowerCase()===z.name.toLowerCase())){toast('Another product has that name');return false}const bad=badSize(z);if(bad){toast(bad);return false}if(off.length===its.length){toast('Tick at least one fragrance, or use Hide instead');return false}
+   ticked=[...document.querySelectorAll('.wp_s:checked')].map(e=>e.value);
     if(!(n.price>0)){toast('Enter the normal price');return false}
     if(n.sale<0||n.sale&&n.sale>=n.price){toast('The sale price needs to be lower than the normal price');return false}
     if(n.sale&&!ticked.length){toast('Tick at least one fragrance for the sale');return false}
@@ -1059,10 +1101,12 @@ function webProductForm(tid){
     const words=$('#wp_b').value.trim(),row={...r,blurb:words===t.blurb?'':words,price:+n.price.toFixed(2),sale:n.sale?+n.sale.toFixed(2):0,start:n.start,end:n.end,scents:ticked.length===its.length?[]:ticked},old=r.photo;
     if(pic){row.photo=uid();await save('photos',{id:row.photo,jpg:pic.split(',')[1]})}else if(reset)row.photo='';
     if(row.photo!==old)row.before=old||'';// the last photo stays a little longer, for pages already open
+    if(moved||[...off].sort().join()!==[...shut].sort().join())await saveRange(r=>{const b=CATBASE.types.find(x=>x.id===t.id),x={...r.types[t.id],name:z.name,size:z.size,detail:z.detail,weight:z.weight,dims:[z.l,z.w,z.h]};if(b){for(const k of ['name','size','weight'])if(x[k]===b[k])delete x[k];if(String(x.dims)===String(b.dims)&&!x.weight)delete x.dims;else if(!x.weight)x.weight=b.weight;if(!x.detail)delete x.detail}if(moved)r.types[t.id]=x;r.hide.products=[...r.hide.products.filter(p=>!its.some(i=>i.id===p)),...off]});
     await save('shop',row);
     if(row.photo!==old&&r.before)remove('photos',r.before).catch(()=>{});
-    for(const i of its){const p=P(i.id),c=counts.find(x=>x[0]===i.id);if(!p||!c&&num(p.price)===row.price)continue;await save('products',{...p,price:row.price,...(c?{stock:c[1],counted:today()}:{})})}
-    toast('Saved. The website updates within a minute or two.')});
+    for(const i of its){const p=P(i.id),c=counts.find(x=>x[0]===i.id);if(!p||!c&&num(p.price)===row.price&&z.name===t.name)continue;await save('products',{...p,price:row.price,...(z.name!==t.name?{name:z.name+' – '+i.scent}:{}),...(c?{stock:c[1],counted:today()}:{})})}
+    toast('Saved. The website updates within a minute or two.')},
+  {del:t.added?()=>confirmBox('Delete '+t.name+' from the website? HQ keeps its stock and past orders. To take it down for a while, use Hide instead.',async()=>{await saveRange(r=>{delete r.types[t.id];r.order=r.order.filter(x=>x!==t.id);r.hide.products=r.hide.products.filter(p=>!its.some(i=>i.id===p))});await remove('shop',t.id).catch(()=>{});if(r.photo)remove('photos',r.photo).catch(()=>{});toast(t.name+' deleted')}):null});
   $('#wp_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pic=await shrinkPhoto(f);reset=false;$('#wp_i').src=pic}catch{pic=null;e.target.value='';toast('That photo couldn’t be opened. Try a JPG or PNG.')}};
   if($('#wp_o'))$('#wp_o').onclick=()=>{pic=null;reset=true;$('#wp_f').value='';$('#wp_i').src='../assets/img/'+t.img};
   const note=()=>{const n=read(spec),deals=S.deals.filter(d=>(d.types||[]).includes(t.id)&&DEALS.statusOf(d)==='live');
@@ -1354,11 +1398,14 @@ function columns(ms,k){
 }
 
 /* ---------- sales and banners (website) ---------- */
+/* the range is products.json with config document range on top: added, renamed, hidden and reordered products and fragrances (see assets/range.js). Hidden ones stay in CAT, marked hide */
+let MAILS=null,RANGE=null,CATBASE=null;
+function setRange(){if(!RANGE)return;CAT=RANGE.mergeRange(CATBASE,S.range,true);SHOP=CAT.types;for(const t of SHOP)if(t.added&&!KINDS.includes(t.name))KINDS.splice(5,0,t.name)}
 let SHOP=null,DEALS=null,SITE=null,CAT=null,SCENTS=null,FINDER=null;// the website's product types, its deal rules (assets/deals.js), and the scent finder's own words and rules
-Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js'),import('../assets/site.js')]).then(([c,d,sc,f,look])=>{SITE=look;CAT=c;SCENTS=sc;FINDER=f;SHOP=c.types;DEALS=d;if(['website','words','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
+Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js'),import('../assets/site.js'),import('../assets/range.js'),import('../assets/emails.js')]).then(([c,d,sc,f,look,range,mails])=>{MAILS=mails;SITE=look;RANGE=range;CATBASE=c;SCENTS=sc;FINDER=f;setRange();DEALS=d;if(['website','words','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
-const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
 const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
 function shopTag(x){
   const st=DEALS.statusOf(x);
@@ -1452,7 +1499,7 @@ function wordsView(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
   const up=[...S.markets].sort((a,b)=>a.date.localeCompare(b.date)),now=today(),show=up.filter(m=>m.date>=now),past=up.filter(m=>m.date<now).reverse();
   const row=m=>`<tr class="click" tabindex="0" data-open="e:${esc(m.id)}"><td><b>${esc(m.name)}</b><br><span class="mute small">${[m.place,m.time].filter(Boolean).map(esc).join(' · ')}</span></td><td>${fmtDate(m.date)}</td><td><span class="tag${m.date>=now?' on':''}">${m.date>=now?'On the website':'Been'}</span></td></tr>`;
-  return`${pagesCard()}<div class="card" style="margin-bottom:16px"><h2>Main words and contact details</h2><ul class="list">${WORDSPEC.map(([k,l])=>`<li><span><b>${esc(l.replace(/ \(.*/,''))}</b><br><span class="${S.words[k]?'':'mute '}small" style="white-space:pre-line">${S.words[k]?esc(S.words[k]):WORDBASE[k]?esc(WORDBASE[k]):'Blank, so it’s not on the website'}</span></span></li>`).join('')}<li><span><b>ABN</b><br><span class="${S.settings.abn?'':'mute '}small">${S.settings.abn?esc(S.settings.abn):'Blank, so it’s not on the website. Add it in Settings.'}</span></span></li></ul></div>
+  return`${pagesCard()}${mailsCard()}<div class="card" style="margin-bottom:16px"><h2>Main words and contact details</h2><ul class="list">${WORDSPEC.map(([k,l])=>`<li><span><b>${esc(l.replace(/ \(.*/,''))}</b><br><span class="${S.words[k]?'':'mute '}small" style="white-space:pre-line">${S.words[k]?esc(S.words[k]):WORDBASE[k]?esc(WORDBASE[k]):'Blank, so it’s not on the website'}</span></span></li>`).join('')}<li><span><b>ABN</b><br><span class="${S.settings.abn?'':'mute '}small">${S.settings.abn?esc(S.settings.abn):'Blank, so it’s not on the website. Add it in Settings.'}</span></span></li></ul></div>
   <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th aria-label="Actions"></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
 }
 /* other wording and photos: config document site, {t:{spot:words},p:{spot:{id,alt,before}},off:[sections]}. The spots are found in the pages themselves (data-t and data-p), so this list never falls behind. */
@@ -1505,6 +1552,25 @@ function picPick(orig,changed){
   $('#pf_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st.pic=await shrinkPhoto(f);st.reset=false;$('#pf_i').src=st.pic;$('#pf_i').hidden=false;changed()}catch{st.pic=null;e.target.value='';toast('That photo couldn’t be opened. Try a JPG or PNG.')}};
   if($('#pf_o'))$('#pf_o').onclick=()=>{st.pic=null;st.reset=true;$('#pf_f').value='';if(orig)$('#pf_i').src=orig;$('#pf_i').hidden=!orig;changed()};
   return st;
+}
+/* the words in automatic emails: config document emails (see assets/emails.js) */
+function mailsCard(){
+  if(!MAILS)return'';
+  return`<div class="card" style="margin-bottom:16px"><h2>Automatic emails</h2><ul class="list">${Object.entries(MAILS.EMAILS).map(([k,m])=>`<li><span><b>${m.name}</b>${S.emails[k]?' <span class="tag on">Yours</span>':''}<br><span class="mute small">${m.when}</span></span><button class="sm" data-a="editMail" data-id="${k}" aria-label="Edit ${m.name.toLowerCase()} email">Edit</button></li>`).join('')}<li><span><b>Sign-off</b><br><span class="mute small" style="white-space:pre-line">${S.emails.signoff?esc(S.emails.signoff):'None yet. It goes at the end of every email above, such as “Thanks, Tara”.'}</span></span><button class="sm" data-a="editMail" data-id="signoff" aria-label="Edit sign-off">Edit</button></li></ul><p class="mute small">The unfinished cart email is in Sales and banners. Who gets which emails is in Settings.</p></div>`;
+}
+function mailForm(k){
+  if(!db||!S.ready||!MAILS){toast('Still loading, try again in a moment');return}
+  const sign=k==='signoff',m=MAILS.EMAILS[sign?'posted':k],own=S.emails[k]||{},vars=Object.keys(m.vars),spec=sign?[['text','Sign-off','area']]:[['subject','Subject','text',0,1],['text','Message','area']];
+  openModal(sign?'Email sign-off':m.name,`${fields(spec,sign?{text:S.emails.signoff||''}:{subject:own.subject||m.subject,text:own.text||m.text})}${sign?'':`${vars.length?`<p class="mute small">Leave ${vars.map(v=>'<b>{'+v+'}</b>').join(' and ')} where you want the real ${vars.join(' and ')} to go.</p>`:''}<p class="note small">Added for you: ${m.adds.charAt(0).toLowerCase()+m.adds.slice(1)}. The preview shows your words only.</p><button type="button" class="sm ghost" id="em_o">Put the original back</button>`}<div class="sect">Preview</div><div id="pv" class="pv"></div>`,async()=>{
+    const n=grab();if(!sign&&(!n.subject||!n.text)){toast('Fill in the subject and message');return false}
+    const odd=[...((n.subject||'')+n.text).matchAll(/\{([^}]*)\}/g)].map(x=>x[1]).find(v=>!vars.includes(v));if(odd!==undefined&&!sign){toast(`{${odd}} won’t be filled in. Take it out or check the spelling`);return false}
+    const all={...S.emails};if(sign)all.signoff=n.text;else if(n.subject===m.subject&&n.text===m.text)delete all[k];else all[k]=n;
+    try{await db.doc('config/emails').set(all)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved')});
+  $('#f_text').maxLength=sign?200:1000;if(!sign)$('#f_subject').maxLength=120;
+  const grab=()=>read(spec),draw=()=>{const n=grab(),w=MAILS.emailWords(sign?{...S.emails,signoff:n.text}:{...S.emails,[k]:n},sign?'posted':k,m.vars),box=$('#pv'),f=document.createElement('iframe');f.title='Preview of the email';f.tabIndex=-1;f.sandbox='';f.style.cssText='width:100%;height:460px';
+    f.srcdoc=`<!DOCTYPE html><body style="margin:0"><p style="font:14px Arial;margin:0;padding:10px 14px;border-bottom:1px solid #ddd"><b>Subject:</b> ${esc(w.subject)}</p>${MAILS.mailLayout(location.origin,w.heading,MAILS.para(w.text)+'<p style="color:#767676;font-size:14px">(The rest of the email goes here)</p>'+(w.signoff?MAILS.para(w.signoff):''),esc(S.settings.business||'Coco and Lime'))}`;box.replaceChildren(f)};
+  let t;$('#mform').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(draw,300)});draw();
+  if($('#em_o'))$('#em_o').onclick=()=>{$('#f_subject').value=m.subject;$('#f_text').value=m.text;draw()};
 }
 async function picForm(k){
   if(!db||!S.ready||!SITE){toast('Still loading, try again in a moment');return}
@@ -1559,7 +1625,7 @@ function couponForm(id){
 }
 
 /* scent finder */
-const finderNow=()=>FINDER.mergeFinder(SCENTS,S.scentFinder||{});
+const finderNow=()=>FINDER.mergeFinder(SCENTS,S.scentFinder||{},CAT?.scents||[]);
 function finderCard(){
   const f=finderNow();
   return`<div class="card" style="margin-top:16px"><div class="head" style="margin-bottom:10px"><h2 style="margin:0">Scent finder <span class="tag${f.on?' on':''}">${f.on?'Showing':'Hidden'}</span></h2><a href="../scent-finder.html" target="_blank" rel="noopener" class="small" style="color:var(--lk)">Try it on the website</a></div>
@@ -1638,7 +1704,7 @@ function dealForm(id){
 /* ---------- set bundles: deals with a name and an exact list of products. The starters are only saved once they're changed or switched on ---------- */
 const SETSTART=[['set-duo','Mixed Tin Duo',34,{'medium-tin':1,'large-tin':1}],['set-med','Medium Tin Duo',32,{'medium-tin':2}],['set-four','Large Tin Four Pack',70,{'large-tin':4}],['set-jars','Jar Duo',62,{'rose-gold|black-monaco':2}],['set-gift','Gift Pack',62,{'rose-gold':1,'reed-diffuser':1}],['set-lux','Little Luxuries',64,{'medium-tin':1,'large-tin':1,'rose-gold':1}],['set-ult','Ultimate Gift Pack',120,{'rose-gold':2,'reed-diffuser':2}]].map(([id,name,price,set],i)=>({id,name,price,set,on:false,start:'',end:'',created:i+1}));
 const plainDeals=()=>S.deals.filter(d=>!d.set&&!d.gone);
-const allSets=()=>[...SETSTART.filter(s=>!S.deals.some(d=>d.id===s.id)),...S.deals.filter(d=>d.set&&!d.gone)].sort((a,b)=>num(a.created)-num(b.created));
+const allSets=()=>!SHOP?[]:[...SETSTART.filter(s=>!S.deals.some(d=>d.id===s.id)),...S.deals.filter(d=>d.set&&!d.gone)].filter(d=>setDoc(d).types.every(t=>SHOP.some(x=>x.id===t))).sort((a,b)=>num(a.created)-num(b.created));
 const setDoc=n=>({...n,types:[...new Set(Object.keys(n.set).flatMap(k=>k.split('|')))],qty:Object.values(n.set).reduce((a,q)=>a+q,0),mix:true});
 /* normal total, the saving, and what's left after making everything in it, using the dearest fragrance of each. Where shoppers choose the product, it uses the cheapest to buy and the dearest to make. cost is null if HQ doesn't know it */
 function setSums(d){
@@ -1653,6 +1719,7 @@ function setsCard(table){
 }
 async function switchSet(id){
   const d=allSets().find(x=>x.id===id);if(!d)return;
+  const gone=setDoc(d).types.find(t=>SHOP.find(x=>x.id===t)?.hide);if(!d.on&&gone){toast(typeName(gone)+' is hidden on the website, so shoppers couldn’t buy this bundle. Show it in Website products first.');return}
   if(!d.on){if(DEALS.statusOf({...d,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
     if(setSums(d).save<=0){toast('This bundle costs as much as buying the items separately. Open it and lower the price first.');return}}
   try{await save('deals',setDoc({...d,on:!d.on}));toast(d.on?'Turned off':'Turned on')}catch{}
@@ -1710,7 +1777,7 @@ function bannerForm(id,preset){
   if(!SHOP||!DEALS||!SITE||!S.ready){toast('Still loading, try again in a moment');return}
   const old=id?allBanners().find(b=>b.id===id):null,starter=/^ban-/.test(id||'');
   const b=old?{...old}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',photo:'',tone:'',look:'side',on:true,start:'',end:'',created:Date.now(),...preset};b.tone=b.tone||(b.place==='home'?'light':'black');
-  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['tone','Colour','select',Object.entries(SITE.TONES)],['img','Photo','select',[['','No photo'],...SHOP.map(t=>[t.img,t.name]),['own','My own photo']]],['look','Photo goes','select',[['side','Beside the words'],['over','Behind the words']]]];
+  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['tone','Colour','select',Object.entries(SITE.TONES)],['img','Photo','select',[['','No photo'],...SHOP.filter(t=>!t.added).map(t=>[t.img,t.name]),['own','My own photo']]],['look','Photo goes','select',[['side','Beside the words'],['over','Behind the words']]]];
   b.img=b.photo?'own':b.img;
   openModal(old?'Edit banner':'Add banner',fields(spec,b)+`<div id="b_own" style="margin-top:12px">${picField(b.photo?SITE.photoUrl(b.photo):'','')}</div><p class="note" id="b_warn" hidden></p>${PREVBAR}<div class="sect">When</div>`+fields(WHEN,b),
   async()=>{const n={...b,...read(spec),...read(WHEN)},own=n.place==='home'&&n.img==='own';if(!n.title){toast('Type a heading');return false}if(badDates(n))return false;
@@ -1866,10 +1933,10 @@ function postageForm(){
   const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(mOn&&tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
 }
-const CONFS=['words','site','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
+const CONFS=['emails','words','site','range','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -2002,6 +2069,8 @@ function startData(){
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
   fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
+  db.doc('config/emails').onSnapshot(s=>{S.emails=s.exists?s.data():{};refresh()},()=>{});
+  db.doc('config/range').onSnapshot(s=>{S.range=s.exists?s.data():null;setRange();refresh()},()=>{});
   db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};refresh()},()=>{});
   db.doc('config/words').onSnapshot(s=>{S.words=s.exists?s.data():{};refresh()},()=>{});
   db.collection('waiting').onSnapshot(s=>{S.waiting=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});

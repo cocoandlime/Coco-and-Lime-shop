@@ -71,7 +71,7 @@ export const describe = (parcels, service) => parcels.map(p => (p.use ? service 
 // and bubble wrap. Empty if something is too big, or there are too many items.
 // rates: see ratesFrom. Leave it out for the starting prices.
 export function postingPlans(lines, rates = SETTINGS) {
-  const units = lines.flatMap(l => Array(l.qty).fill({ name: l.typeName || l.id, dims: l.dims, grams: l.grams }));
+  const units = lines.flatMap(l => Array(l.qty).fill({ name: l.typeName || l.id, key: l.pack ?? l.typeName ?? l.id, dims: l.dims, grams: l.grams }));
   if (units.length > SETTINGS.maxUnits) return [];
   const plans = [], had = new Set();
   const add = parcels => {
@@ -80,11 +80,11 @@ export function postingPlans(lines, rates = SETTINGS) {
     plans.push({ parcels, regular: cents(sum(parcels, 'regular') + sum(parcels, 'cost') + wrap), express: cents(sum(parcels, 'express') + wrap) });
   };
   // An order that is exactly what a padded mailer holds always goes in one, while they're switched on
-  const exactly = items => { const left = { ...items }; return units.length === sum(Object.values(items).map(q => ({ q })), 'q') && units.every(u => left[u.name]-- > 0); };
+  const exactly = items => { const left = { ...items }; return units.length === sum(Object.values(items).map(q => ({ q })), 'q') && units.every(u => left[u.key]-- > 0); };
   if (rates.mailer.on && Object.entries(rates.mailer.holds).some(([k, items]) => rates.mailer.use[k] && exactly(items))) { add([{ ...rates.mailer, units }]); return plans; }
   for (const h of SETTINGS.packedByHand) {
     const left = { ...h.items };
-    if (units.length && units.every(u => left[u.name]-- > 0)) add([{ ...rates.boxes.find(b => b.name === h.box), units }]);
+    if (units.length && units.every(u => left[u.key]-- > 0)) add([{ ...rates.boxes.find(b => b.name === h.box), units }]);
   }
   for (const order of [(a, b) => volume(b.dims) - volume(a.dims) || b.grams - a.grams, (a, b) => b.grams - a.grams || volume(b.dims) - volume(a.dims)]) {
     const list = [...units].sort(order);

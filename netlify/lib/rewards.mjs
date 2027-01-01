@@ -4,7 +4,7 @@
 //                             (the code they share). `who` is the customer. Kept apart from Tara's own coupon codes.
 // Rewards emails only go to people who joined Rewards or agreed to offers, and never after they unsubscribe.
 import { createHash, randomInt, randomUUID } from 'node:crypto';
-import { SITE, mailReady, contactOf, escHtml as esc, button, layout, sendMail } from './mail.mjs';
+import { SITE, mailReady, contactOf, escHtml as esc, button, layout, sendMail, para, wordsFor } from './mail.mjs';
 import { getDoc, getDocs, findDocs, putDoc, claimDoc, deleteDoc, cleanEmail, sameEmail } from './db.mjs';
 import { cartId } from './reminders.mjs';
 import { statusOf, perthToday, dollars, codeText } from '../../site/assets/deals.js';
@@ -110,12 +110,12 @@ export async function thankFriend(s, credit, conf) {
 /* ---------- emails ---------- */
 async function token(id, c) { if (c.mailToken) return c.mailToken; const t = randomUUID(); await putDoc('customers', id, { ...(await getDoc('customers', id)), mailToken: t }); return t; }
 export const stopLink = async (id, c) => `${SITE()}/.netlify/functions/unsubscribe?m=${encodeURIComponent(id)}&t=${await token(id, c)}`;
-async function send({ id, c, settings, subject, paras, code, small, link, label, key }) {
+async function send({ id, c, settings, subject, paras, code, small, link, label, key, signoff }) {
   const contact = contactOf(settings), stop = await stopLink(id, c), who = [(settings || {}).business || 'Coco and Lime', (settings || {}).abn && 'ABN ' + settings.abn, contact].filter(Boolean).join(' · ');
   const first = String(c.name || '').includes('@') ? '' : String(c.name || '').trim().split(' ')[0], why = 'You’re getting this because you’re part of Coco and Lime Rewards.', hi = first ? `Hi ${first},` : 'Hi,';
   await sendMail({ to: cleanEmail(c.email), replyTo: contact, subject, key,
-    text: [hi, ...paras, code && 'Your code: ' + code, small, `${label}: ${link}`, `--\n${why}\nUnsubscribe: ${stop}\n${who}`].filter(Boolean).join('\n\n'),
-    html: layout(subject, `<p>${esc(hi)}</p>${paras.map(p => `<p>${esc(p)}</p>`).join('')}${code ? `<p style="font-size:24px;font-weight:bold;letter-spacing:1px;border:2px dashed #111;border-radius:12px;padding:14px;text-align:center;margin:20px 0">${esc(code)}</p>` : ''}${small ? `<p style="font-size:14px;color:#5e5e5e">${esc(small)}</p>` : ''}<p style="margin:24px 0">${button(link, label)}</p>`, `${why} <a href="${esc(stop)}" style="color:#5e5e5e">Unsubscribe</a><br>${esc(who)}`),
+    text: [hi, ...paras, code && 'Your code: ' + code, small, `${label}: ${link}`, signoff, `--\n${why}\nUnsubscribe: ${stop}\n${who}`].filter(Boolean).join('\n\n'),
+    html: layout(subject, `<p>${esc(hi)}</p>${paras.map(para).join('')}${code ? `<p style="font-size:24px;font-weight:bold;letter-spacing:1px;border:2px dashed #111;border-radius:12px;padding:14px;text-align:center;margin:20px 0">${esc(code)}</p>` : ''}${small ? `<p style="font-size:14px;color:#5e5e5e">${esc(small)}</p>` : ''}<p style="margin:24px 0">${button(link, label)}</p>${signoff ? para(signoff) : ''}`, `${why} <a href="${esc(stop)}" style="color:#5e5e5e">Unsubscribe</a><br>${esc(who)}`),
     headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
 }
 const rules = min => `It comes off full-price items${min ? ` when you spend ${dollars(min)} or more on them` : ''}. Items on sale or in a deal don’t count, but they can be in the same order. One code per order.`;
@@ -126,18 +126,17 @@ export async function sendCode(key, settings, now = Date.now()) {
   const c = await getDoc('customers', x.who); if (!await canMail(c)) return false;
   const amount = x.kind === 'percent' ? x.value + '%' : dollars(x.value), month = x.end ? MONTHS[+x.end.slice(5, 7) - 1] : '';
   const how = rewardConf(settings).market ? 'Use it online once, or give us the code at a market.' : 'Use it once on our website.', at = rewardConf(settings).market ? ', online or at a market,' : ' on our website';
-  const say = { reward: [`Your ${amount} reward from Coco and Lime`, `Thank you for shopping with us. Your points have earned you ${amount} off.`, how],
-    thanks: [`Your friend ordered, so here’s ${amount}`, `Thanks for sharing Coco and Lime. A friend has just used your code, so here’s ${amount} off for you too.`, how],
-    birthday: [`Happy birthday month! Here’s ${amount} off`, `Happy birthday from Coco and Lime. Here’s ${amount} off to treat yourself in ${month}.`, `Use it once${at} by the end of ${month}.`] }[x.for];
+  const w = await wordsFor(x.for, { amount, month }), last = x.for === 'birthday' ? `Use it once${at} by the end of ${month}.` : how;
   await putDoc('codes', key, { ...x, mailedAt: now });   // marked first, so nobody is emailed twice
-  try { await send({ id: x.who, c, settings, subject: say[0], paras: [say[1], say[2]], code: x.code, small: rules(x.min), link: use(x.code), label: 'Shop with my code', key: 'code-' + key }); return true; }
+  try { await send({ id: x.who, c, settings, subject: w.subject, signoff: w.signoff, paras: [w.text, last], code: x.code, small: rules(x.min), link: use(x.code), label: 'Shop with my code', key: 'code-' + key }); return true; }
   catch (e) { await putDoc('codes', key, x); throw e; }
 }
 export async function sendWelcome(id, settings) {
   const c = await getDoc('customers', id), conf = rewardConf(settings); if (!await canMail(c)) return false;
   const have = Number(c.points) || 0, code = conf.friend ? await friendCode(id) : '';
-  await send({ id, c, settings, subject: 'Welcome to Coco and Lime Rewards', key: 'welcome-' + id,
-    paras: [`Thanks for joining. ${have ? `You have ${have} points to start with. ` : ''}At ${conf.points} points, ${conf.auto ? `we’ll email you ${dollars(conf.off)} off` : `you get ${dollars(conf.off)} off`}. Use this email address when you order, so we can add your points.`, ...(code ? [friendText(conf)] : [])],
+  const w = await wordsFor('welcome');
+  await send({ id, c, settings, subject: w.subject, signoff: w.signoff, key: 'welcome-' + id,
+    paras: [`${w.text} ${have ? `You have ${have} points to start with. ` : ''}At ${conf.points} points, ${conf.auto ? `we’ll email you ${dollars(conf.off)} off` : `you get ${dollars(conf.off)} off`}. Use this email address when you order, so we can add your points.`, ...(code ? [friendText(conf)] : [])],
     code, small: code ? 'This code is for your friends. ' + rules(conf.min) : '', link: SITE() + '/#shop', label: 'Shop the range' });
   return true;
 }
