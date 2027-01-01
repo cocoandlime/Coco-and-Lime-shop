@@ -1,4 +1,4 @@
-// GET -> {deals, bar, home, remind, pickup, finder, coupons, shop}: the deals, banners, prices, photos and stock that are live now. Cached for a minute.
+// GET -> {deals, bar, home, remind, pickup, finder, coupons, freePost, shop}: the deals, banners, prices, photos and stock that are live now. Cached for a minute.
 import { livePromos } from '../lib/promos.mjs';
 
 export default async () => {

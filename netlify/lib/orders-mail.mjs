@@ -29,7 +29,7 @@ export async function mailOrder(id, now = Date.now()) {
   const at = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {}, a = at.address || {};
   const where = [at.name || c.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(' ')].filter(Boolean);
   const t = s.total_details || {}, post = s.shipping_cost ? s.shipping_cost.amount_total : t.amount_shipping;
-  const sums = [['Subtotal', money(s.amount_subtotal)], ...(t.amount_discount ? [[meta.coupon ? 'Savings (code ' + meta.coupon + ')' : 'Savings', '-' + money(t.amount_discount)]] : []), [pickup ? 'Local pickup' : 'Postage', money(post)], ['Total paid', money(s.amount_total)]];
+  const sums = [['Subtotal', money(s.amount_subtotal)], ...(t.amount_discount ? [[meta.coupon ? 'Savings (code ' + meta.coupon + ')' : 'Savings', '-' + money(t.amount_discount)]] : []), [pickup ? 'Local pickup' : 'Postage', meta.freepost ? 'Free' : money(post)], ['Total paid', money(s.amount_total)]];
   const items = lines.map(l => [`${l.quantity} × ${l.description}`, money(l.amount_subtotal)]);
   const table = rows => `<table style="width:100%;border-collapse:collapse;margin:14px 0">${rows.map(([x, y]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${esc(x)}</td><td style="padding:6px 0 6px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${esc(y)}</td></tr>`).join('')}</table>`;
   const plain = rows => rows.map(r => r.join('  ')).join('\n');

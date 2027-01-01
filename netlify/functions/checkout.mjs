@@ -7,7 +7,7 @@ import { ratesFrom } from '../lib/pack.mjs';
 import { cleanEmail } from '../lib/db.mjs';
 import { cartId } from '../lib/reminders.mjs';
 import { packItems, timesUsed } from '../lib/stock.mjs';
-import { applyAll } from '../../site/assets/deals.js';
+import { applyAll, freePost } from '../../site/assets/deals.js';
 
 const cents = n => String(Math.round(n * 100));
 
@@ -61,10 +61,10 @@ export default async (req) => {
     if (code && code.limit && await timesUsed(code.code).catch(() => { throw new Error('We couldn’t check your coupon code just now. Please try again in a minute.'); }) >= code.limit) return json({ error: 'That coupon code has already been used, so we’ve taken it off. Please check your new total, then press Checkout again.', changed: true, noCode: true }, 409);
     const deal = applyAll(cart.lines.map(l => ({ ...l, name: l.typeName })), promos.deals, code);
     if (Math.round(deal.saving * 100) !== shown) return json({ error: 'Our discounts have just changed. Please check your new total, then press Checkout again.', changed: true }, 409);
+    const offers = [];   // what came off, for HQ's order notes
     if (deal.saving > 0) {
       f.set('discounts[0][coupon]', await couponFor(deal.saving, deal.code, secret));
-      const deals = deal.applied.filter(a => a.label !== 'Code ' + deal.code).map(a => a.label).join('; ').slice(0, 490);
-      if (deals) f.set('metadata[deals]', deals);
+      offers.push(...deal.applied.filter(a => a.label !== 'Code ' + deal.code).map(a => a.label));
       if (deal.code) f.set('metadata[coupon]', deal.code);
     }
     const gift = String(body.gift || '').replace(/\s+/g, ' ').trim().slice(0, 250);
@@ -75,12 +75,18 @@ export default async (req) => {
     if (!pickup) {
       const options = quote(body.postcode, cart);
       ship = options.find(o => o.code === body.service) || options[0];
+      if (ship.code === 'AUS_PARCEL_REGULAR' && freePost(promos.freePost, cart.subtotal - deal.saving)) {
+        offers.push('Free postage');
+        f.set('metadata[freepost]', ship.price.toFixed(2));   // what the shopper would have paid, so HQ can take it off the profit
+        ship = { ...ship, price: 0 };
+      }
       if (body.shipping !== undefined && cents(ship.price) !== cents(Number(body.shipping) || 0)) return json({ error: 'The postage price has just changed. Please check your new total, then press Checkout again.', changed: true, requote: true }, 409);
       f.set('shipping_address_collection[allowed_countries][0]', 'AU');
       f.set('metadata[postcode]', String(body.postcode).trim());
       f.set('metadata[service]', ship.code);
       f.set('metadata[packing]', ship.packing.slice(0, 490));   // shown on HQ's packing screen
     }
+    if (offers.length) f.set('metadata[deals]', offers.join('; ').slice(0, 490));
     f.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
     f.set('shipping_options[0][shipping_rate_data][display_name]', ship.name);
     f.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', cents(ship.price));

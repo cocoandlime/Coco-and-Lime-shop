@@ -197,7 +197,7 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],bills:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills'];// deals, banners and shop (prices and photos) are what the website shows
 const MENU=[['Every day',[['overview','Overview'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
@@ -311,7 +311,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={hideReady:()=>confirmBox('Hide this list? You can still find everything in it under Settings and Website wording.',()=>db.doc('config/ready').set({hide:true})),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={hideReady:()=>confirmBox('Hide this list? You can still find everything in it under Settings and Website wording.',()=>db.doc('config/ready').set({hide:true})),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -557,7 +557,7 @@ async function importWebOrders(){
       const sd=s.collected_information?.shipping_details||s.shipping_details;const ad=sd?.address;
       const addr=ad?[sd.name,ad.line1,ad.line2,[ad.city,ad.state,ad.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', '):'';
       const pickup=s.metadata?.delivery==='pickup';
-      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',packing:s.metadata?.packing||'',...(s.metadata?.coupon?{coupon:s.metadata.coupon}:{}),...(s.metadata?.isgift?{isGift:true}:{}),...(s.metadata?.gift?{gift:s.metadata.gift}:{}),
+      const o={id:uid(),no:++no,date:localDate(s.created),channel:'Online',status:'Paid',customerId:cust?cust.id:'',customerName:cust?cust.name:'',items:items.filter(i=>i.productId),discount:+(num(s.total_details?.amount_discount)/100).toFixed(2),shipping:+ship.toFixed(2),...(num(s.metadata?.freepost)?{freePost:num(s.metadata.freepost)}:{}),redeemed:0,stripeId:s.id,email,phone:cd.phone||'',address:pickup?'':addr,service:{AUS_PARCEL_REGULAR:'Parcel Post',AUS_PARCEL_EXPRESS:'Express Post'}[s.metadata?.service]||'',packing:s.metadata?.packing||'',...(s.metadata?.coupon?{coupon:s.metadata.coupon}:{}),...(s.metadata?.isgift?{isGift:true}:{}),...(s.metadata?.gift?{gift:s.metadata.gift}:{}),
         notes:[pickup?'Local pickup: arrange a time':'Post to: '+(addr||'see Stripe'),cd.phone?'Phone: '+cd.phone:'',s.metadata?.deals?'Deal: '+s.metadata.deals:'',s.metadata?.coupon?'Coupon code: '+s.metadata.coupon:'',s.metadata?.isgift?'This is a gift':'',s.metadata?.gift?'Gift note: '+s.metadata.gift:'',items.some(i=>!i.productId)?'Not matched to HQ products: '+items.filter(i=>!i.productId).map(i=>i.qty+'× '+i.name).join(', '):''].filter(Boolean).join('\n')};
       if(!o.items.length&&items.length)o.items=items.map(i=>({...i,productId:''}));
       o.total=+(num(s.amount_total)/100).toFixed(2);
@@ -1121,7 +1121,7 @@ async function payInvoice(id){const o=S.orders.find(x=>x.id===id);if(!o?.inv)ret
 /* ---------- dashboard ---------- */
 const DB={per:'month'};
 const goods=o=>num(o.total)-num(o.shipping);// what was sold, without the postage charged
-function profitOf(o){let cost=0,missing=0;(o.items||[]).forEach(i=>{const p=P(X(i.productId)?.productId||i.productId),b=i.bundle||p?.bundle,c=b&&b.length?unitCost({bundle:b,overhead:p?.overhead}):p?unitCost(p):0;if(!c)missing+=num(i.qty);cost+=c*num(i.qty)});const g=goods(o);return{p:g-(S.settings.gst?g/11:0)-cost,missing}}
+function profitOf(o){let cost=0,missing=0;(o.items||[]).forEach(i=>{const p=P(X(i.productId)?.productId||i.productId),b=i.bundle||p?.bundle,c=b&&b.length?unitCost({bundle:b,overhead:p?.overhead}):p?unitCost(p):0;if(!c)missing+=num(i.qty);cost+=c*num(i.qty)});const g=goods(o);return{p:g-(S.settings.gst?g/11:0)-cost-num(o.freePost),missing}}
 const ymBack=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-n);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 function dashView(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
@@ -1181,10 +1181,51 @@ function websiteList(){
   const order={live:0,soon:1,off:2,ended:3},sort=a=>[...a].sort((x,y)=>order[DEALS.statusOf(x)]-order[DEALS.statusOf(y)]||num(y.created)-num(x.created));
   const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${{d:'Deal',b:'Banner',q:'Coupon'}[k]}" data-id="${esc(x.id)}">${x.on?'Turn off':'Turn on'}</button></div></td></tr>`;
   const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>${rows}</tbody></table>`;
-  return`${switchesCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
+  return`${switchesCard()}${freePostCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
   <div class="card" style="margin-bottom:16px"><h2>Coupon codes</h2>${S.coupons.length?(S.couponBox?'':'<p class="note" style="margin-top:0">The coupon box is hidden, so shoppers can’t use these yet. Show it at the top of this page.</p>')+table(sort(S.coupons).map(c=>row(c,'q',esc(c.code),esc(couponRules(c))+`<br>${usedBy(c)}`)).join(''),'Code'):'<p class="mute">No codes yet. Add one like SAVE10 and shoppers type it in their cart.</p>'}</div>
   <div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>
   ${finderCard()}${cartEmailCard()}`;
+}
+/* free regular postage: config document freePost, {over,start,end,on}. Off until Tara sets it up. */
+const FP={at:0,rows:null,types:[]};
+async function freePostLoad(force){
+  if(!force&&Date.now()-FP.at<3e5)return;FP.at=Date.now();
+  try{Object.assign(FP,await hqPost('hq-free-post',{}))}catch{FP.rows=null}
+}
+/* What's left from every order that reaches the amount: the tightest one, and the lowest amount where none loses money */
+function freePostCheck(over){
+  if(!FP.rows||!CAT)return null;
+  const cost=FP.types.map(t=>Math.max(0,...S.products.filter(p=>CAT.products[p.id]?.type===t).map(p=>unitCost(p)))),missing=FP.types.filter((t,i)=>!cost[i]);
+  const all=FP.rows.filter(([n])=>n.every((q,i)=>!q||cost[i])).map(([n,goods,post])=>({n,goods,keep:goods-(S.settings.gst?goods/11:0)-post-n.reduce((a,q,i)=>a+q*cost[i],0)}));
+  const lose=all.filter(r=>r.keep<-.004),rows=all.filter(r=>r.goods>=over-.004);
+  return{worst:rows.reduce((a,r)=>!a||r.keep<a.keep?r:a,null),safe:lose.length?Math.floor(Math.max(...lose.map(r=>r.goods)))+1:0,missing:missing.map(typeName)};
+}
+const freePostNote=over=>{
+  const c=freePostCheck(over);if(!c)return{text:'Couldn’t check whether any orders would lose money. Close this and try again in a minute.'};
+  const miss=c.missing.length?` Not checked: ${esc(c.missing.join(', '))}, because there’s no cost to make in Products.`:'',w=c.worst;
+  if(!w)return{text:(c.missing.length===FP.types.length?'Can’t check this yet.':'No order this big was checked.')+miss};
+  const what=`${w.n.map((q,i)=>q?q+' × '+esc(typeName(FP.types[i])):'').filter(Boolean).join(' + ')} (${money(w.goods)})`;
+  return w.keep<-.004?{bad:true,text:`<b>Some orders would lose money.</b> The worst is ${what}: you’d lose about <b>${money(-w.keep)}</b>. From <b>${DEALS.dollars(c.safe)}</b>, no order HQ checked loses money.${miss}`}
+    :{text:`No order HQ checked loses money. You’d keep the least on ${what}: about <b>${money(w.keep)}</b> after making it, postage, packaging and the Stripe fee.${miss}`};
+};
+function freePostCard(){
+  const f=S.freePost,set=f&&f.over!=null;if(set&&f.on)freePostLoad().then(()=>{const e=$('#fp_warn'),n=e&&freePostNote(num(f.over));if(n?.bad){e.innerHTML=n.text;e.hidden=false}});
+  return`<div class="card" style="margin-bottom:16px"><h2>Free postage</h2>${set?`<ul class="list"><li><span><b>${esc(DEALS.freePostText(f))}</b> ${shopTag(f)}<br><span class="mute small">${when(f)}</span></span><span class="tools"><button class="sm ghost" data-a="freePost">Edit</button><button class="sm" data-a="switchFreePost">${f.on?'Turn off':'Turn on'}</button></span></li></ul><p class="note" id="fp_warn" hidden></p>`
+    :'<p class="mute">Off. Run it as a sale whenever you like: shoppers get free regular postage once they spend the amount you choose.</p><button data-a="freePost">Set up</button>'}</div>`;
+}
+function freePostForm(){
+  if(!db||!S.ready||!DEALS||!CAT){toast('Still loading, try again in a moment');return}
+  const f={over:70,start:'',end:'',on:true,...(S.freePost||{})},spec=[['over','Free when they spend ($)','number'],...WHEN];
+  const gather=()=>{const n=read(spec),v=$('#f_over').value;return{...n,over:v===''||!(+v>=0)||+v>10000?NaN:+(+v).toFixed(2)}};
+  openModal('Free postage',`${fields(spec,f)}<p class="note" id="fp_note">Checking your costs…</p><p class="mute small">The amount is what they spend after sales, deals and coupon codes, without postage. Express Post still costs the usual price. Your cost check leaves out coupon codes and your time.</p>`,async()=>{
+    const n=gather();if(isNaN(n.over)){toast('Enter an amount');return false}if(badDates(n))return false;
+    try{await db.doc('config/freePost').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast(n.on?'Saved. The website updates within a minute or two.':'Saved. It’s turned off.')});
+  const note=()=>{const e=$('#fp_note');if(!e)return;const n=gather();e.innerHTML=isNaN(n.over)?'Enter an amount to see what you’d keep.':freePostNote(n.over).text};
+  freePostLoad(true).then(()=>{note();$('#mform')?.addEventListener('input',note)});
+}
+async function switchFreePost(){
+  const f=S.freePost,on=!f.on;if(on&&f.end&&f.end<today()){toast('The last day has passed. Choose new dates.');freePostForm();return}
+  try{await db.doc('config/freePost').set({...f,on});toast('Free postage is '+(on?'on':'off')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
 }
 const CE={on:false,hours:4,subject:'Your candles are still in your cart',message:'You left something lovely behind. We’ve kept your cart so you can pick up where you left off.'};
 /* show or hide parts of the website: config documents pickup, coupons and scentFinder, each with on */
@@ -1476,10 +1517,10 @@ function postageForm(){
   const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
 }
-const CONFS=['words','pickup','coupons','gift','postage','video','scentFinder','cartEmail'];
+const CONFS=['words','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(S.postage.boxes?{postage:S.postage}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(S.postage.boxes?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -1607,6 +1648,7 @@ function startData(){
   db.doc('config/video').onSnapshot(s=>{S.video=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/gift').onSnapshot(s=>{S.gift=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/postage').onSnapshot(s=>{S.postage=s.exists?s.data():{};PK.box={};refresh()},()=>{});
+  db.doc('config/freePost').onSnapshot(s=>{S.freePost=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/ready').onSnapshot(s=>{S.readyHide=!!(s.exists&&s.data().hide);refresh()},()=>{});
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});

@@ -102,6 +102,11 @@ export function applyAll(lines, deals, c) {
   return { saving: off / 100, applied: [mine], code: c.code, note: got ? `${c.code} saves you more than the deal, so we’ve used that instead.` : base < all ? `${c.code} is only off your full-price items.` : '' };
 }
 
+// Free regular postage. An offer is { over, start, end, on }. goods is what the cart comes to after sales, deals and codes.
+// Express is never free.
+export const freePost = (f, goods) => !!f && Math.round(goods * 100) >= Math.round(f.over * 100);
+export const freePostText = f => 'Free regular postage on ' + (+f.over ? 'orders of ' + dollars(f.over) + ' or more' : 'every order');
+
 // Use an offer once, taking the dearest items in its pool. Returns the saving, or 0 if it can't be used.
 function take(o, left, kinds) {
   let need = o.d.qty, normal = 0;

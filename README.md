@@ -69,6 +69,7 @@ database by signed-in HQ users only. Never add a public function that serves the
 - HQ's first screen lists what is left before opening (`readyCard`) until everything is done or `config/ready` has `hide`. `config/backup` keeps when HQ was last backed up, and `backupCard` asks for another after 35 days.
 - Shoppers enter their postcode in the cart before they see a postage price (Tara's choice). It has to be a real one (`netlify/lib/postcodes.mjs`), but the price is the same everywhere because every box and mailer is Australia Post flat rate.
 - Express orders use Australia Post's prepaid Express Post boxes and mailer (same sizes, postage included), everything else the regular ones.
+- Free regular postage is an offer Tara switches on in HQ > Sales and banners (`config/freePost`: amount, dates, on). It counts what's left after sales, deals and codes; Express is never free. `hq-free-post` gives HQ the figures for its money check.
 - An order of exactly 1 Medium Tin, 2 Medium Tins or 1 Large Tin goes in Australia Post's Extra Small flat rate padded mailer; everything else goes in boxes. Each of the three can be put back in a box in HQ > Settings > Postage costs.
 
 ## Security

@@ -69,9 +69,11 @@ const CL = (() => {
     showWords(p);
     if (p.video) showVideo();
     if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
+    document.querySelectorAll('[data-freepost]').forEach(e => { e.textContent = p.freePost ? p.freePost.text + '. ' : ''; e.hidden = !p.freePost; });
     document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup
     const bar = document.querySelector('.bar');
     if (p.bar && bar) bar.innerHTML = esc(p.bar.title) + (p.bar.link ? ` <a href="${esc(p.bar.link)}">${esc(p.bar.button || 'Shop now')}</a>` : '');
+    else if (p.freePost && bar) bar.innerHTML = esc(p.freePost.text) + ' <a href="index.html#shop">Shop now</a>';
     const home = document.getElementById('homebanner');
     if (p.home && home) {
       const b = p.home;
