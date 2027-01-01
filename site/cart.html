@@ -35,7 +35,7 @@
 <button type="button" class="pill" id="m-pick">Local pickup in Katanning (free)</button>
 </div>
 <p class="notice" id="picknote" hidden style="margin:0">We’ll email you to arrange a pickup time after you order.</p>
-<p class="notice" id="freemsg" role="status" hidden style="margin:0"></p>
+<div id="freebox"><p class="notice" id="freemsg" role="status" hidden style="margin:0"></p></div>
 <form id="shipbox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
 <label style="flex:0 1 220px">Your postcode<input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 6317"></label>
 <button class="btn ghost" id="getq">Get shipping price</button>
@@ -51,6 +51,7 @@
 <label style="flex:0 1 220px">Coupon code<input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <button class="btn ghost" id="usecode">Apply</button>
 <button class="linkbtn" type="button" id="nocode" hidden>Remove code</button>
+<button class="linkbtn" type="button" id="huntcode" hidden></button>
 <label id="friendbox" style="flex:1 1 100%;max-width:420px" hidden>Your email, so we can check it’s your first order<input type="email" id="femail" autocomplete="email" maxlength="200"></label>
 <p class="small" id="codemsg" role="status" style="margin:0;flex-basis:100%"></p>
 </form>
@@ -68,7 +69,7 @@
 <div class="wrap cols">
 <div class="who"><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" data-t="foot-line" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
 <div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a><a href="build-a-bundle.html" data-giftbox hidden>Build a bundle</a></div>
-<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a data-insta hidden>Instagram</a><a data-social="facebook" hidden>Facebook</a><a data-social="tiktok" hidden>TikTok</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a href="send-photo.html" data-wall hidden>Send us your photo</a><a data-insta hidden>Instagram</a><a data-social="facebook" hidden>Facebook</a><a data-social="tiktok" hidden>TikTok</a></div>
 <div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a><a href="index.html#story">Our story</a></div>
 </div>
 <div class="wrap legal">© Coco and Lime<span data-abn hidden></span> · Prices in AUD and include GST where applicable</div>
@@ -82,6 +83,8 @@ let quoting = false;   // whether we're waiting for a postage price
 let remind = false, savedCart = '';   // whether reminder emails are on, and what was last sent to be remembered
 let gifts = false;   // whether the cart takes a gift note
 let coupon = null, coupons = false, codeErr = '';   // the coupon code in use, whether the cart has a box for one, and why the last one failed
+let meter = null, fillMeter = null;   // the candle that fills up towards free postage, and its words from HQ
+let secret = null;   // the code from the hunt, if they've found everything
 let free = null, freePost = () => false;   // the free postage offer from HQ, and the check for whether a cart has reached it
 const priceOf = (o, goods) => o.code === 'AUS_PARCEL_REGULAR' && freePost(free, goods) ? 0 : o.price;   // only regular postage is ever free
 let deals = [], applyAll = null;   // live deals from HQ and the function that works out the saving
@@ -108,12 +111,14 @@ function draw() {
   $('how').hidden = !canPickup; $('shipbox').hidden = pickup; $('picknote').hidden = !pickup;
   $('m-ship').setAttribute('aria-pressed', !pickup); $('m-pick').setAttribute('aria-pressed', pickup);
   if (!pickup) quote(ls);
-  const away = free ? free.over - goods : 0, msg = !free || pickup ? '' : freePost(free, goods) ? 'You’ve got free regular postage.' : `Spend ${CL.money(away)} more for free regular postage.`;
+  const away = free ? free.over - goods : 0, msg = !free || pickup ? '' : freePost(free, goods) ? meter && meter.done || 'You’ve got free regular postage.' : meter && meter.more ? meter.more.replace('{amount}', CL.money(away)) : `Spend ${CL.money(away)} more for free regular postage.`;
   if ($('freemsg').textContent !== msg) $('freemsg').textContent = msg; $('freemsg').hidden = !msg;
+  if (fillMeter) fillMeter($('freebox'), msg && free.over > 0 ? Math.min(1, goods / free.over) : null);
   $('opts').innerHTML = pickup ? '' : options.map(o => `<label style="flex-direction:row;align-items:center;gap:10px;font-weight:500;border:1px solid #cfcfcf;border-radius:12px;padding:12px 14px"><input type="radio" name="svc" value="${o.code}" ${o.code === service ? 'checked' : ''} style="width:20px;height:20px"> ${CL.esc(o.name)} <b style="margin-left:auto">${priceOf(o, goods) ? CL.money(o.price) : 'Free'}</b></label>`).join('');
   $('paynote').hidden = $('sum').hidden = false; $('giftbox').hidden = false; $('giftnote').hidden = !gifts || !$('isgift').checked;
   $('codebox').hidden = !coupons; $('nocode').hidden = !coupon; $('usecode').hidden = !!coupon; $('code').readOnly = !!coupon;
   if (coupon) $('code').value = coupon.code;
+  $('huntcode').hidden = !secret || !!coupon; if (secret) $('huntcode').textContent = `Use your secret code ${secret.code}`;
   $('friendbox').hidden = !(coupon && coupon.friend && deal.code);
   $('codemsg').className = 'small' + (codeErr ? ' err' : ''); $('codemsg').textContent = codeErr || (coupon ? deal.note || (deal.code ? deal.code + ' added.' : '') : '');
   const sel = options.find(o => o.code === service);
@@ -132,7 +137,7 @@ async function loadDeals(fresh) {
   const p = await CL.promos();
   if (p.deals.length || p.coupons || p.freePost) ({ applyAll, freePost } = await import('./assets/deals.js'));
   if (!fresh) cat = await CL.load();
-  deals = p.deals; free = p.freePost || null; remind = !!p.remind; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; gifts = !!p.gift; coupons = !!p.coupons; if (!coupons) setCode(null); draw();
+  deals = p.deals; free = p.freePost || null; remind = !!p.remind; meter = p.freePost && p.meter || null; if (meter) ({ fillMeter } = await import('./assets/fun.js')); secret = p.coupons ? CL.secret() : null; canPickup = !!p.pickup; if (!canPickup) method = 'ship'; gifts = !!p.gift; coupons = !!p.coupons; if (!coupons) setCode(null); draw();
   let kept = ''; try { kept = sessionStorage.getItem('cocolime-code') || ''; } catch {}
   if (coupons && kept) await useCode(kept, true);
 }
@@ -225,6 +230,7 @@ CL.load().then(c => {
   $('codebox').onsubmit = async e => { e.preventDefault(); if (coupon) return;
     const typed = $('code').value.trim(); if (!typed) { codeErr = 'Type your code first.'; draw(); return; }
     $('usecode').disabled = true; await useCode(typed); $('usecode').disabled = false; };
+  $('huntcode').onclick = async () => { $('huntcode').disabled = true; $('code').value = secret.code; await useCode(secret.code); $('huntcode').disabled = false; $('code').focus(); };
   $('nocode').onclick = () => { setCode(null); codeErr = ''; $('code').value = ''; draw(); $('code').focus(); };
   $('opts').onchange = e => { service = e.target.value; draw(); };
   $('go').onclick = async () => {

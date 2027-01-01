@@ -91,6 +91,7 @@ const CL = (() => {
     showWords(p);
     if (p.video) showVideo();
     if (p.move) move();
+    document.querySelectorAll('[data-wall]').forEach(e => e.hidden = !p.wall);
     document.querySelectorAll('[data-giftbox]').forEach(e => e.hidden = !p.giftbox);
     if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
     document.querySelectorAll('[data-freepost]').forEach(e => { e.textContent = p.freePost ? p.freePost.text + '. ' : ''; e.hidden = !p.freePost; });
@@ -103,6 +104,8 @@ const CL = (() => {
     showBundles(p).catch(() => {});
     const cat = await load(); layRange(cat, await import('./range.js'));
     if (p.explore) showExplore(cat, p).catch(() => {});
+    const funHome = document.getElementById('light');
+    if (p.hunt || funHome && (p.light || p.vote || (p.wall || []).length)) import('./fun.js').then(f => f.showFun(p)).catch(() => {});
     const cards = document.querySelectorAll('a.card[href*="type="]');
     if (!cards.length) return;
     const { dealLabel } = await import('./deals.js');
@@ -182,6 +185,10 @@ const CL = (() => {
     box.hidden = false;
     if (/^#b(undles$|-)/.test(location.hash)) (document.getElementById(location.hash.slice(1)) || box).scrollIntoView();
   }
+  // The code from the secret discount hunt, until it runs out or it's been used: { code, off, min, end }
+  const HUNT = 'cocolime-hunt';
+  function secret() { try { const c = JSON.parse(localStorage.getItem(HUNT) || '{}').code; return c && !c.used && c.end >= new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? c : null; } catch { return null; } }
+  function usedSecret() { try { const h = JSON.parse(localStorage.getItem(HUNT) || '{}'); if (h.code && h.code.code === sessionStorage.getItem('cocolime-code')) { h.code.used = true; localStorage.setItem(HUNT, JSON.stringify(h)); } } catch {} }
   const of = (cat, t) => Object.entries(cat.products).filter(([, x]) => x.type === t.id).map(([id, x]) => ({ ...x, id }));
   function read() {
     try { const c = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(c) ? c : []; } catch { return []; }
@@ -257,5 +264,5 @@ const CL = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
   }
   document.addEventListener('DOMContentLoaded', () => { menu(); badge(); showPromos().catch(() => {}); startCounting(); });
-  return { price, promos, checkingOut: () => { saw('k'); tell(); }, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); sessionStorage.removeItem('cocolime-isgift'); } catch {} tell(); } };
+  return { secret, price, promos, checkingOut: () => { saw('k'); tell(); }, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); usedSecret(); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); sessionStorage.removeItem('cocolime-isgift'); } catch {} tell(); } };
 })();

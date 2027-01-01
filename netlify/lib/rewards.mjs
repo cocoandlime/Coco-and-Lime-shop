@@ -1,6 +1,6 @@
 // Coco and Lime Rewards: points for paid website orders, and the codes HQ emails by itself.
 //   credits/<Stripe session>  says an order's points have been added, so they're never added twice
-//   codes/<id>                one shopper's own code: reward (from points), birthday, thanks (their friend ordered) or friend
+//   codes/<id>                one shopper's own code: reward (from points), birthday, thanks (their friend ordered), hunt (the secret discount hunt) or friend
 //                             (the code they share). `who` is the customer. Kept apart from Tara's own coupon codes.
 // Rewards emails only go to people who joined Rewards or agreed to offers, and never after they unsubscribe.
 import { createHash, randomInt, randomUUID } from 'node:crypto';
@@ -22,7 +22,7 @@ export function rewardConf(s) {
 export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { market: c.market, points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? (c.bdayKind === 'percent' ? c.bdayOff + '%' : dollars(c.bdayOff)) : '', bdayMin: c.bday && m ? c.bdayMin : 0 }; };
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const newCode = word => word + '-' + Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join('');
+export const newCode = word => word + '-' + Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join('');
 const hash = v => createHash('sha256').update(v).digest('hex').slice(0, 40);
 const plain = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 // The same inbox written another way counts as the same person: name+tag@, and dots in Gmail addresses

@@ -54,6 +54,7 @@ export async function run(now = Date.now()) {
 export default async () => { try { console.log(JSON.stringify(await run())); } catch (e) { console.error('Cart reminders skipped:', e.message); }
   try { if (configured()) console.log('Back in stock', JSON.stringify(await tellWaiting())); } catch (e) { console.error('Back in stock emails skipped:', e.message); }
   try { if (configured()) await deleteOld('opencarts', Date.now() - 7 * DAY); } catch (e) { console.error('Old carts not cleared:', e.message); }
+  try { if (configured()) for (const c of ['sent', 'sentpics']) await deleteOld(c, Date.now() - 90 * DAY); } catch (e) { console.error('Old photos not cleared:', e.message); }   // photos Tara never used
   try { if (configured()) await mailMissed(); } catch (e) { console.error('Order emails skipped:', e.message); }
   try { if (configured()) console.log('Rewards', JSON.stringify(await rewardsRun())); } catch (e) { console.error('Rewards emails skipped:', e.message); }
 };

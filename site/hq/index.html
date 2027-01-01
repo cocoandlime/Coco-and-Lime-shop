@@ -180,6 +180,8 @@ a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:
 .wphoto{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.wphoto>img{width:150px;height:150px;object-fit:cover;border-radius:12px}.wphoto>div{flex:1 1 220px}.wphoto input{width:100%}
 .blfiles{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}.blfiles>div{display:grid;gap:6px;width:160px;align-content:start;overflow-wrap:anywhere}.blfiles img{width:160px;height:200px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line)}.blfiles>div>a:has(img){display:block}.blfiles .tools{gap:10px;align-items:center}
 .tag.on{background:var(--ink);color:var(--bg)}
+.sentgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:10px}.sentgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--soft)}.sentgrid p{margin:8px 0;overflow-wrap:anywhere}
+.finds{list-style:none;display:flex;flex-wrap:wrap;gap:12px 26px;padding:0;margin:16px 0 0}.finds li{display:flex;align-items:center;gap:10px}.finds svg{flex:none;background:#f3f5ee;border-radius:50%;padding:5px;box-sizing:content-box}
 .bstrip{background:#000;color:#fff;text-align:center;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #333}.bstrip u{font-weight:600;margin-left:6px}
 textarea.pg_t{min-height:46px}.pv{position:relative;height:460px;overflow:hidden;border:1px solid var(--bd,#ccc);border-radius:14px;background:#fff}.pv iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff}[data-pw][aria-pressed=true]{background:#000;color:#fff}.picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.picbtn{display:block;text-align:left;padding:8px;height:auto;border-radius:14px;white-space:normal}.picbtn img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block;margin-bottom:8px}
 .bprev{background:#f4f4f4;color:#111;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}.bprev>div{flex:1 1 220px}.bprev b{font-family:Jost,sans-serif;font-weight:400;font-size:28px;line-height:1.1}.bprev p{margin:8px 0 0}.bprev span{display:inline-block;margin-top:12px;background:#000;color:#fff;border-radius:999px;padding:8px 20px;font-weight:600}.bprev img{width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
@@ -208,13 +210,13 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,movement:true,explore:true,giftbox:false,words:{},site:{},range:null,emails:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],sent:[],wall:[],votes:[],light:true,wallOn:true,vote:null,hunt:null,meter:null,cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,movement:true,explore:true,giftbox:false,words:{},site:{},range:null,emails:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
-const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos'];// deals, banners and shop (prices and photos) are what the website shows
+const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos','wall'];// deals, banners and shop (prices and photos) are what the website shows
 const MENU=[['Every day',[['overview','Overview'],['todo','To do'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
   ['Making and stock',[['products','Products'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['seconds','Old and faulty stock']]],
   ['Customers',[['customers','Customers'],['messages','Messages']]],
-  ['Website',[['visitors','Visitors and carts'],['webproducts','Website products'],['website','Sales and banners'],['words','Wording and photos']]],
+  ['Website',[['visitors','Visitors and carts'],['webproducts','Website products'],['website','Sales and banners'],['extras','Fun extras'],['words','Wording and photos']]],
   ['Money',[['dashboard','Dashboard'],['invoices','Wholesale invoices'],['bills','Supplier invoices']]],
   ['',[['setup','Settings']]]],VIEWS=MENU.flatMap(g=>g[1]);
 let db=null,view='overview',onSave=null;
@@ -276,7 +278,7 @@ function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t
 function nav(){
   const lp=lowP().length+lowM().length,nw=S.orders.filter(o=>o.status==='New'||o.status==='Paid').length+WEB.pending;
   const was=$('#nav').contains(document.activeElement)&&document.activeElement.getAttribute('href');
-  $('#nav').innerHTML=MENU.map(([t,vs])=>`<div class="ng">${t?`<b>${t}</b>`:''}${vs.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='todo'&&dueNow().length?dueNow().length:k==='batches'&&waitingB().length?waitingB().length:'';return`<a href="#${k}"${k===view?' class="on" aria-current="page"':''}>${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('')}</div>`).join('');
+  $('#nav').innerHTML=MENU.map(([t,vs])=>`<div class="ng">${t?`<b>${t}</b>`:''}${vs.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='todo'&&dueNow().length?dueNow().length:k==='batches'&&waitingB().length?waitingB().length:k==='extras'&&S.sent.length?S.sent.length:'';return`<a href="#${k}"${k===view?' class="on" aria-current="page"':''}>${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('')}</div>`).join('');
   if(was)$(`#nav a[href="${was}"]`)?.focus({preventScroll:true});
 }
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';menuOpen(false);shell();nav();if(innerWidth>900)$('#nav .on')?.scrollIntoView({block:'nearest'});else scrollTo(0,0)}
@@ -306,6 +308,7 @@ function shell(){
   if(view==='batches')v.innerHTML=head('Batches','Everything you’ve poured, and when you made it','<button class="pri" data-a="batch">Pour a batch</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search product or fragrance" value="${esc(F.q||'')}"><select id="fbst" aria-label="Batch status"><option value="">Any status</option>${opts([['waiting','Waiting'],['done','Approved'],['cancelled','Cancelled']],F.bst)}</select></div><div id="body"></div>`;
   if(view==='bills')v.innerHTML=head('Supplier invoices','Bills you’ve been sent, with a photo or PDF of each. Only people signed in to HQ can see them.','<button data-a="copyBills">Copy list</button><button class="pri" data-a="newBill">Add invoice</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search supplier, number or note" value="${esc(F.q||'')}"><select id="fbp" aria-label="Paid or unpaid">${opts([['','Paid and unpaid'],['no','Not paid yet'],['yes','Paid']],F.bp)}</select><select id="fby" aria-label="Year"></select></div><div id="body"></div>`;
   if(view==='words')v.innerHTML=head('Wording and photos','Change what the website says and shows. You see a preview before you save, and you can always put the original back.','<button data-a="newMarket">Add market</button><button class="pri" data-a="editWords">Edit wording</button>')+'<div id="body"></div>';
+  if(view==='extras')v.innerHTML=head('Fun extras','Little things that make your website nicer to visit. Each one has its own switch.')+'<div id="body"></div>';
   if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
   if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
   if(view==='webproducts')v.innerHTML=head('Website products','Everything about what you sell online. Changes show on the website within a minute or two.','<button data-a="newScent">Add fragrance</button><button class="pri" data-a="newType">Add product</button>')+'<div id="body"></div>';
@@ -328,12 +331,12 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={showEx:()=>{F.ex=!F.ex;refresh()},editMail:k=>mailForm(k),newType:()=>typeForm(),newScent:()=>scentForm(),moveType:(id,b)=>moveType(id,+b.dataset.by),hideScent:n=>hideScent(n),hideType:id=>hideType(id),switchSec:k=>switchSec(k),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={switchFun:k=>switchFun(k),editFun:k=>editFun(k),okPhoto:id=>okPhoto(id),noPhoto:id=>noPhoto(id),offPhoto:id=>offPhoto(id),freshVote:()=>freshVote(),showEx:()=>{F.ex=!F.ex;refresh()},editMail:k=>mailForm(k),newType:()=>typeForm(),newScent:()=>scentForm(),moveType:(id,b)=>moveType(id,+b.dataset.by),hideScent:n=>hideScent(n),hideType:id=>hideType(id),switchSec:k=>switchSec(k),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
   nav();const b=$('#body');
-  if(view==='overview'&&b)b.innerHTML=webNotice()+batchesCard()+todoCard()+backupCard()+overview();
+  if(view==='overview'&&b)b.innerHTML=webNotice()+photoNotice()+batchesCard()+todoCard()+backupCard()+overview();
   if(view==='todo'&&b)b.innerHTML=todoView();
   if(view==='orders'&&b)b.innerHTML=webNotice()+ordersList();
   if(view==='products'&&b)b.innerHTML=productsList();
@@ -346,6 +349,7 @@ function refresh(){
   if(view==='invoices'&&b)b.innerHTML=invoicesView();
   if(view==='words'&&b)b.innerHTML=wordsView();
   if(view==='bills'&&b)b.innerHTML=billsList();
+  if(view==='extras'&&b)b.innerHTML=extrasView();
   if(view==='pour'&&b)b.innerHTML=pourView();
   if(view==='seconds'&&b)b.innerHTML=secondsList();
   if(view==='batches'&&b)b.innerHTML=batchesList();
@@ -393,6 +397,7 @@ const STARTERS=[
 const BUILT=[
   ['HQ: changing the website yourself','Add, hide, rename and reorder products|Add and hide fragrances|Words on every page, with a preview|Photos around the site|Hide parts of the home page|Explore the scents, with your own photos|Words in automatic emails|Facebook, TikTok and phone details|Gentle movement, with a switch'],
   ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Set bundles|Build your ultimate bundle|Banners with your own photos and colours|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
+  ['Website: fun extras','Light the candle|Vote for the next scent|Secret discount hunt|Candle that fills up towards free postage|Customer photos, with your OK first'],
   ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Our story|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup'],
   ['HQ: running the website','Sales and banners|Website products|Your own coupon codes|Edit website wording|Show or hide switches'],
   ['HQ: making and selling','Market day|Pour planner|Batch approval and history|Old and faulty stock|Packing screen'],
@@ -523,7 +528,7 @@ function fullPriceSpend(o){
   return Math.max(0,Math.min(all-num(o.discount),d?all-site.reduce((a,i)=>a+num(i.qty)*num(i.price),0)+d.full:all));
 }
 /* What a customer can use on an order: a reward from their points, or a code HQ emailed them. One per order. */
-const codeAmount=k=>k.kind==='percent'?num(k.value)+'%':DEALS.dollars(num(k.value)),codeWhat={reward:'reward',thanks:'thanks for a friend',birthday:'birthday'};
+const codeAmount=k=>k.kind==='percent'?num(k.value)+'%':DEALS.dollars(num(k.value)),codeWhat={reward:'reward',thanks:'thanks for a friend',birthday:'birthday',hunt:'hidden treasures'};
 const codeUsed=k=>S.orders.some(o=>o.coupon===k.code&&live(o))||MQ.some(e=>e.o.coupon===k.code);
 function rewardChoices(c,pts,full,old){
   if(!c||!DEALS)return[];const out=[],can=min=>full>=Math.max(num(min),.01)-.004,th=num(S.settings.threshold),r=num(S.settings.reward);
@@ -1405,7 +1410,7 @@ let SHOP=null,DEALS=null,SITE=null,CAT=null,SCENTS=null,FINDER=null;// the websi
 Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js'),import('../assets/site.js'),import('../assets/range.js'),import('../assets/emails.js'),import('../assets/explore.js')]).then(([c,d,sc,f,look,range,mails,ex])=>{EXPLORE=ex;MAILS=mails;SITE=look;RANGE=range;CATBASE=c;SCENTS=sc;FINDER=f;setRange();DEALS=d;if(['website','words','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
-const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['build-a-bundle.html','Build a bundle'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['build-a-bundle.html','Build a bundle'],['index.html#hunt','Secret discount hunt'],['index.html#vote','Scent vote'],['send-photo.html','Send us your photo'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
 const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
 function shopTag(x){
   const st=DEALS.statusOf(x);
@@ -1427,7 +1432,7 @@ function websiteList(){
 /* the box also shows while Rewards emails are running, because their codes need it */
 const boxShown=()=>S.couponBox||!!S.mailOn&&(S.settings.autoReward||S.settings.friendOn||S.settings.bdayOn);
 function codesCard(){
-  const own=S.codes.filter(k=>k.for!=='friend').sort((a,b)=>num(b.created)-num(a.created)),used=own.filter(codeUsed).length,friends=S.orders.filter(o=>live(o)&&/^FRIEND-/.test(o.coupon||'')).length;if(!own.length&&!friends)return'';
+  const own=S.codes.filter(k=>k.for!=='friend'&&k.for!=='hunt').sort((a,b)=>num(b.created)-num(a.created)),used=own.filter(codeUsed).length,friends=S.orders.filter(o=>live(o)&&/^FRIEND-/.test(o.coupon||'')).length;if(!own.length&&!friends)return'';
   return`<div class="card" style="margin-bottom:16px"><h2>Rewards codes</h2><p class="mute">Made for one shopper each. ${own.length} made, ${used} used, and ${friends} order${friends===1?'':'s'} from friends’ codes.</p>${own.length?`<ul class="list">${own.slice(0,8).map(k=>`<li><span><b>${esc(k.code)}</b><br><span class="mute small">${esc(C(k.who)?.name||'Customer removed')} · ${codeAmount(k)} off · ${codeWhat[k.for]||'reward'}</span></span><span class="tools"><span class="tag">${codeTag(k)}</span><button class="sm ghost" data-a="copy" data-text="${esc(k.code)}">Copy</button></span></li>`).join('')}</ul>`:''}</div>`;
 }
 /* free regular postage: config document freePost, {over,start,end,on}. Off until Tara sets it up. */
@@ -1486,7 +1491,7 @@ async function saveSite(part,msg){if(!db||!S.ready){toast('Still loading, try ag
   try{await db.doc('config/site').set({...S.site,...part})}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast(msg||'Saved. The website updates within a minute or two.')}
 async function switchSec(k){const off=S.site.off||[],hide=!off.includes(k);try{await saveSite({off:hide?[...off,k]:off.filter(x=>x!==k)},SITE.SECTIONS[k]+(hide?' hidden':' showing')+'. The website updates within a minute or two.')}catch{}}
 function switchesCard(){
-  return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><ul class="list">${SWITCHES.map(([k,name,on,what])=>`<li><span><b>${name}</b> <span class="tag${on()?' on':''}">${on()?'Showing':'Hidden'}</span><br><span class="mute small">${what}</span></span><button class="sm" data-a="switchSite" data-id="${k}" aria-label="${on()?'Hide':'Show'} ${name.toLowerCase()}">${on()?'Hide':'Show'}</button></li>`).join('')}${SITE?Object.entries(SITE.SECTIONS).map(([k,name])=>{const on=!(S.site.off||[]).includes(k);return`<li><span><b>${name}</b> <span class="tag${on?' on':''}">${on?'Showing':'Hidden'}</span><br><span class="mute small">${SECNOTE[k]}</span></span><button class="sm" data-a="switchSec" data-id="${k}" aria-label="${on?'Hide':'Show'} ${name.toLowerCase()}">${on?'Hide':'Show'}</button></li>`}).join(''):''}</ul></div>`;
+  return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><p class="mute" style="margin-top:0">The vote, the hunt, customer photos and other extras are in <a href="#extras">Fun extras</a>.</p><ul class="list">${SWITCHES.map(([k,name,on,what])=>`<li><span><b>${name}</b> <span class="tag${on()?' on':''}">${on()?'Showing':'Hidden'}</span><br><span class="mute small">${what}</span></span><button class="sm" data-a="switchSite" data-id="${k}" aria-label="${on()?'Hide':'Show'} ${name.toLowerCase()}">${on()?'Hide':'Show'}</button></li>`).join('')}${SITE?Object.entries(SITE.SECTIONS).map(([k,name])=>{const on=!(S.site.off||[]).includes(k);return`<li><span><b>${name}</b> <span class="tag${on?' on':''}">${on?'Showing':'Hidden'}</span><br><span class="mute small">${SECNOTE[k]}</span></span><button class="sm" data-a="switchSec" data-id="${k}" aria-label="${on?'Hide':'Show'} ${name.toLowerCase()}">${on?'Hide':'Show'}</button></li>`}).join(''):''}</ul></div>`;
 }
 async function switchSite(k){
   const x=SWITCHES.find(i=>i[0]===k);if(!x)return;
@@ -1506,7 +1511,7 @@ function wordsView(){
   <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th aria-label="Actions"></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
 }
 /* other wording and photos: config document site, {t:{spot:words},p:{spot:{id,alt,before}},off:[sections]}. The spots are found in the pages themselves (data-t and data-p), so this list never falls behind. */
-const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['build-a-bundle','Build your ultimate bundle'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
+const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['build-a-bundle','Build your ultimate bundle'],['send-photo','Send us your photo'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
 const PAGENOTE={care:'The safety advice stays as it is, so it can’t be changed by accident.',returns:'The policy itself is fixed, because it covers your customers’ legal rights. Ask Claude if you want it changed.',info:'The shipping, returns and Rewards parts are fixed, because they follow your settings.',cart:'The rest of this page is fixed so checkout always works.','scent-finder':'The questions and fragrances are in Sales and banners.'};
 const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['giftbox','index','Build your ultimate bundle photo'],['story','index','Our story photo'],['care','care','Candle care photo']];
 const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg',giftbox:'rose-gold-1.jpg',story:'market-stall.jpg'};
@@ -1535,7 +1540,7 @@ async function drawPreview(page,change,focus){
   doc.querySelectorAll('script,link[rel=preload],link[rel=canonical]').forEach(e=>e.remove());doc.head.prepend(Object.assign(doc.createElement('base'),{href:new URL('../',location).href}));
   for(const k of ['heading','intro'])if(S.words[k])doc.querySelectorAll(`[data-word=${k}]`).forEach(e=>{e.textContent=S.words[k];e.hidden=false});if(S.words.strip)doc.querySelector('.bar').textContent=S.words.strip;
   if(page==='index'&&EXPLORE&&CAT&&(focus&&doc.querySelector(focus)?.closest('#explore')||S.explore&&!(focus&&doc.querySelector(focus)?.closest('#scentlist'))))fillExplore(doc,S.site.p||{},SITE.photoUrl);
-  SITE.applySite(doc,S.site);change(doc);doc.querySelectorAll('[data-need],[data-giftbox],#bundles,#gift').forEach(e=>{if(focus&&(e.matches(focus)||e.querySelector(focus)))e.hidden=false});
+  SITE.applySite(doc,S.site);change(doc);doc.querySelectorAll('[data-need],[data-giftbox],#bundles,#gift,#light,#wall,#ph_done').forEach(e=>{if(focus&&(e.matches(focus)||e.querySelector(focus)))e.hidden=false});
   const f=document.createElement('iframe'),k=Math.min(1,box.clientWidth/w);f.title='Preview of the website';f.tabIndex=-1;f.sandbox='allow-same-origin';f.dataset.focus=focus||'';f.dataset.w=w;
   f.style.cssText=`width:${w}px;height:${Math.round(460/k)}px;transform:scale(${k})`;f.onload=()=>{const d=f.contentDocument,e=focus&&d.querySelector(focus);if(top!==null&&top!==undefined)f.contentWindow.scrollTo({top,behavior:'instant'});else if(e)f.contentWindow.scrollTo({top:Math.max(0,e.getBoundingClientRect().top-110),behavior:'instant'});if(mine===prevNo){box.querySelectorAll('iframe').forEach(x=>{if(x!==f)x.remove()});f.style.visibility='';f.dataset.on=1}};
   f.style.visibility='hidden';f.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML;box.append(f);
@@ -1543,14 +1548,14 @@ async function drawPreview(page,change,focus){
 function onPreview(draw){let t;$('#mform').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(draw,350)});$('#mform').addEventListener('change',()=>{clearTimeout(t);t=setTimeout(draw,50)});
   document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{prevWide=b.dataset.pw==='1';draw()});draw()}
 const spotName=e=>e.dataset.l||{H1:'Page heading',H2:'Heading',H3:'Heading',UL:'List (one point on each line)',SUMMARY:'Question',FIGCAPTION:'Words under the photo'}[e.tagName]||(/-a\d+$/.test(e.dataset.t)?'Answer':'Text');
-async function pageForm(p){
+async function pageForm(p,only,title){// only: just the spots whose names start with this
   if(!db||!S.ready||!SITE){toast('Still loading, try again in a moment');return}
   let doc;try{doc=await shopPage(p)}catch{toast('That page couldn’t be opened. Check your connection and try again.');return}
-  const spots=[...doc.querySelectorAll('[data-t]')].filter(e=>p==='index'||!e.closest('footer')),t=S.site.t||{},name=PAGES.find(x=>x[0]===p)[1],was=Object.fromEntries(spots.map(e=>[e.dataset.t,SITE.textOf(e)]));
-  openModal(name,`${PAGENOTE[p]?`<p class="note" style="margin-top:0">${PAGENOTE[p]}</p>`:''}${p==='index'?'<p class="mute small">The top heading and introduction are under “Main words and contact details”.</p>':''}<div class="fgrid">${spots.map(e=>{const k=e.dataset.t,v=t[k]||was[k];return`<label class="full">${k==='foot-line'?'Line under the logo at the bottom of every page':spotName(e)}<textarea class="pg_t" data-k="${k}" maxlength="1500" rows="${Math.min(12,Math.max(1,v.split('\n').length,Math.ceil(v.length/45)))}">${esc(v)}</textarea></label><button type="button" class="sm ghost full pg_o" data-k="${k}" style="justify-self:start"${v===was[k]?' hidden':''}>Put the original back</button>`}).join('')}</div>${PREVBAR}`,async()=>{
+  const spots=[...doc.querySelectorAll('[data-t]')].filter(e=>only?e.dataset.t.startsWith(only):p==='index'||!e.closest('footer')),t=S.site.t||{},name=title||PAGES.find(x=>x[0]===p)[1],was=Object.fromEntries(spots.map(e=>[e.dataset.t,SITE.textOf(e)]));
+  openModal(name,`${PAGENOTE[p]?`<p class="note" style="margin-top:0">${PAGENOTE[p]}</p>`:''}${p==='index'&&!only?'<p class="mute small">The top heading and introduction are under “Main words and contact details”.</p>':''}<div class="fgrid">${spots.map(e=>{const k=e.dataset.t,v=t[k]||was[k];return`<label class="full">${k==='foot-line'?'Line under the logo at the bottom of every page':spotName(e)}<textarea class="pg_t" data-k="${k}" maxlength="1500" rows="${Math.min(12,Math.max(1,v.split('\n').length,Math.ceil(v.length/45)))}">${esc(v)}</textarea></label><button type="button" class="sm ghost full pg_o" data-k="${k}" style="justify-self:start"${v===was[k]?' hidden':''}>Put the original back</button>`}).join('')}</div>${PREVBAR}`,async()=>{
     const n={...t,...grab()};for(const k of Object.keys(was))if(!n[k]||n[k]===was[k])delete n[k];await saveSite({t:n})});
   const grab=()=>Object.fromEntries([...document.querySelectorAll('.pg_t')].map(e=>[e.dataset.k,e.value.replace(/\r/g,'').trim()]));let at='';
-  const draw=()=>drawPreview(p,d=>SITE.applySite(d,{...S.site,t:{...was,...Object.fromEntries(Object.entries(grab()).filter(([k,v])=>v&&v!==was[k]))}}),at);
+  const draw=()=>drawPreview(p,d=>SITE.applySite(d,{...S.site,t:{...was,...Object.fromEntries(Object.entries(grab()).filter(([k,v])=>v&&v!==was[k]))}}),at);if(only&&spots.length)at=`[data-t="${spots[0].dataset.t}"]`;
   $('#mform').addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)$(`.pg_o[data-k="${k}"]`).hidden=e.target.value.trim()===was[k]});
   $('#mform').addEventListener('focusin',e=>{const k=e.target.matches('.pg_t')&&e.target.dataset.k;if(k&&at!==`[data-t="${k}"]`){at=`[data-t="${k}"]`;draw()}});
   document.querySelectorAll('.pg_o').forEach(b=>b.onclick=()=>{$(`.pg_t[data-k="${b.dataset.k}"]`).value=was[b.dataset.k];b.hidden=true;draw()});
@@ -1771,6 +1776,7 @@ function banStarters(){
     ['ban-dad','A candle for Dad','Matte black jars and tins, boxed for Father’s Day.','Shop gifts','index.html#shop','black','jar-textured.jpg',dad],
     ['ban-xmas','Christmas gifts, poured by hand','Candles and diffusers in seven fragrances, all gift boxed.','Shop gifts','index.html#shop','green','rose-gold-1.jpg',xmas],
     ['ban-post','Free postage is on',S.freePost?.over!=null?DEALS.freePostText(S.freePost)+'.':'Regular postage is on us for a short time.','Shop now','index.html#shop','cream','tin-large.jpg'],
+    ['ban-hunt','Opening week: find 5 hidden treasures for '+DEALS.dollars(huntNow().off)+' off','For orders with '+DEALS.dollars(huntNow().min)+' or more of full-price items.','How it works','index.html#hunt','green',''],
     ['ban-scent','A new scent has landed','Be one of the first to try it.','See our fragrances','index.html#fragrances','green','diffuser.jpg'],
     ['ban-market','Come and see us at the market','Smell every fragrance in person.','See dates','index.html#markets','cream',''],
     ['ban-bundle','Bundle up and save','Pick your fragrances and the saving comes off in your cart.','See bundles','index.html#bundles','light','rose-gold-1.jpg']]
@@ -1782,6 +1788,9 @@ function banProblem(b){
   if(/free (regular )?post/i.test(b.title+' '+(b.text||''))&&!(S.freePost&&['live','soon'].includes(DEALS.statusOf(S.freePost))))return'Your free postage offer is off. Turn it on further up this page first, so the banner is true.';
   if(b.link==='index.html#markets'&&!S.markets.some(m=>m.date>=today()))return'Add the market in Wording and photos first, so shoppers can see where and when.';
   if(b.link?.startsWith('index.html#b')&&!allSets().some(d=>DEALS.statusOf(d)==='live'&&(b.link==='index.html#bundles'||b.link==='index.html#b-'+d.id)))return'That bundle is off. Turn it on first, so the button goes somewhere.';
+  if(b.link==='index.html#hunt'&&!['live','soon'].includes(DEALS.statusOf(huntNow())))return'The hunt is off. Turn it on in Fun extras first, so there’s something to find.';
+  if(b.link==='index.html#vote'&&!S.vote?.on)return'The vote is off. Turn it on in Fun extras first.';
+  if(b.link==='send-photo.html'&&!S.wallOn)return'Customer photos are off. Turn them on in Fun extras first.';
   return'';
 }
 function bannerForm(id,preset){
@@ -1803,6 +1812,116 @@ function bannerForm(id,preset){
     const x={...n,title:n.title||'Your heading'};drawPreview('index',d=>home?SITE.homeBanner(d.getElementById('homebanner'),x,src):SITE.stripBanner(d.querySelector('.bar'),x),home?'#homebanner':'.bar')};
   const st=picPick('',show);onPreview(show);
 }
+
+/* ---------- fun extras (website) ---------- */
+/* Config documents light, vote, hunt, meter and wall, each with `on`. The website reads them through netlify/lib/fun.mjs.
+   Photos people send wait in sent and sentpics, which only HQ can read. Saying yes copies one to wall and wallpics, which the website shows. */
+let HUNT=null;const sentPic={};
+import('../assets/hunt.js').then(h=>{HUNT=h;if(view==='extras')refresh()}).catch(()=>{});
+const FUNBASE={vote:{q:'Which scent should we make next?',text:''},hunt:{off:5,min:50,limit:100,days:'7'},meter:{more:'Spend {amount} more for free regular postage.',done:'You’ve got free regular postage.'}};
+const huntNow=()=>({...FUNBASE.hunt,title:HUNT?.HUNTWORDS.title||'',text:HUNT?.HUNTWORDS.text||'',...S.hunt});
+const huntItems=h=>HUNT?Object.entries(HUNT.ITEMS).filter(([k])=>h.items?.[k]?.on!==false).map(([k,i])=>({k,name:i.name,page:h.items?.[k]?.page||i.page})):[];
+const huntCodes=()=>S.codes.filter(k=>k.for==='hunt');
+async function saveFun(k,v,msg){if(!db||!S.ready){toast('Still loading, try again in a moment');throw 0}
+  try{await db.doc('config/'+k).set(v)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast(msg||'Saved. The website updates within a minute or two.')}
+function extrasView(){
+  if(!S.ready||!HUNT||!DEALS||!SITE)return'<p class="mute">Loading…</p>';
+  const card=(k,name,on,what,body='',more='',tag='')=>`<div class="card" id="x_${k}"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">${name} ${tag||`<span class="tag${on?' on':''}">${on?'On':'Off'}</span>`}</h2><div class="tools">${more}<button class="sm" data-a="switchFun" data-id="${k}" aria-label="Turn ${name.toLowerCase()} ${on?'off':'on'}">Turn ${on?'off':'on'}</button></div></div><p class="mute" style="margin:0">${what}</p>${body}</div>`;
+  const edit=(k,l='Edit')=>`<button class="sm ghost" data-a="editFun" data-id="${k}" aria-label="${l} ${k==='light'?'light the candle':k==='meter'?'the filling candle':k}">${l}</button>`;
+  return`<div style="display:grid;gap:16px">${photosCard(card,edit)}${huntCard(card,edit)}${voteCard(card,edit)}
+  ${card('light','Light the candle',S.light,'On the home page. Shoppers tap Black Monaco, the flame flickers on and the page dims to a warm glow.','',edit('light','Change words'))}
+  ${card('meter','Candle that fills up in the cart',S.meter?.on!==false,S.freePost&&DEALS.statusOf(S.freePost)==='live'?'Showing in the cart now. It fills with wax as people get closer to free postage.':'Only shows while your free postage offer is on, and that’s off at the moment. You can turn it on in Sales and banners.','',edit('meter','Change words'))}</div>`;
+}
+function photosCard(card,edit){
+  const wait=[...S.sent].sort((a,b)=>num(a.at)-num(b.at)),up=[...S.wall].sort((a,b)=>num(b.at)-num(a.at));wait.slice(0,12).forEach(x=>loadSent(x.id));
+  return card('wall','Customer photos',S.wallOn,'People send you a photo from the “Send us your photo” page. Nothing goes on your website until you say yes, and that part of your home page stays hidden until there’s one to show.',
+   `${wait.length?`<div class="sect">Waiting for you (${wait.length})</div><div class="sentgrid">${wait.slice(0,12).map(x=>`<div><img data-sent="${esc(x.id)}"${sentPic[x.id]?` src="${sentPic[x.id]}"`:''} alt="Photo from ${esc(x.name)}"><p class="small"><b>${esc(x.name)}</b>${x.words?'<br>'+esc(x.words):''}<br><span class="mute">${fmtDate(new Date(num(x.at)+288e5).toISOString().slice(0,10))}</span></p><div class="tools"><button class="sm pri" data-a="okPhoto" data-id="${esc(x.id)}">Check and add</button><button class="sm ghost" data-a="noPhoto" data-id="${esc(x.id)}" aria-label="Delete photo from ${esc(x.name)}">Delete</button></div></div>`).join('')}</div>${wait.length>12?'<p class="mute small">More will show here once you’ve been through these.</p>':''}`:'<p class="note">No photos waiting.</p>'}
+   ${up.length?`<div class="sect">On your website (${up.length})</div><div class="sentgrid">${up.map(x=>`<div><img src="/.netlify/functions/photo?wall=${esc(x.id)}" alt="Photo from ${esc(x.name)}" loading="lazy"><p class="small"><b>${esc(x.name)}</b>${x.words?'<br>'+esc(x.words):''}</p><div class="tools"><button class="sm ghost" data-a="offPhoto" data-id="${esc(x.id)}" aria-label="Take down photo from ${esc(x.name)}">Take down</button></div></div>`).join('')}</div><p class="mute small">The home page shows the newest 8.</p>`:''}`,`${edit('wall','Change words')}${edit('photo','Change the form’s words')}`);
+}
+async function loadSent(id){if(sentPic[id])return;sentPic[id]='';let data;try{({data}=await SB.from('docs').select('id,data').eq('collection','sentpics').eq('id',id).limit(1))}catch{}data=data?.[0];if(!data?.data?.jpg){delete sentPic[id];return}
+  sentPic[id]='data:image/jpeg;base64,'+data.data.jpg;document.querySelectorAll(`[data-sent="${CSS.escape(id)}"]`).forEach(e=>e.src=sentPic[id])}
+const dropSent=async id=>{await remove('sentpics',id);await remove('sent',id);delete sentPic[id]};
+function okPhoto(id){
+  const x=S.sent.find(s=>s.id===id);if(!x)return;if(!sentPic[id]){toast('The photo is still loading. Try again in a moment');loadSent(id);return}
+  const spec=[['name','First name','text',0,1],['words','Their words (blank = just the photo)','area']];
+  openModal('Add this photo to your website?',`<img src="${sentPic[id]}" alt="Photo from ${esc(x.name)}" style="width:100%;max-height:420px;object-fit:contain;background:var(--soft);border-radius:12px;margin-bottom:14px">${fields(spec,x)}<p class="note small">They ticked that they can share it, that anyone in it is happy to be shown, and that you can put it on your website. Fix a typo if you need to, but keep the meaning the same. Check for anything private, such as an address on a parcel.</p>`,async()=>{
+    const n=read(spec);if(!n.name){toast('Type their first name');return false}
+    await save('wallpics',{id,jpg:sentPic[id].split(',')[1]});await save('wall',{id,...n,at:Date.now(),agreed:x.agreed||''});await dropSent(id);toast('Added. It shows on the home page within a minute or two.')},{label:'Add to website'});
+  $('#f_name').maxLength=30;$('#f_words').maxLength=200;
+}
+const noPhoto=id=>confirmBox('Delete this photo? It can’t be brought back.',async()=>{await dropSent(id);toast('Photo deleted')});
+const offPhoto=id=>confirmBox('Take this photo off your website and delete it? It can’t be brought back. It can take up to an hour to disappear for everyone.',async()=>{await remove('wall',id);await remove('wallpics',id);toast('Photo deleted')});
+
+/* the vote: counts are kept apart for each poll, so a fresh count is just a new poll id */
+function voteCard(card,edit){
+  const v={...FUNBASE.vote,...S.vote},o=v.options||[],c=S.votes.find(x=>x.id===v.poll)?.c||{},sum=o.reduce((a,x)=>a+num(c[x.id]),0),top=Math.max(1,...o.map(x=>num(c[x.id])));
+  return card('vote','Vote for the next scent',!!v.on,'On the home page. Each person can vote once on their phone or computer, and only you see the results.',
+    o.length?`<div style="margin-top:14px"><b>${esc(v.q)}</b>${o.map(x=>{const n=num(c[x.id]);return`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(x.name)}</span><b>${n} vote${n===1?'':'s'}${sum?` <span class="mute" style="font-weight:400">${Math.round(n/sum*100)}%</span>`:''}</b></div><div style="height:10px;border-radius:5px;background:var(--soft);margin-top:4px"><div style="height:10px;border-radius:5px;background:var(--ink);width:${n/top*100}%"></div></div></div>`}).join('')}</div>`:'<p class="note">Add the two or three scents you’re thinking about, then turn it on.</p>',
+    `${o.length&&sum?'<button class="sm ghost" data-a="freshVote">Start a fresh count</button>':''}${edit('vote',o.length?'Edit':'Set up')}`);
+}
+function voteForm(){
+  const v={...FUNBASE.vote,...S.vote},o=v.options||[];
+  openModal('Vote for the next scent',`<div class="fgrid"><label class="full">Question<input id="vo_q" maxlength="120" value="${esc(v.q)}"></label><label class="full">A line under it (optional)<input id="vo_t" maxlength="200" value="${esc(v.text)}"></label></div>${[0,1,2].map(i=>`<div class="sect">Scent ${i+1}${i===2?' (optional)':''}</div><div class="fgrid"><label class="full">Name<input id="vo_n${i}" maxlength="40" value="${esc(o[i]?.name||'')}"></label><label class="full">What it smells like (optional)<input id="vo_a${i}" maxlength="140" value="${esc(o[i]?.about||'')}"></label></div>`).join('')}<label class="chk" style="margin-top:16px"><input type="checkbox" id="vo_on"${v.on?' checked':''}> Turned on</label><p class="note small">If you swap in a different scent after people have voted, start a fresh count too. Otherwise the new scent keeps the old one’s votes.</p>`,async()=>{
+    const n={poll:v.poll||uid(),q:$('#vo_q').value.trim()||FUNBASE.vote.q,text:$('#vo_t').value.trim(),on:$('#vo_on').checked,options:[0,1,2].map(i=>({id:'o'+(i+1),name:$('#vo_n'+i).value.trim(),about:$('#vo_a'+i).value.trim()})).filter(x=>x.name)};
+    if(new Set(n.options.map(x=>x.name.toLowerCase())).size<n.options.length){toast('Two of the scents have the same name');return false}
+    if(n.on&&n.options.length<2){toast('Add at least two scents');return false}await saveFun('vote',n)});
+}
+const freshVote=()=>confirmBox('Start again from zero? Everyone can vote again, and these results are cleared.',async()=>{const old=S.vote.poll;await saveFun('vote',{...S.vote,poll:uid()},'Fresh count started');remove('votes',old).catch(()=>{})},'Start fresh');
+
+/* the hunt: start and end are always set when it's switched on. round changes for each new hunt, so everyone can play again */
+function huntCard(card,edit){
+  const h=huntNow(),st=h.round||h.days==='own'?DEALS.statusOf(h):'off',its=huntItems(h),all=huntCodes(),mine=all.filter(k=>k.id.startsWith('hunt-'+h.round+'-')),used=mine.filter(codeUsed).length,on=st==='live'||st==='soon';
+  if(on)freePostLoad().then(()=>{const e=$('#x_hw'),n=e&&huntNote(h);if(n?.bad){e.innerHTML=n.text;e.hidden=false}});
+  const tag=`<span class="tag${st==='live'?' on':''}">${st==='live'?'On until '+fmtDate(h.end):st==='soon'?'Starts '+fmtDate(h.start):st==='ended'?'Finished '+fmtDate(h.end):'Off'}</span>`;
+  return card('hunt','Secret discount hunt',on,`Shoppers look around your website for ${its.length} little thing${its.length===1?'':'s'}. Finding them all unlocks one code for <b>${DEALS.dollars(h.off)} off</b> when they spend ${DEALS.dollars(h.min)} or more on full-price items. Each code works once, for 7 days.`,
+   `<ul class="finds">${its.map(i=>`<li>${HUNT.ITEMS[i.k].art}<span><b>${i.name}</b><br><span class="mute small">${HUNT.HIDEOUTS.find(p=>p[0]===i.page)?.[1]||i.page}</span></span></li>`).join('')}</ul>
+    ${on?'':`<p class="note">${h.days==='own'&&h.end>=today()?`Turn it on and it runs from ${when(h)}.`:h.end>=today()&&h.round&&h.days!=='own'?`You stopped this one early. Turn it on and it carries on until ${fmtDate(h.end)}.`:'Turn it on and it runs for 7 days, then finishes by itself.'}</p>`}
+    ${mine.length?`<p class="small"><b>${mine.length}</b> of ${num(h.limit)} codes claimed, <b>${used}</b> used.</p>`:''}<p class="note" id="x_hw" hidden></p><p class="mute small" style="margin-bottom:0">There’s a ready-made banner for it in Sales and banners.</p>`,edit('hunt'),tag);
+}
+/* what's left from the tightest orders that could use a hunt code */
+function huntNote(h){
+  const off=num(h.off),min=num(h.min);if(!FP.rows||!CAT)return{text:'Couldn’t check whether any orders would lose money. Close this and try again in a minute.'};
+  const cost=FP.types.map(t=>Math.max(0,...S.products.filter(p=>CAT.products[p.id]?.type===t).map(p=>unitCost(p)))),price=FP.types.map(t=>{const x=SHOP.find(s=>s.id===t);return x?normalPrice(x):0}),free=S.freePost&&DEALS.statusOf(S.freePost)!=='ended'&&S.freePost.on,miss=FP.types.filter((t,i)=>!cost[i]).map(typeName);
+  const rows=FP.rows.filter(([n])=>n.every((q,i)=>!q||cost[i])).map(([n,,post])=>{const goods=n.reduce((a,q,i)=>a+q*price[i],0),pay=goods-off;return{n,goods,keep:pay-(S.settings.gst?pay/11:0)-n.reduce((a,q,i)=>a+q*cost[i],0)-(free&&pay>=num(S.freePost.over)?post:0)}}).filter(r=>r.goods>=min-.004);
+  const w=rows.reduce((a,r)=>!a||r.keep<a.keep?r:a,null),no=miss.length?` Not checked: ${esc(miss.join(', '))}, because there’s no cost to make in Products.`:'';if(!w)return{text:'HQ can’t check this yet.'+no};
+  const what=`${w.n.map((q,i)=>q?q+' × '+esc(typeName(FP.types[i])):'').filter(Boolean).join(' + ')} (${money(w.goods)})`;
+  return w.keep<-.004?{bad:true,text:`<b>Some orders would lose money.</b> The worst is ${what}: you’d lose about <b>${money(-w.keep)}</b>.${free?' Your free postage offer is part of that.':''} Try a smaller amount or a bigger minimum.${no}`}:{text:`No order HQ checked loses money. You’d keep the least on ${what}: about <b>${money(w.keep)}</b> after making it${free?' and paying for free postage':''}.${no}`};
+}
+function huntForm(){
+  const h=huntNow(),spec=[['off','Takes off ($)','number'],['min','Minimum spend on full-price items ($)','number'],['limit','Most codes to give out','number'],['days','When','select',[['7','7 days, from when I turn it on'],['own','Dates I choose']],1]],dates=[['start','First day','date'],['end','Last day','date']],words=[['title','Heading','text',0,1],['text','Words','area']];
+  const sel=(k,i)=>`<label>${i.name} <span class="mute">hides on</span><select id="hu_${k}">${opts([...HUNT.HIDEOUTS,['','Nowhere, leave it out']],h.items?.[k]?.on===false?'':h.items?.[k]?.page||i.page)}</select></label>`;
+  openModal('Secret discount hunt',`${fields(spec,h)}<div id="hu_d" style="margin-top:12px">${fields(dates,h.days==='own'?h:{})}</div><p class="note" id="hu_n">Checking your costs…</p><div class="sect">Words on the home page</div>${fields(words,h)}<p class="mute small">The amount, the minimum spend and how long a code lasts are added for you, so they’re always right. Say how many things are hidden only if you keep it up to date.</p><div class="sect">What’s hidden, and where</div><div class="fgrid">${Object.entries(HUNT.ITEMS).map(([k,i])=>sel(k,i)).join('')}</div>`,async()=>{
+    const n={...S.hunt,...read(spec),...read(words),items:Object.fromEntries(Object.keys(HUNT.ITEMS).map(k=>{const p=$('#hu_'+k).value;return[k,{on:!!p,page:p||HUNT.ITEMS[k].page}]}))},d=read(dates);n.off=+n.off.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.floor(n.limit);
+    if(!(n.off>0)){toast('Enter how much it takes off');return false}if(n.min<=n.off){toast(`Set a minimum spend above ${DEALS.dollars(n.off)}`);return false}if(!(n.limit>0)){toast('Enter how many codes to give out');return false}
+    if(!n.title||!n.text){toast('Fill in the heading and words');return false}if(!Object.values(n.items).some(i=>i.on)){toast('Hide at least one thing');return false}
+    if(n.days==='own'){if(!d.start||!d.end){toast('Choose the first and last day');return false}if(badDates({...d}))return false;if(h.round&&h.end&&h.end<today()&&d.end>=today())n.round=uid();Object.assign(n,d)}
+    else if(h.days==='own'){if(n.on){n.start=today();n.end=addDays(today(),6)}else n.start=n.end=''}
+    n.round=n.round||uid();await saveFun('hunt',n,n.on?undefined:'Saved. It’s turned off.')});
+  $('#f_title').maxLength=80;$('#f_text').maxLength=300;
+  const draw=()=>{const e=$('#hu_n');if(!e)return;const n={...read(spec)};$('#hu_d').style.display=n.days==='own'?'':'none';const most=num(n.off)*Math.floor(num(n.limit));e.innerHTML=!(n.off>0)||n.min<=n.off?'Enter an amount, and a minimum spend above it.':`${FP.rows===null&&!FP.done?'':huntNote(n).text}<br>If every code gets used, that’s ${money(most)} off in total.`};
+  $('#mform').addEventListener('input',draw);$('#mform').addEventListener('change',draw);$('#hu_d').style.display=h.days==='own'?'':'none';freePostLoad(true).then(()=>{FP.done=true;draw()});
+}
+async function switchFun(k){
+  if(!db||!S.ready||!HUNT||!DEALS){toast('Still loading, try again in a moment');return}
+  try{
+    if(k==='light')return await saveFun('light',{on:!S.light});
+    if(k==='wall')return await saveFun('wall',{on:!S.wallOn});
+    if(k==='meter')return await saveFun('meter',{...S.meter,on:S.meter?.on===false});
+    if(k==='vote'){if(!S.vote?.on&&(S.vote?.options||[]).length<2){toast('Add at least two scents first');voteForm();return}return await saveFun('vote',{...S.vote,on:!S.vote.on})}
+    const h=huntNow(),on=['live','soon'].includes(DEALS.statusOf(h));if(on)return await saveFun('hunt',{...h,on:false},'The hunt has stopped. Codes people already have still work.');
+    if(h.days==='own'){if(!h.end||h.end<today()){toast('Those dates have passed. Choose new ones.');huntForm();return}return await saveFun('hunt',{...h,round:h.round||uid(),on:true})}
+    const go=h.round&&h.end>=today()?{}:{round:uid(),start:today(),end:addDays(today(),6)};await saveFun('hunt',{...h,...go,on:true},`The hunt is on until ${fmtDate(go.end||h.end)}. The website updates within a minute or two.`);
+  }catch{}
+}
+function editFun(k){
+  if(!db||!S.ready||!HUNT||!SITE){toast('Still loading, try again in a moment');return}
+  if(k==='light')return pageForm('index','home-light','Light the candle');if(k==='wall')return pageForm('index','home-wall','Customer photos');if(k==='photo')return pageForm('send-photo');
+  if(k==='vote')return voteForm();if(k==='hunt')return huntForm();
+  const spec=[['more','On the way there','text',0,1],['done','When they’ve reached it','text',0,1]];
+  openModal('Candle that fills up in the cart',`${fields(spec,{...FUNBASE.meter,...S.meter})}<p class="note small">Keep <b>{amount}</b> where you want the amount left to go.</p>`,async()=>{const n=read(spec);if(!/\{amount\}/.test(n.more)){toast('Keep {amount} in the first line');return false}if(!n.done){toast('Fill in both lines');return false}for(const x in n)if(n[x]===FUNBASE.meter[x])n[x]='';await saveFun('meter',{on:S.meter?.on!==false,...n})});
+  for(const x of ['more','done']){const e=$('#f_'+x);e.maxLength=120;if(!e.value)e.value=FUNBASE.meter[x]}
+}
+const photoNotice=()=>S.sent.length?`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><b>${S.sent.length} customer photo${S.sent.length===1?'':'s'}</b> waiting for you to check.</span><a class="jobgo" href="#extras">Have a look</a></div>`:'';
 
 /* ---------- supplier invoices ---------- */
 /* bills are the details; billfiles hold each photo or PDF. Files are only fetched when a bill is opened, straight from the database with Tara's own sign-in. Nothing public can read them. */
@@ -1873,7 +1992,7 @@ const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','
 const ISPEC=[['terms','Payment due after (days)','number'],['bank','How stores pay you (bank name, BSB, account number)','area']];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
 const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['rewardMin','Least they spend on full-price items to use it ($)','number'],['joinPoints','Points for joining','number'],['friendOff','Refer a friend: $ off for each','number'],['bdayOff','Birthday treat: amount off','number'],['bdayKind','Birthday treat is in','select',[['amount','Dollars ($)'],['percent','Percent (%)']]],['bdayMin','Birthday treat: least they spend ($)','number'],['autoReward','Email the reward code by itself once they have enough points','check',0,1],['friendOn','Refer a friend','check',0,1],['bdayOn','Birthday treat','check',0,1],['marketRewards','Rewards work at markets too','check',0,1],['wpoints','Wholesale orders earn points too','check',0,1]];
-const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1],['joinMail','Email me when someone joins Rewards','check',0,1],['joinPush','Phone notification when someone joins Rewards','check',0,1]];
+const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1],['joinMail','Email me when someone joins Rewards','check',0,1],['joinPush','Phone notification when someone joins Rewards','check',0,1],['photoMail','Email me when a customer sends a photo','check',0,1],['photoPush','Phone notification when a customer sends a photo','check',0,1]];
 function setupShell(){
   $('#view').innerHTML=head('Settings','Your details, Rewards, wholesale and invoice settings, then everything else')+`
   <div class="grid2">
@@ -1914,7 +2033,7 @@ function setupShell(){
 }
 function setupFill(force){
   if(!$('#s_biz'))return;
-  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);$('#s_mail').innerHTML=fields(ORDMAIL,{mailShopper:true,mailMe:true,joinMail:true,joinPush:true,...S.settings});
+  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);$('#s_mail').innerHTML=fields(ORDMAIL,{mailShopper:true,mailMe:true,joinMail:true,joinPush:true,photoMail:true,photoPush:true,...S.settings});
   const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%. Rewards never come off items on sale or in a deal, and new reward codes use the minimum you set here.`:'Set points per dollar and a threshold.'};
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
 }
@@ -1944,10 +2063,10 @@ function postageForm(){
   const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(mOn&&tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
 }
-const CONFS=['movement','explore','giftbox','emails','words','site','range','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
+const CONFS=['light','wall','vote','hunt','meter','movement','explore','giftbox','emails','words','site','range','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},movement:{on:S.movement},explore:{on:S.explore},giftbox:{on:S.giftbox},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},movement:{on:S.movement},explore:{on:S.explore},giftbox:{on:S.giftbox},light:{on:S.light},wall:{on:S.wallOn},...(S.vote?{vote:S.vote}:{}),...(S.hunt?{hunt:S.hunt}:{}),...(S.meter?{meter:S.meter}:{}),...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -2081,6 +2200,10 @@ function startData(){
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
   fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
   db.doc('config/explore').onSnapshot(s=>{S.explore=!s.exists||s.data().on!==false;refresh()},()=>{});
+  for(const k of ['sent','votes'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
+  for(const k of ['vote','hunt','meter'])db.doc('config/'+k).onSnapshot(s=>{S[k]=s.exists?s.data():null;refresh()},()=>{});
+  db.doc('config/light').onSnapshot(s=>{S.light=!s.exists||s.data().on!==false;refresh()},()=>{});
+  db.doc('config/wall').onSnapshot(s=>{S.wallOn=!s.exists||s.data().on!==false;refresh()},()=>{});
   db.doc('config/movement').onSnapshot(s=>{S.movement=!s.exists||s.data().on!==false;refresh()},()=>{});
   db.doc('config/giftbox').onSnapshot(s=>{S.giftbox=s.exists&&!!s.data().on;refresh()},()=>{});
   db.doc('config/emails').onSnapshot(s=>{S.emails=s.exists?s.data():{};refresh()},()=>{});

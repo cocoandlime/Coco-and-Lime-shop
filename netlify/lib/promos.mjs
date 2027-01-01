@@ -6,13 +6,14 @@ import { publicRewards } from './rewards.mjs';
 import { cleanEmail } from './db.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
+import { cleanVote, cleanHunt, huntCodes, cleanMeter, cleanWall } from './fun.mjs';
 import { cleanRange, mergeRange } from '../../site/assets/range.js';
 import { TONES, SECTIONS } from '../../site/assets/site.js';
 
 const images = catalogue.types.map(t => t.img);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', 'index.html#fragrances', 'build-a-bundle.html'];
+export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', 'index.html#fragrances', 'build-a-bundle.html', 'send-photo.html', 'index.html#hunt', 'index.html#vote'];
 
 export function cleanDeal(id, d, cat = catalogue) {
   const typeIds = cat.types.map(t => t.id);
@@ -100,21 +101,22 @@ export function shopFrom(rows, sold = {}, cat = catalogue) {
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box. ownCodes: whether Tara's own codes work. settings: HQ's settings, never sent to the shop.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, move: true, explore: true, giftbox: false, notify: false, shop: { photos: {}, products: {} } };
-  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, range: null, cat: mergeRange(catalogue), gift: false, freePost: null, rewards: null, postage: null, video: false, move: true, explore: true, giftbox: false, light: true, vote: null, hunt: null, meter: null, wall: null, notify: false, shop: { photos: {}, products: {} } };
+  const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products,wall)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
   const range = cleanRange(conf('range')), cat = mergeRange(catalogue, range);
   const pick = (c, clean) => rows.filter(x => x.collection === c).map(x => clean(x.id, x.data || {}, cat)).filter(Boolean);
-  const rewards = publicRewards(conf('settings')), ownCodes = !!(conf('coupons') || {}).on, coupons = ownCodes || rewards.auto || !!rewards.friend || !!rewards.bday;   // emailed codes need the box too
+  const rewards = publicRewards(conf('settings')), ownCodes = !!(conf('coupons') || {}).on, coupons = ownCodes || rewards.auto || !!rewards.friend || !!rewards.bday || huntCodes(conf('hunt'));   // emailed codes need the box too
   const finder = (conf('scentFinder') || {}).on !== false;
   const freePost = cleanFreePost(conf('freePost') || {});
   const site = cleanSite(conf('site') || {}), deals = pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), markets = cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday());
+  const hunt = cleanHunt(conf('hunt')), wall = (conf('wall') || {}).on === false ? null : cleanWall(rows.filter(x => x.collection === 'wall'));
   // Never a button to something that isn't showing
-  const gone = l => l === 'scent-finder.html' && !finder || l === 'build-a-bundle.html' && !(conf('giftbox') || {}).on || l === 'index.html#markets' && !markets.length || l === 'index.html#club' && site.off.includes('club') || l === 'index.html#bundles' && !deals.some(d => d.set) || l.startsWith('index.html#b-') && !deals.some(d => d.set && l === 'index.html#b-' + d.id);
-  const banners = pick('banners', cleanBanner).map(b => gone(b.link) ? { ...b, link: 'index.html#shop', button: '' } : b).filter(b => b.id !== 'ban-post' || freePost);   // the ready-made free postage banner comes down with the offer
+  const gone = l => l === 'scent-finder.html' && !finder || l === 'build-a-bundle.html' && !(conf('giftbox') || {}).on || l === 'send-photo.html' && !wall || l === 'index.html#hunt' && !hunt || l === 'index.html#vote' && !cleanVote(conf('vote')) || l === 'index.html#markets' && !markets.length || l === 'index.html#club' && site.off.includes('club') || l === 'index.html#bundles' && !deals.some(d => d.set) || l.startsWith('index.html#b-') && !deals.some(d => d.set && l === 'index.html#b-' + d.id);
+  const banners = pick('banners', cleanBanner).map(b => gone(b.link) ? { ...b, link: 'index.html#shop', button: '' } : b).filter(b => (b.id !== 'ban-post' || freePost) && (b.id !== 'ban-hunt' || hunt));   // the ready-made free postage and hunt banners come down with what they're about
   return { deals, bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, ownCodes,
     words: cleanWords(conf('words') || {}), markets, abn: cleanAbn((conf('settings') || {}).abn),
-    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, move: (conf('movement') || {}).on !== false, explore: (conf('explore') || {}).on !== false, giftbox: !!(conf('giftbox') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat };
+    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, move: (conf('movement') || {}).on !== false, explore: (conf('explore') || {}).on !== false, giftbox: !!(conf('giftbox') || {}).on, light: (conf('light') || {}).on !== false, vote: cleanVote(conf('vote')), hunt: hunt && { round: hunt.round, items: hunt.items, title: hunt.title, text: hunt.text, off: hunt.off, min: hunt.min }, meter: freePost ? cleanMeter(conf('meter')) : null, wall, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold, cat), range, cat };
 }
