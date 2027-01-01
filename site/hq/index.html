@@ -160,6 +160,7 @@ a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:
 .mk-pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mk-pay button{min-height:60px;font-size:18px}.mk-pay button:disabled{opacity:.4}
 .mk-c{font-size:20px;margin:12px 0 0}
 .pk .chk{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:16px}
+.vd{position:relative;display:flex;gap:2px;height:150px;margin:22px 0 26px;border-bottom:1px solid var(--line)}.vd>div{flex:1;position:relative;display:flex;align-items:flex-end;outline-offset:2px}.vd i{display:block;width:100%;background:var(--ink);border-radius:3px 3px 0 0}.vd em{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-style:normal;font-size:12px;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:2}.vd>div:nth-child(-n+8) em{left:0;transform:none}.vd>div:nth-last-child(-n+9) em{left:auto;right:0;transform:none}.vd>div:hover i,.vd>div:focus-visible i{opacity:.7}.vd>div:hover em,.vd>div:focus-visible em{display:block}.vd small{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--mute);font-size:12px}.vd>div:nth-last-child(2) small{left:auto;right:0;transform:none}.vd u{position:absolute;top:-18px;left:0;text-decoration:none;color:var(--mute);font-size:12px}
 .hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;margin:10px 0;font-size:14px}.hb i{display:block;height:14px;background:var(--ink);border-radius:0 4px 4px 0}.hb b{min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
 .cols{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding-top:44px}.yax{position:relative;height:150px;width:52px}.yax span{position:absolute;right:0;transform:translateY(-50%);font-size:12px;color:var(--mute)}
 .plot{position:relative;height:176px}.plot u{position:absolute;left:0;right:0;height:1px;background:var(--line)}
@@ -203,7 +204,7 @@ const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds'
 const MENU=[['Every day',[['overview','Overview'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
   ['Making and stock',[['products','Products'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['seconds','Old and faulty stock']]],
   ['Customers',[['customers','Customers'],['messages','Messages']]],
-  ['Website',[['webproducts','Website products'],['website','Sales and banners'],['words','Website wording']]],
+  ['Website',[['visitors','Visitors and carts'],['webproducts','Website products'],['website','Sales and banners'],['words','Website wording']]],
   ['Money',[['dashboard','Dashboard'],['invoices','Wholesale invoices'],['bills','Supplier invoices']]],
   ['',[['setup','Settings']]]],VIEWS=MENU.flatMap(g=>g[1]);
 let db=null,view='overview',onSave=null;
@@ -295,6 +296,7 @@ function shell(){
   if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
   if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
   if(view==='webproducts')v.innerHTML=head('Website products','Prices, sale prices, photos and stock. Changes show on the website within a minute or two.')+'<div id="body"></div>';
+  if(view==='visitors'){v.innerHTML=head('Visitors and carts','Who’s looking at your website, what they look at and where they stop')+'<div id="body"></div>';visitData()}
   if(view==='dashboard')v.innerHTML=head('Dashboard','Sales, profit and best sellers')+'<div id="body"></div>';
   if(view==='website')v.innerHTML=head('Sales and banners','What shoppers see on the website. Changes show there within a minute or two.','<button data-a="newCoupon">Add coupon code</button><button data-a="newBanner">Add banner</button><button class="pri" data-a="newDeal">Add deal</button>')+'<div id="body"></div>';
   if(view==='setup')setupShell();
@@ -307,11 +309,12 @@ $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(
 $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.id==='pr_days'||t.id==='pr_weeks'){PR[t.id.slice(3)]=t.value;store('hq-pour',PR);refresh()}
   if(t.id==='db_per'){DB.per=t.value;refresh()}
+  if(t.id==='vi_per'){VI.per=t.value;refresh()}
   if(t.id==='db_my'){F.my=t.value;refresh()}
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={hideReady:()=>confirmBox('Hide this list? You can still find everything in it under Settings and Website wording.',()=>db.doc('config/ready').set({hide:true})),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={moreCarts:()=>{F.vcarts=true;refresh()},hideReady:()=>confirmBox('Hide this list? You can still find everything in it under Settings and Website wording.',()=>db.doc('config/ready').set({hide:true})),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -333,6 +336,7 @@ function refresh(){
   if(view==='batches'&&b)b.innerHTML=batchesList();
   if(view==='webproducts'&&b)b.innerHTML=webProductsList();
   if(view==='dashboard'&&b)b.innerHTML=dashView();
+  if(view==='visitors'&&b)b.innerHTML=visitView();
   if(view==='stocktake')stocktakeUpdate();
   if(view==='setup'&&!$('#view').contains(document.activeElement))setupFill();
 }
@@ -588,7 +592,7 @@ async function importWebOrders(){
       const sub=o.items.reduce((t,i)=>t+num(i.qty)*num(i.price),0);
       o.points=had?num(credit.points):cust?Math.floor(Math.max(0,sub-o.discount)*num(S.settings.ppd)):0;pts+=o.points;
       const twice=!had&&(cust?.credited||[]).includes(s.id);// the website added the points but didn't get to note it
-      if(!had)await db.doc('credits/'+s.id).set({customerId:cust?cust.id:'',points:o.points,at:Date.now(),done:true});
+      if(!had)await db.doc('credits/'+s.id).set({customerId:cust?cust.id:'',points:o.points,at:Date.now(),paid:s.created*1000,done:true});
       o.items=o.items.map(i=>({productId:i.productId,name:i.name,qty:i.qty,price:i.price}));
       await save('orders',o);await applyChange(null,{...o,points:had||twice?0:o.points,items:o.items.filter(i=>i.productId)},newCust);
       if(items.some(i=>!i.productId))notes.push('#'+o.no);n++;
@@ -1179,6 +1183,44 @@ function dashView(){
   <div class="grid2" style="margin-top:16px">${[['s','Sales by month'],['p','Estimated profit by month']].map(([k,t])=>`<div class="card"><h2>${t}</h2>${columns(months,k)}</div>`).join('')}</div>
   <details class="card" style="margin-top:16px"><summary><b>Month by month, as a table</b></summary><table class="stack"><thead><tr><th>Month</th><th class="num">Orders</th><th class="num">Sales</th><th class="num">Estimated profit</th></tr></thead><tbody>${[...months].reverse().map(m=>`<tr><td>${m.full}</td><td class="num">${m.n}</td><td class="num">${money(m.s)}</td><td class="num">${money(m.p)}</td></tr>`).join('')}</tbody></table></details>${moneyCard()}`;
 }
+/* ---------- visitors and carts ---------- */
+/* Counted by netlify/functions/seen.mjs. Each person counts once a day, once a week (from Monday) and once a month, and nobody has a name. */
+const VI={per:'month'},VTOP=5000;
+function visitData(){
+  if(S.visits||!db)return;S.visits={};const show=()=>{if(view==='visitors')refresh()},fail=()=>{S.visitsBad=true;show()};
+  db.collection('visits').onSnapshot(s=>{S.visits=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));S.visitsIn=true;show()},fail);
+  db.collection('opencarts').onSnapshot(s=>{S.opencarts=s.docs.map(d=>({...d.data(),id:d.id}));show()},fail);
+  db.collection('credits').onSnapshot(s=>{S.paid=s.docs.map(d=>d.data()).filter(c=>c.done&&(c.paid||c.at));show()},fail);
+}
+const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function visitSpan(per){const d=new Date(),n=isoDay(d),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);
+  return per==='day'?[n,n,'']:per==='week'?[isoDay(mon),n,'w']:per==='last'?[ymBack(1)+'-01',ymBack(1)+'-31','m']:[ymBack(0)+'-01',n,'m']}
+function visitSums(per){
+  const [a,b,x]=visitSpan(per),days=Object.entries(S.visits||{}).filter(([d])=>d>=a&&d<=b).map(e=>e[1]),sum=k=>days.reduce((t,d)=>t+num(d[k]),0),types={};
+  days.forEach(d=>Object.entries(d.p||{}).forEach(([t,n])=>types[t]=(types[t]||0)+num(n)));
+  const bought=(S.paid||[]).filter(c=>{const d=localDate(num(c.paid||c.at)/1000);return d>=a&&d<=b}).length;
+  return{v:sum('v'+x),c:sum('c'+x),k:sum('k'+x),bought,types,full:days.some(d=>num(d.n)>=VTOP)};
+}
+const agoText=at=>{const m=Math.max(0,Math.round((Date.now()-at)/6e4));return m<2?'just now':m<60?m+' minutes ago':m<120?'1 hour ago':m<1440?Math.floor(m/60)+' hours ago':m<2880?'yesterday':Math.floor(m/1440)+' days ago'};
+function visitView(){
+  if(S.visitsBad)return emptyBox('Couldn’t load your visitors','Check your connection, then open this page again.');
+  if(!S.visitsIn||!CAT)return'<p class="mute">Loading…</p>';
+  const now=visitSums('day'),wk=visitSums('week'),mo=visitSums('month'),t=visitSums(VI.per),price=id=>num(P(id)?.price||CAT.products[id]?.price);
+  const note='<p class="mute small">Each person counts once a day, week or month on each phone or computer they use. Anyone who blocks this kind of counting isn’t included, and some robots may slip through, so treat these as a good guide. Any browser that has opened HQ isn’t counted, so open HQ once on each of your own devices.</p>';
+  const all=(S.opencarts||[]).filter(c=>Date.now()-num(c.at)<7*864e5).map(c=>({...c,worth:(c.items||[]).reduce((a,i)=>a+price(i.id)*num(i.qty),0)})).sort((a,b)=>b.at-a.at),fresh=all.filter(c=>Date.now()-c.at<864e5),worth=all.reduce((a,c)=>a+c.worth,0);
+  const carts=`<div class="card" style="margin-top:16px"><h2>Unfinished carts</h2><p class="mute">${all.length?`${all.length} cart${all.length===1?'':'s'} from the last 7 days ${all.length===1?'hasn’t':'haven’t'} been paid for, worth ${money(worth)} before postage. ${fresh.length} ${fresh.length===1?'was':'were'} used in the last 24 hours.`:'No unfinished carts from the last 7 days.'}</p>${all.length?`<ul class="list">${all.slice(0,F.vcarts?200:10).map(c=>`<li><span>${(c.items||[]).map(i=>`${num(i.qty)} × ${esc(CAT.products[i.id]?.name||P(i.id)?.name||'Product')}`).join('<br>')}<br><span class="mute small">${agoText(c.at)}</span></span><span class="num">${money(c.worth)}</span></li>`).join('')}</ul>${all.length>10&&!F.vcarts?'<button class="sm ghost" data-a="moreCarts" style="margin-top:10px">Show them all</button>':''}`:''}<p class="mute small" style="margin-bottom:0">There are no names, because most people haven’t given one yet. A cart goes from this list when it’s paid for or emptied, or after 7 days.</p></div>`;
+  if(!Object.keys(S.visits).length)return emptyBox('No visitors counted yet','Numbers show here once people visit your website.')+(all.length?carts:'')+note;
+  const days=[...Array(30)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-29+i);const k=isoDay(d);return{k,n:num(S.visits[k]?.v),d:+k.slice(8),t:d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})}}),top=Math.max(4,...days.map(d=>d.n));
+  const steps=[['Visited',t.v],['Had something in their cart',t.c],['Started checkout',t.k],['Orders paid',t.bought]],big=Math.max(1,...steps.map(s=>s[1]));
+  const bar=(l,n,mx,x)=>`<div class="hb"><span>${esc(l)}</span><div><i style="width:${n/mx*100}%"></i></div><b${x==null?'':' style="min-width:76px"'}>${n}${x||''}</b></div>`,tp=Object.entries(t.types).sort((a,b)=>b[1]-a[1]);
+  const lost=t.v<20?'Once you’ve had more visitors, this shows where most people stop.':t.c<t.v*.05?'Most people leave before adding anything to their cart. Better photos, prices or banners are the place to look.':t.k<t.c*.5?'Most people with a cart don’t start checkout. Postage prices are often the reason.':t.bought<t.k*.5?'Most people who start checkout don’t pay.':'People who start a cart mostly go on to buy.';
+  return`<div class="kpis"><div class="kpi hero"><small>People today</small><b>${now.v}</b></div><div class="kpi"><small>This week, from Monday</small><b>${wk.v}</b></div><div class="kpi"><small>This month</small><b>${mo.v}</b></div><div class="kpi"><small>Last month</small><b>${visitSums('last').v}</b></div></div>
+  <div class="card"><h2>People each day, last 30 days</h2><div class="vd" role="group" aria-label="People each day">${days.map((d,i)=>`<div tabindex="0" role="img" aria-label="${d.t}: ${d.n}"><i style="height:${d.n/top*100}%"></i><em>${d.n} · ${d.t}</em>${(29-i)%7===0?`<small>${d.d} ${new Date(d.k+'T12:00').toLocaleDateString('en-AU',{month:'short'})}</small>`:''}</div>`).join('')}<u>${top}</u></div></div>
+  <div class="tools" style="margin:20px 0 14px"><label class="field">Show<select id="vi_per">${opts([['day','Today'],['week','This week'],['month','This month'],['last','Last month']],VI.per)}</select></label></div>
+  <div class="grid2"><div class="card"><h2>From looking to buying</h2>${steps.map(([l,n],i)=>bar(l,n,big,i&&t.v?` <span class="mute" style="font-weight:400">${Math.round(n/t.v*100)}%</span>`:'')).join('')}<p class="mute small" style="margin-bottom:0">${lost}</p></div>
+  <div class="card"><h2>Most viewed products</h2>${tp.length?tp.map(([k,n])=>bar(CAT.types.find(x=>x.id===k)?.name||k,n,tp[0][1])).join(''):'<p class="mute">Nobody has opened a product in this time.</p>'}<p class="mute small" style="margin-bottom:0">People who opened each product’s page, counted once a day.</p></div></div>
+  ${t.full?'<p class="note" style="margin-top:16px">At least one day hit the daily limit, which protects your Netlify credits, so its real number may be higher.</p>':''}${carts}<div style="margin-top:14px">${note}</div>`;
+}
 /* money in and out by month for one tax year: what orders brought in, less supplier invoices */
 function moneyYear(){
   const has=[...S.orders.filter(live),...S.bills].map(x=>x.date).filter(Boolean).map(fyOf),yrs=[...new Set([fyOf(today()),...has])].sort((a,b)=>b-a),y=yrs.includes(+F.my)?+F.my:yrs[0];
@@ -1202,7 +1244,7 @@ function columns(ms,k){
 
 /* ---------- sales and banners (website) ---------- */
 let SHOP=null,DEALS=null,CAT=null,SCENTS=null,FINDER=null;// the website's product types, its deal rules (assets/deals.js), and the scent finder's own words and rules
-Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js')]).then(([c,d,sc,f])=>{CAT=c;SCENTS=sc;FINDER=f;SHOP=c.types;DEALS=d;if(['website','webproducts','market','packing'].includes(view))refresh()}).catch(()=>{});
+Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js')]).then(([c,d,sc,f])=>{CAT=c;SCENTS=sc;FINDER=f;SHOP=c.types;DEALS=d;if(['website','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
 const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
@@ -1499,7 +1541,7 @@ const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','
 const ISPEC=[['terms','Payment due after (days)','number'],['bank','How stores pay you (bank name, BSB, account number)','area']];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
 const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['rewardMin','Least they spend on full-price items to use it ($)','number'],['joinPoints','Points for joining','number'],['friendOff','Refer a friend: $ off for each','number'],['bdayOff','Birthday treat: amount off','number'],['bdayKind','Birthday treat is in','select',[['amount','Dollars ($)'],['percent','Percent (%)']]],['bdayMin','Birthday treat: least they spend ($)','number'],['autoReward','Email the reward code by itself once they have enough points','check',0,1],['friendOn','Refer a friend','check',0,1],['bdayOn','Birthday treat','check',0,1],['wpoints','Wholesale orders earn points too','check',0,1]];
-const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1]];
+const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1],['joinMail','Email me when someone joins Rewards','check',0,1],['joinPush','Phone notification when someone joins Rewards','check',0,1]];
 function setupShell(){
   $('#view').innerHTML=head('Settings','Your details, Rewards, wholesale and invoice settings, then everything else')+`
   <div class="grid2">
@@ -1507,13 +1549,13 @@ function setupShell(){
    <div class="card"><h2>Rewards</h2><div id="s_loy"></div><p class="note" id="s_ex"></p><p class="mute small">The reward, friend and birthday emails start once your Resend account is connected. They only go to people who joined Rewards or agreed to offers, and every one has an unsubscribe link. Friend codes use the same minimum spend as the reward. Birthday codes have their own, and every code is for full-price items only.</p></div>
    <div class="card"><h2>Wholesale tiers</h2><div id="s_whs"></div><p class="note small">The tier is worked out from the order’s value at tier 1 prices. Set each product’s tier prices on the product.</p></div>
    <div class="card"><h2>Invoices</h2><div id="s_inv"></div><p class="note small">These show on every wholesale invoice, with your ABN from Business details.</p></div>
-   <div class="card"><h2>Order emails</h2><div id="s_mail"></div><p class="note small">These start once your Resend account is connected.</p></div>
+   <div class="card"><h2>Emails and alerts</h2><div id="s_mail"></div><p class="note small">The emails start once your Resend account is connected. The phone notification works without it, on any phone you turn on under Phone notifications below.</p></div>
   </div>
-  <div class="stbar" style="justify-content:flex-start;margin:0 0 28px"><button class="pri" id="s_save">Save settings</button><span class="mute small wide">Saves your details, Rewards, wholesale, invoice and order email settings.</span></div>
+  <div class="stbar" style="justify-content:flex-start;margin:0 0 28px"><button class="pri" id="s_save">Save settings</button><span class="mute small wide">Saves your details, Rewards, wholesale, invoice and alert settings.</span></div>
   <h2 style="font-size:24px;margin-bottom:14px">More</h2>
   <div class="grid2">
    <div class="card"><h2>Two-step sign-in</h2><div id="s_two"><p class="mute">Checking…</p></div></div>
-   <div class="card"><h2>New order alerts</h2><div id="s_push"><p class="mute">Checking…</p></div></div>
+   <div class="card"><h2>Phone notifications</h2><div id="s_push"><p class="mute">Checking…</p></div></div>
    <div class="card"><h2>Postage costs</h2><p class="mute" style="margin-top:0">What each box or mailer, its postage and the Stripe fee cost you. Express orders use Australia Post’s Express Post boxes and mailers. The website uses these to set the postage price, so you get your costs back. Check them each July, when Australia Post usually changes its prices.</p><button class="sm" id="s_post">Change postage costs</button></div>
    <div class="card"><h2>Export</h2><p class="mute">Copy a spreadsheet-ready list (CSV) to paste into Excel, Google Sheets or for your accountant.</p><div class="tools">${['orders','customers','products','materials'].map(k=>`<button class="sm" data-csv="${k}">Copy ${k}</button>`).join('')}</div></div>
    <div class="card"><h2>Backup</h2><p class="mute">Saves a copy of everything in HQ to this device, except photos and invoice files. It has customer details in it, so keep it somewhere private. Once a month is a good habit.</p><button class="sm" id="s_back">Download backup</button></div>
@@ -1540,7 +1582,7 @@ function setupShell(){
 }
 function setupFill(force){
   if(!$('#s_biz'))return;
-  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);$('#s_mail').innerHTML=fields(ORDMAIL,{mailShopper:true,mailMe:true,...S.settings});
+  $('#s_biz').innerHTML=fields(SSPEC,S.settings);$('#s_whs').innerHTML=fields(WSPEC,S.settings);$('#s_inv').innerHTML=fields(ISPEC,S.settings);$('#s_loy').innerHTML=fields(LSPEC,S.settings);$('#s_mail').innerHTML=fields(ORDMAIL,{mailShopper:true,mailMe:true,joinMail:true,joinPush:true,...S.settings});
   const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%. Rewards never come off items on sale or in a deal, and new reward codes use the minimum you set here.`:'Set points per dollar and a threshold.'};
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
 }
@@ -1576,7 +1618,7 @@ async function pushCard(){
   const put=h=>{const e=$('#s_push');if(e)e.innerHTML=h};
   if(!canPush()){put('<p class="mute">This browser can’t show notifications. On your phone, open HQ in Chrome. On an iPhone, add HQ to your Home Screen first and open it from there.</p>');return}
   let on=false;try{const s=await pushSub();on=!!s&&Notification.permission==='granted'&&S.settings!==null&&store('hq-push')===s.endpoint}catch{}
-  put(`<p class="mute" style="margin-top:0">Get a notification on this device when a website order comes in, even with HQ closed. It never shows customer details.</p><p>On this device: <span class="tag${on?' on':''}">${on?'On':'Off'}</span></p><div class="tools" style="justify-content:flex-start"><button class="sm${on?' ghost':' pri'}" id="pu_t">Turn ${on?'off':'on'}</button>${on?'<button class="sm" id="pu_s">Send a test</button>':''}</div>`);
+  put(`<p class="mute" style="margin-top:0">Get a notification on this device when a website order comes in or someone joins Rewards, even with HQ closed. It never shows customer details.</p><p>On this device: <span class="tag${on?' on':''}">${on?'On':'Off'}</span></p><div class="tools" style="justify-content:flex-start"><button class="sm${on?' ghost':' pri'}" id="pu_t">Turn ${on?'off':'on'}</button>${on?'<button class="sm" id="pu_s">Send a test</button>':''}</div>`);
   const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(e){toast(e.message||'That didn’t work')}finally{b.disabled=false}};
   if($('#pu_s'))$('#pu_s').onclick=e=>busy(e.target,async()=>{const s=await pushSub();if(!s)throw new Error('Turn notifications on first');await hqPost('hq-push',{op:'test',endpoint:s.endpoint});toast('Test sent. It looks just like a real one.')});
   if($('#pu_t'))$('#pu_t').onclick=e=>busy(e.target,async()=>{
@@ -1584,7 +1626,7 @@ async function pushCard(){
     if(await Notification.requestPermission()!=='granted')throw new Error('Notifications are blocked. Allow them for this site in your browser’s settings, then try again.');
     const {key}=await hqPost('hq-push',{op:'key'}),raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     await navigator.serviceWorker.register('/hq/sw.js',{scope:'/hq/'});const r=await navigator.serviceWorker.ready,old=await r.pushManager.getSubscription();if(old)await old.unsubscribe();
-    const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});await hqPost('hq-push',{op:'add',endpoint:s.endpoint});store('hq-push',s.endpoint);toast('Notifications are on for this device');pushCard()});
+    const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});await hqPost('hq-push',{op:'add',endpoint:s.endpoint,keys:s.toJSON().keys});store('hq-push',s.endpoint);toast('Notifications are on for this device');pushCard()});
 }
 
 /* ---------- two-step sign-in ---------- */
@@ -1681,7 +1723,7 @@ function makeDb(sb){
 function startData(){
   const loaded=new Set();
   const timer=setTimeout(()=>{if(!S.ready)banner('Still connecting to your data. If this doesn’t clear, check your connection.')},10000);
-  db=makeDb(SB);
+  db=makeDb(SB);try{localStorage.setItem('cocolime-own','1')}catch{}// so the website doesn't count this browser as a visitor
   const done=k=>{loaded.add(k);if(loaded.size>COLS.length+SHOPCOLS.length&&!S.ready){S.ready=true;clearTimeout(timer);banner('');shell();checkNewWebOrders();flushSales();setInterval(()=>{if(!document.hidden)checkNewWebOrders()},10*60*1000)}};
   const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
   [...COLS,...SHOPCOLS].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));

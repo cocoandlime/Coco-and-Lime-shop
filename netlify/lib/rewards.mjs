@@ -50,7 +50,7 @@ export async function creditOrder(s, now = Date.now()) {
     const c = old ? old.data : { name: String(d.name || email).slice(0, 120), email, phone: d.phone || '', type: 'Retail', consent: false, points: 0, created: perthToday(), notes: 'Added from a website order' };
     if (customerId && !(c.credited || []).includes(s.id)) await putDoc('customers', customerId, { ...c, points: (Number(c.points) || 0) + points, credited: [...(c.credited || []), s.id].slice(-20) });
   }
-  const credit = { customerId, points: earned, at: now, done: true, ...(home ? { home } : {}) };
+  const credit = { customerId, points: earned, at: now, paid: s.created * 1000, done: true, ...(home ? { home } : {}) };
   await putDoc('credits', s.id, credit);
   return credit;
 }

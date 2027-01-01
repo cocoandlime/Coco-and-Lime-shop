@@ -109,6 +109,45 @@ const CL = (() => {
     try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {}
     badge();
   }
+  // Counts visitors for HQ without knowing who anyone is. This browser remembers the day, week and month it was last
+  // counted in, and sends "new today" and so on. The cart goes under a random number, with no name. See netlify/functions/seen.mjs.
+  // Browsers that have opened HQ aren't counted.
+  const SEEN = 'cocolime-seen', OWN = 'cocolime-own';
+  const seen = { s: [], p: [] };
+  function saw(step, type) {
+    try {
+      const now = new Date(Date.now() + 8 * 3600e3), day = now.toISOString().slice(0, 10), monday = new Date(now - (now.getUTCDay() + 6) % 7 * 864e5).toISOString().slice(0, 10);
+      const was = JSON.parse(localStorage.getItem(SEEN) || '{}'), mine = was[step] || {};
+      if (type) { const today = was.p && was.p.day === day ? was.p.ids : []; if (!today.includes(type)) { seen.p.push(type); was.p = { day, ids: [...today, type] }; } }
+      else { for (const [k, v] of [['', day], ['w', monday], ['m', day.slice(0, 7)]]) if (mine[k] !== v) { seen.s.push(step + k); mine[k] = v; } was[step] = mine; }
+      localStorage.setItem(SEEN, JSON.stringify(was));
+    } catch {}
+  }
+  function tell() {
+    try {
+      if (navigator.webdriver || localStorage.getItem(OWN)) return;
+      const items = read().map(l => ({ id: l.id, qty: l.qty })), sent = JSON.parse(localStorage.getItem(SEEN + '-cart') || 'null');
+      const text = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) + JSON.stringify(items); let cart = null;
+      if (items.length) saw('c');
+      if (items.length ? !sent || sent.text !== text : sent) {
+        cart = { id: sent ? sent.id : crypto.randomUUID(), items };
+        items.length ? localStorage.setItem(SEEN + '-cart', JSON.stringify({ id: cart.id, text })) : localStorage.removeItem(SEEN + '-cart');
+      }
+      if (!seen.s.length && !seen.p.length && !cart) return;
+      navigator.sendBeacon('/api/seen', new Blob([JSON.stringify({ s: seen.s.splice(0), p: seen.p.splice(0), ...(cart ? { cart } : {}) })], { type: 'application/json' }));
+    } catch {}
+  }
+  function startCounting() {
+    let on = false;
+    const begin = () => setTimeout(() => {   // a page that's opened and never looked at isn't a visit
+      if (on || document.hidden) return; on = true;
+      saw('v'); const type = /\/product(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get('type'); if (type) saw('p', type);
+      tell();
+    }, 1500);
+    begin();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) begin(); else if (on) tell(); });
+    addEventListener('pagehide', () => { if (on) tell(); });
+  }
   function add(id, qty) {
     const cart = read(); const line = cart.find(l => l.id === id);
     if (line) line.qty += qty; else cart.push({ id, qty });
@@ -136,6 +175,6 @@ const CL = (() => {
     document.addEventListener('click', e => { if (!e.target.closest('header.site')) set(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
   }
-  document.addEventListener('DOMContentLoaded', () => { menu(); badge(); showPromos().catch(() => {}); });
-  return { price, promos, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); sessionStorage.removeItem('cocolime-isgift'); } catch {} } };
+  document.addEventListener('DOMContentLoaded', () => { menu(); badge(); showPromos().catch(() => {}); startCounting(); });
+  return { price, promos, checkingOut: () => { saw('k'); tell(); }, dealsFor, showPromos, load, read, write, add, setQty, count, money, esc, toast, clear: () => { write([]); try { sessionStorage.removeItem('cocolime-code'); sessionStorage.removeItem('cocolime-gift'); sessionStorage.removeItem('cocolime-isgift'); } catch {} tell(); } };
 })();

@@ -25,6 +25,21 @@ export const claimDoc = async (collection, id, data) => (await (await rest('on_c
   method: 'POST', headers: { 'content-type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' },
   body: JSON.stringify({ collection, id, data, updated_at: new Date().toISOString() })
 })).json()).length > 0;
+// Changes a counting document without losing anyone when two visits land together: `n` goes up by one each time,
+// and a change only saves if nobody else's got in first. Returns false if `change` says no (null) or it kept losing.
+export async function bumpDoc(collection, id, change) {
+  for (let i = 0; i < 6; i++) {
+    const was = await getDoc(collection, id), next = change({ ...(was || { n: 0 }) }); if (!next) return false;
+    next.n = (was ? was.n : 0) + 1;
+    if (!was) { if (await claimDoc(collection, id, next)) return true; continue; }
+    const r = await rest(`collection=eq.${collection}&id=eq.${encodeURIComponent(id)}&data->>n=eq.${was.n}`, { method: 'PATCH', headers: { 'content-type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ data: next, updated_at: new Date().toISOString() }) });
+    if ((await r.json()).length) return true;
+    await new Promise(r => setTimeout(r, 30 + Math.random() * 120 * (i + 1)));
+  }
+  return false;
+}
+// Removes everything in a collection that last changed before then (`at`, in milliseconds)
+export const deleteOld = (collection, before) => rest(`collection=eq.${collection}&data->>at=lt.${Math.floor(before)}`, { method: 'DELETE' });
 export const putDoc = (collection, id, data) => rest('on_conflict=collection,id', {
   method: 'POST', headers: { 'content-type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
   body: JSON.stringify({ collection, id, data, updated_at: new Date().toISOString() })
