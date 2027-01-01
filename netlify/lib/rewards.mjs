@@ -16,7 +16,7 @@ export function rewardConf(s) {
   s = s || {};
   const n = (k, was, max = 100000) => s[k] !== '' && s[k] != null && Number(s[k]) >= 0 && Number(s[k]) <= max ? Number(s[k]) : was;
   const on = k => s[k] !== false, points = n('threshold', 100), off = n('reward', 10), friendOff = n('friendOff', 10), bdayPct = n('bdayPct', 10, 90);
-  return { ppd: n('ppd', 1), points, off, min: n('rewardMin', 35), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayPct > 0, bdayPct };
+  return { ppd: n('ppd', 1), points, off, min: n('rewardMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayPct > 0, bdayPct };
 }
 // What the website can say. The emailed extras only count once there's a sending account.
 export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? c.bdayPct : 0 }; };
