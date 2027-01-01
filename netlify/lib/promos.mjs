@@ -6,12 +6,13 @@ import { publicRewards } from './rewards.mjs';
 import { cleanEmail } from './db.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
+import { TONES, SECTIONS } from '../../site/assets/site.js';
 
 const typeIds = catalogue.types.map(t => t.id);
 const images = catalogue.types.map(t => t.img);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', ...typeIds.map(t => 'product.html?type=' + t)];
+export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', ...typeIds.map(t => 'product.html?type=' + t)];
 
 export function cleanDeal(id, d) {
   const deal = { id, qty: Math.floor(+d.qty), price: Math.round(+d.price * 100) / 100, mix: !!d.mix, on: !!d.on, start: day(d.start), end: day(d.end),
@@ -25,9 +26,10 @@ export function cleanDeal(id, d) {
   }
   return deal.qty >= 1 && deal.qty <= 100 && deal.price > 0 && deal.types.length ? deal : null;
 }
+const PHOTO = /^[a-z0-9]{6,40}$/, okLink = l => LINKS.includes(l) || /^index\.html#b-[\w-]{3,60}$/.test(l || '') || catalogue.scents.some(s => l === 'scent-finder.html?scent=' + encodeURIComponent(s.name || s));
 export function cleanBanner(id, b) {
   const x = { id, place: b.place === 'home' ? 'home' : 'bar', title: text(b.title, 120), text: text(b.text, 300), button: text(b.button, 40),
-    link: LINKS.includes(b.link) ? b.link : '', img: images.includes(b.img) ? b.img : '', on: !!b.on, start: day(b.start), end: day(b.end), created: +b.created || 0 };
+    link: okLink(b.link) ? b.link : '', photo: PHOTO.test(b.photo || '') ? b.photo : '', look: b.look === 'over' ? 'over' : 'side', tone: TONES[b.tone] ? b.tone : '', img: images.includes(b.img) ? b.img : '', on: !!b.on, start: day(b.start), end: day(b.end), created: +b.created || 0 };
   return x.title ? x : null;
 }
 export function cleanCoupon(id, c) {
@@ -49,8 +51,17 @@ const WORDS = { strip: 140, heading: 90, intro: 300, posting: 300, story: 2500 }
 export function cleanWords(w) {
   const x = Object.fromEntries(Object.entries(WORDS).map(([k, max]) => [k, text(w[k], max)])), insta = text(w.instagram, 60).replace(/^.*instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '');
   if (/^[\w.]{1,30}$/.test(insta)) x.instagram = insta;
+  const fb = text(w.facebook, 120).replace(/^.*facebook\.com\//i, '').replace(/^@|\/$/g, ''), tt = text(w.tiktok, 60).replace(/^.*tiktok\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, ''), ph = text(w.phone, 20);
+  if (/^([\w.-]{1,80}|profile\.php\?id=\d{1,20})$/.test(fb)) x.facebook = fb;
+  if (/^[\w.]{1,30}$/.test(tt)) x.tiktok = tt;
+  if (/^[\d+() ]{8,20}$/.test(ph)) x.phone = ph;
   x.email = cleanEmail(w.email);
   return Object.fromEntries(Object.entries(x).filter(([, v]) => v));
+}
+// The pages' other wording, photos and hidden sections (HQ > Wording and photos). Spots a page doesn't have are simply ignored there.
+export function cleanSite(s) {
+  const some = (o, f) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => /^[a-z]+(-[a-z0-9]+)*$/.test(k) && k.length <= 40).slice(0, 120).map(([k, v]) => [k, f(v)]).filter(([, v]) => v));
+  return { t: some(s.t, v => text(v, 1500)), p: some(s.p, v => v && PHOTO.test(v.id || '') ? { id: v.id, alt: text(v.alt, 160) } : null), off: Object.keys(SECTIONS).filter(k => Array.isArray(s.off) && s.off.includes(k)) };
 }
 // Markets still to come, soonest first
 export const cleanMarkets = (rows, now) => rows.map(m => ({ date: day(m.date), name: text(m.name, 80), place: text(m.place, 80), time: text(m.time, 40) }))
@@ -87,7 +98,7 @@ export function shopFrom(rows, sold = {}) {
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box. ownCodes: whether Tara's own codes work. settings: HQ's settings, never sent to the shop.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, ownCodes: false, settings: null, codes: [], words: {}, markets: [], abn: '', site: null, gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
@@ -95,8 +106,12 @@ export async function livePromos() {
   const conf = id => (rows.find(x => x.collection === 'config' && x.id === id) || {}).data;
   const rewards = publicRewards(conf('settings')), ownCodes = !!(conf('coupons') || {}).on, coupons = ownCodes || rewards.auto || !!rewards.friend || !!rewards.bday;   // emailed codes need the box too
   const finder = (conf('scentFinder') || {}).on !== false;
-  const banners = pick('banners', cleanBanner).map(b => !finder && b.link === 'scent-finder.html' ? { ...b, link: 'index.html#shop', button: '' } : b);   // never a button to a hidden page
-  return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, ownCodes,
-    words: cleanWords(conf('words') || {}), markets: cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday()), abn: cleanAbn((conf('settings') || {}).abn),
-    gift: !!(conf('gift') || {}).on, freePost: cleanFreePost(conf('freePost') || {}), rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
+  const freePost = cleanFreePost(conf('freePost') || {});
+  const site = cleanSite(conf('site') || {}), deals = pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), markets = cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday());
+  // Never a button to something that isn't showing
+  const gone = l => l === 'scent-finder.html' && !finder || l === 'index.html#markets' && !markets.length || l === 'index.html#club' && site.off.includes('club') || l === 'index.html#bundles' && !deals.some(d => d.set) || l.startsWith('index.html#b-') && !deals.some(d => d.set && l === 'index.html#b-' + d.id);
+  const banners = pick('banners', cleanBanner).map(b => gone(b.link) ? { ...b, link: 'index.html#shop', button: '' } : b).filter(b => b.id !== 'ban-post' || freePost);   // the ready-made free postage banner comes down with the offer
+  return { deals, bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons, ownCodes,
+    words: cleanWords(conf('words') || {}), markets, abn: cleanAbn((conf('settings') || {}).abn),
+    site, gift: !!(conf('gift') || {}).on, freePost, rewards, settings: conf('settings') || null, postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
 }

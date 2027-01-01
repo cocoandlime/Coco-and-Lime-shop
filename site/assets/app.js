@@ -46,6 +46,7 @@ const CL = (() => {
     if (w.instagram) all('[data-insta]').forEach(a => { a.href = 'https://www.instagram.com/' + w.instagram + '/'; a.rel = 'noopener'; if (a.dataset.insta) a.textContent = '@' + w.instagram; a.hidden = false; const box = a.closest('[data-need]'); if (box) box.hidden = false; });
     if (p.rewards) all('[data-rw]').forEach(e => { const v = p.rewards[e.dataset.rw]; e.textContent = /^(points|join)$/.test(e.dataset.rw) ? v : e.dataset.rw === 'bday' ? v : '$' + (Number.isInteger(v) ? v : v.toFixed(2)); });
     if (p.rewards) all('[data-rwif]').forEach(e => e.hidden = e.dataset.rwif[0] === '!' ? !!p.rewards[e.dataset.rwif.slice(1)] : !p.rewards[e.dataset.rwif]);
+    for (const [k, url] of [['facebook', 'https://www.facebook.com/'], ['tiktok', 'https://www.tiktok.com/@'], ['phone', 'tel:']]) if (w[k]) all(`[data-social="${k}"]`).forEach(a => { a.href = url + (k === 'phone' ? w[k].replace(/[^\d+]/g, '') : w[k]); if (k === 'phone') a.textContent = w[k]; else a.rel = 'noopener'; a.hidden = false; const box = a.closest('[data-need]'); if (box) box.hidden = false; });
     if (p.abn) all('[data-abn]').forEach(e => { e.textContent = ' · ABN ' + p.abn; e.hidden = false; });
     const m = document.getElementById('markets');
     if (m && (p.markets || []).length) {
@@ -72,23 +73,24 @@ const CL = (() => {
     try { sessionStorage.setItem('cocolime-code', c); } catch { return; }
     history.replaceState(null, '', location.pathname + location.hash); toast('Your code ' + c + ' is ready in your cart');
   }
+  // What Tara changed about the pages in HQ. The last answer is remembered, so the next page starts out right.
+  const SITE = 'cocolime-site';
   async function showPromos() {
     keepCode();
+    const look = await import('./site.js'); let last = '';
+    try { last = localStorage.getItem(SITE) || ''; if (last) look.applySite(document, JSON.parse(last)); } catch {}
     const p = await promos();
+    if (p.site && JSON.stringify(p.site) !== last) { look.applySite(document, p.site); try { localStorage.setItem(SITE, JSON.stringify(p.site)); } catch {} }
     showWords(p);
     if (p.video) showVideo();
     if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
     document.querySelectorAll('[data-freepost]').forEach(e => { e.textContent = p.freePost ? p.freePost.text + '. ' : ''; e.hidden = !p.freePost; });
     document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup
     const bar = document.querySelector('.bar');
-    if (p.bar && bar) bar.innerHTML = esc(p.bar.title) + (p.bar.link ? ` <a href="${esc(p.bar.link)}">${esc(p.bar.button || 'Shop now')}</a>` : '');
+    if (p.bar && bar) look.stripBanner(bar, p.bar);
     else if (p.freePost && bar) bar.innerHTML = esc(p.freePost.text) + ' <a href="index.html#shop">Shop now</a>';
     const home = document.getElementById('homebanner');
-    if (p.home && home) {
-      const b = p.home;
-      home.innerHTML = `<div class="wrap"><div><h2>${esc(b.title)}</h2>${b.text ? `<p>${esc(b.text)}</p>` : ''}${b.link ? `<a class="btn" href="${esc(b.link)}">${esc(b.button || 'Shop now')}</a>` : ''}</div>${b.img ? `<img src="assets/img/${esc(b.img)}" alt="">` : ''}</div>`;
-      home.hidden = false;
-    }
+    if (p.home && home) look.homeBanner(home, p.home, p.home.photo ? look.photoUrl(p.home.photo) : p.home.img ? 'assets/img/' + p.home.img : '');
     showBundles(p).catch(() => {});
     const cards = document.querySelectorAll('a.card[href*="type="]');
     if (!cards.length) return;
@@ -116,7 +118,7 @@ const CL = (() => {
     wrap.innerHTML = list.map(({ d, items }, n) => {
       const pics = [...new Set(setParts(d.set).flatMap(s => s.ids))].map(id => cat.types.find(t => t.id === id));
       const opts = (t, pre = '') => of(cat, t).map(x => `<option value="${esc(x.id)}"${x.out ? ' disabled' : ''}>${pre}${esc(x.scent)}${x.out ? ' (sold out)' : ''}</option>`).join('');
-      return `<form class="bundle" data-b="${n}"><div class="bpics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map(t => `<img src="${t.src}" alt="${esc(t.name)}" style="object-position:${t.pos}" loading="lazy">`).join('')}</div>
+      return `<form class="bundle" id="b-${esc(d.id)}" data-b="${n}"><div class="bpics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map(t => `<img src="${t.src}" alt="${esc(t.name)}" style="object-position:${t.pos}" loading="lazy">`).join('')}</div>
         <h3>${esc(d.name)}</h3><p class="mute">${esc(setText(d, cat.types))}</p><p class="bprice"></p>
         ${items.map((i, k) => `<label>${esc(i.label)}<select data-k="${k}">${i.ts.length > 1 ? i.ts.map(t => `<optgroup label="${esc(t.name)}">${opts(t, esc(t.name) + ', ')}</optgroup>`).join('') : opts(i.ts[0])}</select></label>`).join('')}
         <button class="btn" type="submit">Add to cart</button><p class="small badd" role="status"></p></form>`;
@@ -141,7 +143,7 @@ const CL = (() => {
       };
     });
     box.hidden = false;
-    if (location.hash === '#bundles') box.scrollIntoView();
+    if (/^#b(undles$|-)/.test(location.hash)) (document.getElementById(location.hash.slice(1)) || box).scrollIntoView();
   }
   const of = (cat, t) => Object.entries(cat.products).filter(([, x]) => x.type === t.id).map(([id, x]) => ({ ...x, id }));
   function read() {

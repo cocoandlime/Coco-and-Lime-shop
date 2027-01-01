@@ -181,6 +181,7 @@ a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:
 .blfiles{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}.blfiles>div{display:grid;gap:6px;width:160px;align-content:start;overflow-wrap:anywhere}.blfiles img{width:160px;height:200px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line)}.blfiles>div>a:has(img){display:block}.blfiles .tools{gap:10px;align-items:center}
 .tag.on{background:var(--ink);color:var(--bg)}
 .bstrip{background:#000;color:#fff;text-align:center;font-size:14px;padding:10px 16px;border-radius:8px;border:1px solid #333}.bstrip u{font-weight:600;margin-left:6px}
+textarea.pg_t{min-height:46px}.pv{position:relative;height:460px;overflow:hidden;border:1px solid var(--bd,#ccc);border-radius:14px;background:#fff}.pv iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff}[data-pw][aria-pressed=true]{background:#000;color:#fff}.picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.picbtn{display:block;text-align:left;padding:8px;height:auto;border-radius:14px;white-space:normal}.picbtn img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block;margin-bottom:8px}
 .bprev{background:#f4f4f4;color:#111;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}.bprev>div{flex:1 1 220px}.bprev b{font-family:Jost,sans-serif;font-weight:400;font-size:28px;line-height:1.1}.bprev p{margin:8px 0 0}.bprev span{display:inline-block;margin-top:12px;background:#000;color:#fff;border-radius:999px;padding:8px 20px;font-weight:600}.bprev img{width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 </style>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mbox" id="mbox"></div></div>
@@ -207,13 +208,13 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},site:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos'];// deals, banners and shop (prices and photos) are what the website shows
 const MENU=[['Every day',[['overview','Overview'],['todo','To do'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
   ['Making and stock',[['products','Products'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['seconds','Old and faulty stock']]],
   ['Customers',[['customers','Customers'],['messages','Messages']]],
-  ['Website',[['visitors','Visitors and carts'],['webproducts','Website products'],['website','Sales and banners'],['words','Website wording']]],
+  ['Website',[['visitors','Visitors and carts'],['webproducts','Website products'],['website','Sales and banners'],['words','Wording and photos']]],
   ['Money',[['dashboard','Dashboard'],['invoices','Wholesale invoices'],['bills','Supplier invoices']]],
   ['',[['setup','Settings']]]],VIEWS=MENU.flatMap(g=>g[1]);
 let db=null,view='overview',onSave=null;
@@ -304,7 +305,7 @@ function shell(){
   if(view==='invoices')v.innerHTML=head('Wholesale invoices','What stores owe you, and what they’ve paid','<button class="pri" data-a="newWholesale">New wholesale order</button>')+'<div id="body"></div>';
   if(view==='batches')v.innerHTML=head('Batches','Everything you’ve poured, and when you made it','<button class="pri" data-a="batch">Pour a batch</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search product or fragrance" value="${esc(F.q||'')}"><select id="fbst" aria-label="Batch status"><option value="">Any status</option>${opts([['waiting','Waiting'],['done','Approved'],['cancelled','Cancelled']],F.bst)}</select></div><div id="body"></div>`;
   if(view==='bills')v.innerHTML=head('Supplier invoices','Bills you’ve been sent, with a photo or PDF of each. Only people signed in to HQ can see them.','<button data-a="copyBills">Copy list</button><button class="pri" data-a="newBill">Add invoice</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search supplier, number or note" value="${esc(F.q||'')}"><select id="fbp" aria-label="Paid or unpaid">${opts([['','Paid and unpaid'],['no','Not paid yet'],['yes','Paid']],F.bp)}</select><select id="fby" aria-label="Year"></select></div><div id="body"></div>`;
-  if(view==='words')v.innerHTML=head('Website wording','Words you can change yourself. Anything you leave blank stays off the website.','<button data-a="newMarket">Add market</button><button class="pri" data-a="editWords">Edit wording</button>')+'<div id="body"></div>';
+  if(view==='words')v.innerHTML=head('Wording and photos','Change what the website says and shows. You see a preview before you save, and you can always put the original back.','<button data-a="newMarket">Add market</button><button class="pri" data-a="editWords">Edit wording</button>')+'<div id="body"></div>';
   if(view==='pour')v.innerHTML=head('Pour planner','What to make next, from what’s selling and what’s running low')+'<div id="body"></div>';
   if(view==='seconds')v.innerHTML=head('Old and faulty stock','Kept out of your normal stock. It never shows on the website.','<button class="pri" data-a="newSecond">Add old or faulty stock</button>')+'<div id="body"></div>';
   if(view==='webproducts')v.innerHTML=head('Website products','Prices, sale prices, photos and stock. Changes show on the website within a minute or two.')+'<div id="body"></div>';
@@ -327,7 +328,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={switchSec:k=>switchSec(k),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -1353,11 +1354,11 @@ function columns(ms,k){
 }
 
 /* ---------- sales and banners (website) ---------- */
-let SHOP=null,DEALS=null,CAT=null,SCENTS=null,FINDER=null;// the website's product types, its deal rules (assets/deals.js), and the scent finder's own words and rules
-Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js')]).then(([c,d,sc,f])=>{CAT=c;SCENTS=sc;FINDER=f;SHOP=c.types;DEALS=d;if(['website','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
+let SHOP=null,DEALS=null,SITE=null,CAT=null,SCENTS=null,FINDER=null;// the website's product types, its deal rules (assets/deals.js), and the scent finder's own words and rules
+Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js'),import('../assets/site.js')]).then(([c,d,sc,f,look])=>{SITE=look;CAT=c;SCENTS=sc;FINDER=f;SHOP=c.types;DEALS=d;if(['website','words','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
-const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','Bundles'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
 const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
 function shopTag(x){
   const st=DEALS.statusOf(x);
@@ -1373,7 +1374,7 @@ function websiteList(){
   return`${switchesCard()}${freePostCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${plainDeals().length?table(sort(plainDeals()).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
   ${setsCard(table)}
   <div class="card" style="margin-bottom:16px"><h2>Coupon codes</h2>${S.coupons.length?(S.couponBox?'':'<p class="note" style="margin-top:0">The coupon box is hidden, so shoppers can’t use these yet. Show it at the top of this page.</p>')+table(sort(S.coupons).map(c=>row(c,'q',esc(c.code),esc(couponRules(c))+`<br>${usedBy(c)}`)).join(''),'Code'):'<p class="mute">No codes yet. Add one like SAVE10 and shoppers type it in their cart.</p>'}</div>
-  ${codesCard()}<div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>
+  ${codesCard()}<div class="card"><h2>Banners</h2><p class="mute" style="margin-top:0">One shows in each place at a time, the newest first. The ready-made ones start off. Open one to change anything about it.</p>${allBanners().length?table(sort(allBanners()).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners. The top strip shows its usual message until you add one.</p>'}</div>
   ${finderCard()}${cartEmailCard()}`;
 }
 /* the box also shows while Rewards emails are running, because their codes need it */
@@ -1430,8 +1431,12 @@ const SWITCHES=[['scentFinder','Scent finder',()=>S.scentFinder?.on!==false,'The
   ['video','Home page video',()=>S.video,'A short silent video that plays over the main photo on the home page.'],
   ['gift','Gift note',()=>S.gift,'A box for a short message, when a shopper ticks “This is a gift”. You see it on the Packing screen.'],
   ['pickup','Local pickup',()=>S.pickup,'Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
+const SECNOTE={fragrances:'The list of fragrances on the home page, and its menu link.',making:'The three photos of how your candles are made.',club:'The Rewards sign-up and everything about points. People already in it keep their points.',wholesale:'The wholesale card and its menu links.',custom:'The custom orders card and its menu links.',leaves:'The green leaves around every page.'};
+async function saveSite(part,msg){if(!db||!S.ready){toast('Still loading, try again in a moment');throw 0}
+  try{await db.doc('config/site').set({...S.site,...part})}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast(msg||'Saved. The website updates within a minute or two.')}
+async function switchSec(k){const off=S.site.off||[],hide=!off.includes(k);try{await saveSite({off:hide?[...off,k]:off.filter(x=>x!==k)},SITE.SECTIONS[k]+(hide?' hidden':' showing')+'. The website updates within a minute or two.')}catch{}}
 function switchesCard(){
-  return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><ul class="list">${SWITCHES.map(([k,name,on,what])=>`<li><span><b>${name}</b> <span class="tag${on()?' on':''}">${on()?'Showing':'Hidden'}</span><br><span class="mute small">${what}</span></span><button class="sm" data-a="switchSite" data-id="${k}" aria-label="${on()?'Hide':'Show'} ${name.toLowerCase()}">${on()?'Hide':'Show'}</button></li>`).join('')}</ul></div>`;
+  return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><ul class="list">${SWITCHES.map(([k,name,on,what])=>`<li><span><b>${name}</b> <span class="tag${on()?' on':''}">${on()?'Showing':'Hidden'}</span><br><span class="mute small">${what}</span></span><button class="sm" data-a="switchSite" data-id="${k}" aria-label="${on()?'Hide':'Show'} ${name.toLowerCase()}">${on()?'Hide':'Show'}</button></li>`).join('')}${SITE?Object.entries(SITE.SECTIONS).map(([k,name])=>{const on=!(S.site.off||[]).includes(k);return`<li><span><b>${name}</b> <span class="tag${on?' on':''}">${on?'Showing':'Hidden'}</span><br><span class="mute small">${SECNOTE[k]}</span></span><button class="sm" data-a="switchSec" data-id="${k}" aria-label="${on?'Hide':'Show'} ${name.toLowerCase()}">${on?'Hide':'Show'}</button></li>`}).join(''):''}</ul></div>`;
 }
 async function switchSite(k){
   const x=SWITCHES.find(i=>i[0]===k);if(!x)return;
@@ -1440,21 +1445,85 @@ async function switchSite(k){
 }
 
 /* website wording and markets */
-const WORDSPEC=[['strip','Thin strip at the top of every page (a banner replaces it while one is on)','text',0,1],['heading','Home page heading','text',0,1],['intro','Home page introduction','area'],['posting','How long orders take to pack and post','area'],['story','Our story','area'],['instagram','Instagram name','text'],['email','Contact email','email']];
-const WORDMAX={strip:140,heading:90,intro:300,posting:300,story:2500,instagram:60,email:200};
+const WORDSPEC=[['strip','Thin strip at the top of every page (a banner replaces it while one is on)','text',0,1],['heading','Home page heading','text',0,1],['intro','Home page introduction','area'],['posting','How long orders take to pack and post','area'],['story','Our story','area'],['instagram','Instagram name','text'],['facebook','Facebook page (the part after facebook.com/)','text'],['tiktok','TikTok name','text'],['phone','Phone number (only if you want shoppers to call)','text'],['email','Contact email','email']];
+const WORDMAX={strip:140,heading:90,intro:300,posting:300,story:2500,instagram:60,facebook:120,tiktok:60,phone:20,email:200};
 const WORDBASE={strip:'Hand-poured soy candles · Earn points on every order',heading:'Hand-poured soy wax candles, made to be gifted',intro:'Clean-burning soy wax in matte black jars and tins, boxed and ready to give. Reed diffusers to match, in all seven of our fragrances.',email:'cocoandlime@outlook.com.au'};
 function wordsView(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
   const up=[...S.markets].sort((a,b)=>a.date.localeCompare(b.date)),now=today(),show=up.filter(m=>m.date>=now),past=up.filter(m=>m.date<now).reverse();
   const row=m=>`<tr class="click" tabindex="0" data-open="e:${esc(m.id)}"><td><b>${esc(m.name)}</b><br><span class="mute small">${[m.place,m.time].filter(Boolean).map(esc).join(' · ')}</span></td><td>${fmtDate(m.date)}</td><td><span class="tag${m.date>=now?' on':''}">${m.date>=now?'On the website':'Been'}</span></td></tr>`;
-  return`<div class="card" style="margin-bottom:16px"><h2>Wording</h2><ul class="list">${WORDSPEC.map(([k,l])=>`<li><span><b>${esc(l.replace(/ \(.*/,''))}</b><br><span class="${S.words[k]?'':'mute '}small" style="white-space:pre-line">${S.words[k]?esc(S.words[k]):WORDBASE[k]?esc(WORDBASE[k]):'Blank, so it’s not on the website'}</span></span></li>`).join('')}<li><span><b>ABN</b><br><span class="${S.settings.abn?'':'mute '}small">${S.settings.abn?esc(S.settings.abn):'Blank, so it’s not on the website. Add it in Settings.'}</span></span></li></ul></div>
+  return`${pagesCard()}<div class="card" style="margin-bottom:16px"><h2>Main words and contact details</h2><ul class="list">${WORDSPEC.map(([k,l])=>`<li><span><b>${esc(l.replace(/ \(.*/,''))}</b><br><span class="${S.words[k]?'':'mute '}small" style="white-space:pre-line">${S.words[k]?esc(S.words[k]):WORDBASE[k]?esc(WORDBASE[k]):'Blank, so it’s not on the website'}</span></span></li>`).join('')}<li><span><b>ABN</b><br><span class="${S.settings.abn?'':'mute '}small">${S.settings.abn?esc(S.settings.abn):'Blank, so it’s not on the website. Add it in Settings.'}</span></span></li></ul></div>
   <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th aria-label="Actions"></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
+}
+/* other wording and photos: config document site, {t:{spot:words},p:{spot:{id,alt,before}},off:[sections]}. The spots are found in the pages themselves (data-t and data-p), so this list never falls behind. */
+const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
+const PAGENOTE={care:'The safety advice stays as it is, so it can’t be changed by accident.',returns:'The policy itself is fixed, because it covers your customers’ legal rights. Ask Claude if you want it changed.',info:'The shipping, returns and Rewards parts are fixed, because they follow your settings.',cart:'The rest of this page is fixed so checkout always works.','scent-finder':'The questions and fragrances are in Sales and banners.'};
+const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['care','care','Candle care photo']];
+const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg'};
+const picUrl=k=>S.site.p?.[k]?.id?SITE.photoUrl(S.site.p[k].id):'../assets/img/'+PICFILE[k];
+function pagesCard(){
+  if(!SITE)return'';const t=S.site.t||{};
+  return`<div class="card" style="margin-bottom:16px"><h2>Pages</h2><ul class="list">${PAGES.map(([p,n])=>`<li><span><b>${n}</b></span><button class="sm" data-a="editPage" data-id="${p}" aria-label="Edit ${n.toLowerCase()}">Edit</button></li>`).join('')}</ul>${Object.keys(t).length?`<p class="mute small">${Object.keys(t).length} piece${Object.keys(t).length===1?'':'s'} of wording changed from the original.</p>`:''}</div>
+  <div class="card" style="margin-bottom:16px"><h2>Photos</h2><p class="mute" style="margin-top:0">Product photos are in Website products.</p><div class="picgrid">${PICS.map(([k,,n])=>`<button type="button" class="picbtn" data-a="editPic" data-id="${k}"><img src="${esc(picUrl(k))}" alt="" loading="lazy"><span>${n}${S.site.p?.[k]?.id?' <span class="tag on">Yours</span>':''}</span></button>`).join('')}</div></div>`;
+}
+/* a real copy of a shop page with the changes on it, in a frame that can't run anything */
+const pageText={};
+async function shopPage(p){const h=pageText[p]||(pageText[p]=await fetch('../'+p+'.html').then(r=>{if(!r.ok)throw 0;return r.text()}));return new DOMParser().parseFromString(h,'text/html')}
+let prevWide=false,prevNo=0;
+const PREVBAR='<div class="sect">Preview</div><div class="tools" style="justify-content:flex-start;margin-bottom:10px" role="group" aria-label="Preview size"><button type="button" class="sm" data-pw="0">Phone</button><button type="button" class="sm" data-pw="1">Computer</button></div><div id="pv" class="pv"></div>';
+async function drawPreview(page,change,focus){
+  const box=$('#pv');if(!box||!SITE)return;const mine=++prevNo,w=prevWide?1280:390,old=box.querySelector('iframe[data-on]'),top=old?.dataset.focus===focus&&old.dataset.w==w?old.contentWindow?.scrollY:null;
+  document.querySelectorAll('[data-pw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pw==='1'===prevWide));
+  let doc;try{doc=await shopPage(page)}catch{box.innerHTML='<p class="mute small">The preview couldn’t load. You can still save.</p>';return}if(mine!==prevNo||!box.isConnected)return;
+  doc.querySelectorAll('script,link[rel=preload],link[rel=canonical]').forEach(e=>e.remove());doc.head.prepend(Object.assign(doc.createElement('base'),{href:new URL('../',location).href}));
+  for(const k of ['heading','intro','story'])if(S.words[k])doc.querySelectorAll(`[data-word=${k}]`).forEach(e=>{e.textContent=S.words[k];e.hidden=false});if(S.words.strip)doc.querySelector('.bar').textContent=S.words.strip;
+  SITE.applySite(doc,S.site);change(doc);doc.querySelectorAll('[data-need]').forEach(e=>{if(focus&&(e.matches(focus)||e.querySelector(focus)))e.hidden=false});
+  const f=document.createElement('iframe'),k=Math.min(1,box.clientWidth/w);f.title='Preview of the website';f.tabIndex=-1;f.sandbox='allow-same-origin';f.dataset.focus=focus||'';f.dataset.w=w;
+  f.style.cssText=`width:${w}px;height:${Math.round(460/k)}px;transform:scale(${k})`;f.onload=()=>{const d=f.contentDocument,e=focus&&d.querySelector(focus);if(top!==null&&top!==undefined)f.contentWindow.scrollTo({top,behavior:'instant'});else if(e)f.contentWindow.scrollTo({top:Math.max(0,e.getBoundingClientRect().top-110),behavior:'instant'});if(mine===prevNo){box.querySelectorAll('iframe').forEach(x=>{if(x!==f)x.remove()});f.style.visibility='';f.dataset.on=1}};
+  f.style.visibility='hidden';f.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML;box.append(f);
+}
+function onPreview(draw){let t;$('#mform').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(draw,350)});$('#mform').addEventListener('change',()=>{clearTimeout(t);t=setTimeout(draw,50)});
+  document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{prevWide=b.dataset.pw==='1';draw()});draw()}
+const spotName=e=>e.dataset.l||{H1:'Page heading',H2:'Heading',H3:'Heading',UL:'List (one point on each line)',SUMMARY:'Question',FIGCAPTION:'Words under the photo'}[e.tagName]||(/-a\d+$/.test(e.dataset.t)?'Answer':'Text');
+async function pageForm(p){
+  if(!db||!S.ready||!SITE){toast('Still loading, try again in a moment');return}
+  let doc;try{doc=await shopPage(p)}catch{toast('That page couldn’t be opened. Check your connection and try again.');return}
+  const spots=[...doc.querySelectorAll('[data-t]')].filter(e=>p==='index'||!e.closest('footer')),t=S.site.t||{},name=PAGES.find(x=>x[0]===p)[1],was=Object.fromEntries(spots.map(e=>[e.dataset.t,SITE.textOf(e)]));
+  openModal(name,`${PAGENOTE[p]?`<p class="note" style="margin-top:0">${PAGENOTE[p]}</p>`:''}${p==='index'?'<p class="mute small">The top heading and introduction are under “Main words and contact details”.</p>':''}<div class="fgrid">${spots.map(e=>{const k=e.dataset.t,v=t[k]||was[k];return`<label class="full">${k==='foot-line'?'Line under the logo at the bottom of every page':spotName(e)}<textarea class="pg_t" data-k="${k}" maxlength="1500" rows="${Math.min(6,Math.max(1,v.split('\n').length,Math.ceil(v.length/45)))}">${esc(v)}</textarea></label><button type="button" class="sm ghost full pg_o" data-k="${k}" style="justify-self:start"${v===was[k]?' hidden':''}>Put the original back</button>`}).join('')}</div>${PREVBAR}`,async()=>{
+    const n={...t,...grab()};for(const k of Object.keys(was))if(!n[k]||n[k]===was[k])delete n[k];await saveSite({t:n})});
+  const grab=()=>Object.fromEntries([...document.querySelectorAll('.pg_t')].map(e=>[e.dataset.k,e.value.replace(/\r/g,'').trim()]));let at='';
+  const draw=()=>drawPreview(p,d=>SITE.applySite(d,{...S.site,t:{...was,...Object.fromEntries(Object.entries(grab()).filter(([k,v])=>v&&v!==was[k]))}}),at);
+  $('#mform').addEventListener('input',e=>{const k=e.target.dataset?.k;if(k)$(`.pg_o[data-k="${k}"]`).hidden=e.target.value.trim()===was[k]});
+  $('#mform').addEventListener('focusin',e=>{const k=e.target.matches('.pg_t')&&e.target.dataset.k;if(k&&at!==`[data-t="${k}"]`){at=`[data-t="${k}"]`;draw()}});
+  document.querySelectorAll('.pg_o').forEach(b=>b.onclick=()=>{$(`.pg_t[data-k="${b.dataset.k}"]`).value=was[b.dataset.k];b.hidden=true;draw()});
+  onPreview(draw);
+}
+/* choose a photo: shows it, and hands back its data when saving */
+const picField=(src,own)=>`<div class="wphoto"><img id="pf_i" src="${esc(src)}" alt="Current photo"${src?'':' hidden'}><div><label>Choose a photo<input type="file" id="pf_f" accept="image/*"></label>${own?`<button type="button" class="sm ghost" id="pf_o" style="margin-top:8px">${own}</button>`:''}</div></div>`;
+function picPick(orig,changed){
+  const st={pic:null,reset:false};
+  $('#pf_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st.pic=await shrinkPhoto(f);st.reset=false;$('#pf_i').src=st.pic;$('#pf_i').hidden=false;changed()}catch{st.pic=null;e.target.value='';toast('That photo couldn’t be opened. Try a JPG or PNG.')}};
+  if($('#pf_o'))$('#pf_o').onclick=()=>{st.pic=null;st.reset=true;$('#pf_f').value='';if(orig)$('#pf_i').src=orig;$('#pf_i').hidden=!orig;changed()};
+  return st;
+}
+async function picForm(k){
+  if(!db||!S.ready||!SITE){toast('Still loading, try again in a moment');return}
+  const [,page,name]=PICS.find(x=>x[0]===k),now=S.site.p?.[k]||{},orig='../assets/img/'+PICFILE[k];
+  openModal(name,`${picField(picUrl(k),now.id?'Use the original photo':'')}<label class="field" style="margin-top:14px">What’s in the photo? (read out to shoppers who can’t see it)<input id="pf_a" maxlength="160" value="${esc(now.alt||'')}" placeholder="Such as: Black Monaco candle on a wooden shelf"></label>${PREVBAR}`,async()=>{
+    const p={...S.site.p},alt=$('#pf_a').value.trim();
+    if(st.pic){if(!alt){toast('Describe the photo in a few words');return false}const id=uid();await save('photos',{id,jpg:st.pic.split(',')[1]});p[k]={id,alt,before:now.id||''}}else if(st.reset)delete p[k];else if(now.id)p[k]={...now,alt};else return;
+    await saveSite({p});for(const old of [now.before,st.reset&&!st.pic?now.id:''])if(old)remove('photos',old).catch(()=>{})});
+  const draw=()=>drawPreview(page,d=>SITE.applySite(d,{p:st.pic?{[k]:{id:1}}:{}},()=>st.pic)||(st.reset&&d.querySelectorAll(`[data-p="${k}"]`).forEach(e=>e.src='assets/img/'+PICFILE[k])),`[data-p="${k}"]`);
+  const st=picPick(orig,draw);onPreview(draw);
 }
 function wordsForm(){
   if(!db||!S.ready){toast('Still loading, try again in a moment');return}
   openModal('Edit website wording',fields(WORDSPEC,{...WORDBASE,...Object.fromEntries(Object.entries(S.words).filter(([,v])=>v))}),async()=>{
     const n=read(WORDSPEC);if(n.email&&!/^\S+@\S+\.\S+$/.test(n.email)){toast('Check the email address');return false}
     n.instagram=n.instagram.replace(/^.*instagram\.com\//i,'').replace(/^@/,'').replace(/[/?].*$/,'');if(n.instagram&&!/^[\w.]{1,30}$/.test(n.instagram)){toast('Check the Instagram name');return false}
+    n.facebook=n.facebook.replace(/^.*facebook\.com\//i,'').replace(/^@|\/$/g,'');if(n.facebook&&!/^([\w.-]{1,80}|profile\.php\?id=\d{1,20})$/.test(n.facebook)){toast('Check the Facebook page name');return false}
+    n.tiktok=n.tiktok.replace(/^.*tiktok\.com\//i,'').replace(/^@/,'').replace(/[/?].*$/,'');if(n.tiktok&&!/^[\w.]{1,30}$/.test(n.tiktok)){toast('Check the TikTok name');return false}
+    if(n.phone&&!/^[\d+() ]{8,20}$/.test(n.phone)){toast('Check the phone number');return false}
     for(const k in WORDBASE)if(n[k]===WORDBASE[k])n[k]='';// same as the website's own words, so nothing to change
     try{await db.doc('config/words').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved. The website updates within a minute or two.')});
   for(const [k,m] of Object.entries(WORDMAX))$('#f_'+k).maxLength=m;
@@ -1536,9 +1605,10 @@ async function cartEmailTest(){
     const r=await fetch('/.netlify/functions/hq-cart-test',{method:'POST',headers:{Authorization:'Bearer '+(session?.access_token||'')}}),j=await r.json().catch(()=>({}));
     toast(r.ok?'Test sent to '+j.to:j.error||'Couldn’t send the test')}catch(e){toast('Couldn’t send the test')}
 }
-async function switchShop(col,id){const x=S[col].find(i=>i.id===id);if(!x)return;
+async function switchShop(col,id){const x=(col==='banners'?allBanners():S[col]).find(i=>i.id===id);if(!x)return;
+  if(col==='banners'&&!x.on){const bad=banProblem(x);if(bad){toast(bad);return}}
   if(!x.on&&DEALS.statusOf({...x,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
-  try{await save(col,{...x,on:!x.on});toast(x.on?'Turned off':'Turned on')}catch(e){}}
+  try{await save(col,{...x,on:!x.on,...(col==='banners'&&!x.on?{created:Date.now()}:{})});toast(x.on?'Turned off':'Turned on')}catch(e){}}
 const WHEN=[['start','Starts (blank = straight away)','date'],['end','Last day (blank = until you turn it off)','date'],['on','Turned on','check',0,1]];
 const badDates=n=>{if(n.start&&n.end&&n.end<n.start){toast('The last day is before the start date');return true}return false};
 function dealForm(id){
@@ -1610,23 +1680,50 @@ function setForm(id){
     e.innerHTML=`Normally ${money(m.normal)}. ${m.save>0?`Shoppers save <b>${money(m.save)}</b>.`:'<b>No saving at this price.</b>'}<br>${m.keep===null?'HQ can’t work out what you keep until every item has a cost to make in Products.':m.keep<0?`<b>You’d lose about ${money(-m.keep)}</b> on each one, because they cost about ${money(m.cost)} to make.`:`You keep about <b>${money(m.keep)}</b>. Making them costs about ${money(m.cost)}.`}${m.keep===null?'':free?'<br>Your free postage offer covers this bundle, so postage comes out of that too.':' Postage, packing and the Stripe fee are paid by the shopper on top.'}`};
   $('#mform').addEventListener('input',note);$('#mform').addEventListener('change',note);note();
 }
-function dealBanner(id){const d=allSets().find(x=>x.id===id)||S.deals.find(x=>x.id===id);if(d.set){const m=setSums(d);return{title:`${d.name}: ${DEALS.setText(d,SHOP)} for ${DEALS.dollars(d.price)}`,text:m.save>0?'Save '+DEALS.dollars(m.save)+' when you buy them together.':'',button:'Choose fragrances',link:'index.html#bundles',img:SHOP.find(t=>setDoc(d).types.includes(t.id)&&t.id==='rose-gold')?.img||SHOP.find(t=>setDoc(d).types.includes(t.id))?.img||'',start:d.start||'',end:d.end||''}}
+function dealBanner(id){const d=allSets().find(x=>x.id===id)||S.deals.find(x=>x.id===id);if(d.set){const m=setSums(d);return{title:`${d.name}: ${DEALS.setText(d,SHOP)} for ${DEALS.dollars(d.price)}`,text:m.save>0?'Save '+DEALS.dollars(m.save)+' when you buy them together.':'',button:'Choose fragrances',link:'index.html#b-'+d.id,img:SHOP.find(t=>setDoc(d).types.includes(t.id)&&t.id==='rose-gold')?.img||SHOP.find(t=>setDoc(d).types.includes(t.id))?.img||'',start:d.start||'',end:d.end||''}}
   const names=d.types.map(typeName);
   const what=names.length>3?'selected candles and diffusers':names.join(d.mix?' or ':' and ');
   return{title:d.qty===1?`Sale: ${what} now ${DEALS.dollars(d.price)}`:`Any ${d.qty} for ${DEALS.dollars(d.price)}: ${what}`,button:'Shop the deal',link:d.types.length===1?'product.html?type='+d.types[0]:'index.html#shop',img:SHOP.find(t=>t.id===d.types[0])?.img||'',start:d.start||'',end:d.end||''}}
+/* ready-made banners: like the bundles, they're only saved once they're changed or switched on. Dates are always the next ones coming up */
+function banStarters(){
+  const now=today(),iso=d=>d.toISOString().slice(0,10),nth=(y,m,n)=>{const d=new Date(Date.UTC(y,m,1));d.setUTCDate(1+(7-d.getUTCDay())%7+7*(n-1));return d},back=(d,n)=>iso(new Date(d-n*864e5)),next=f=>{const y=+now.slice(0,4);return f(y).end>=now?f(y):f(y+1)};
+  const mum=next(y=>({start:back(nth(y,4,2),21),end:back(nth(y,4,2),0)})),dad=next(y=>({start:back(nth(y,8,1),21),end:back(nth(y,8,1),0)})),xmas=next(y=>({start:y+'-11-15',end:y+'-12-24'})),val=next(y=>({start:y+'-01-28',end:y+'-02-14'}));
+  return[['ban-val','Made for someone you love','Hand-poured candles and diffusers, gift boxed for Valentine’s Day.','Find a gift','index.html#shop','rose','rose-gold-1.jpg',val],
+    ['ban-mum','Spoil Mum this Mother’s Day','Hand-poured candles and diffusers, boxed and ready to give.','Shop gifts','index.html#shop','rose','rose-gold-1.jpg',mum],
+    ['ban-dad','A candle for Dad','Matte black jars and tins, boxed for Father’s Day.','Shop gifts','index.html#shop','black','jar-textured.jpg',dad],
+    ['ban-xmas','Christmas gifts, poured by hand','Candles and diffusers in seven fragrances, all gift boxed.','Shop gifts','index.html#shop','green','rose-gold-1.jpg',xmas],
+    ['ban-post','Free postage is on',S.freePost?.over!=null?DEALS.freePostText(S.freePost)+'.':'Regular postage is on us for a short time.','Shop now','index.html#shop','cream','tin-large.jpg'],
+    ['ban-scent','A new scent has landed','Be one of the first to try it.','See our fragrances','index.html#fragrances','green','diffuser.jpg'],
+    ['ban-market','Come and see us at the market','Smell every fragrance in person.','See dates','index.html#markets','cream',''],
+    ['ban-bundle','Bundle up and save','Pick your fragrances and the saving comes off in your cart.','See bundles','index.html#bundles','light','rose-gold-1.jpg']]
+    .map(([id,title,text,button,link,tone,img,when])=>({id,place:'home',title,text,button,link,tone,img,look:'side',on:false,start:'',end:'',...when,created:0}));
+}
+const allBanners=()=>[...banStarters().filter(b=>!S.banners.some(x=>x.id===b.id)),...S.banners.filter(b=>!b.gone)];
+/* a banner that promises something the website isn't doing */
+function banProblem(b){
+  if(/free (regular )?post/i.test(b.title+' '+(b.text||''))&&!(S.freePost&&['live','soon'].includes(DEALS.statusOf(S.freePost))))return'Your free postage offer is off. Turn it on further up this page first, so the banner is true.';
+  if(b.link==='index.html#markets'&&!S.markets.some(m=>m.date>=today()))return'Add the market in Wording and photos first, so shoppers can see where and when.';
+  if(b.link?.startsWith('index.html#b')&&!allSets().some(d=>DEALS.statusOf(d)==='live'&&(b.link==='index.html#bundles'||b.link==='index.html#b-'+d.id)))return'That bundle is off. Turn it on first, so the button goes somewhere.';
+  return'';
+}
 function bannerForm(id,preset){
-  if(!SHOP||!DEALS){toast('Still loading, try again in a moment');return}
-  const old=id?S.banners.find(b=>b.id===id):null;
-  const b=old?{...old}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',on:true,start:'',end:'',created:Date.now(),...preset};
-  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line (big banner only)','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['img','Photo (big banner only)','select',[['','No photo'],...SHOP.map(t=>[t.img,t.name])]]];
-  openModal(old?'Edit banner':'Add banner',fields(spec,b)+'<div class="sect">Preview</div><div id="b_prev"></div><div class="sect">When</div>'+fields(WHEN,b),
-  async()=>{const n={...b,...read(spec),...read(WHEN)};if(!n.title){toast('Type a heading');return false}if(badDates(n))return false;await save('banners',n);toast('Banner saved')},
-  {del:old?()=>confirmBox('Delete this banner?',async()=>{await remove('banners',old.id);toast('Banner deleted')}):null});
+  if(!SHOP||!DEALS||!SITE||!S.ready){toast('Still loading, try again in a moment');return}
+  const old=id?allBanners().find(b=>b.id===id):null,starter=/^ban-/.test(id||'');
+  const b=old?{...old}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',photo:'',tone:'',look:'side',on:true,start:'',end:'',created:Date.now(),...preset};b.tone=b.tone||(b.place==='home'?'light':'black');
+  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['tone','Colour','select',Object.entries(SITE.TONES)],['img','Photo','select',[['','No photo'],...SHOP.map(t=>[t.img,t.name]),['own','My own photo']]],['look','Photo goes','select',[['side','Beside the words'],['over','Behind the words']]]];
+  b.img=b.photo?'own':b.img;
+  openModal(old?'Edit banner':'Add banner',fields(spec,b)+`<div id="b_own" style="margin-top:12px">${picField(b.photo?SITE.photoUrl(b.photo):'','')}</div><p class="note" id="b_warn" hidden></p>${PREVBAR}<div class="sect">When</div>`+fields(WHEN,b),
+  async()=>{const n={...b,...read(spec),...read(WHEN)},own=n.place==='home'&&n.img==='own';if(!n.title){toast('Type a heading');return false}if(badDates(n))return false;
+    if(own&&!st.pic&&!b.photo){toast('Choose your photo, or pick another option');return false}
+    const bad=n.on&&banProblem(n);if(bad){toast(bad);return false}
+    n.photo=own?b.photo||'':'';if(own&&st.pic){n.photo=uid();await save('photos',{id:n.photo,jpg:st.pic.split(',')[1]})}if(n.img==='own')n.img='';if(!n.img&&!n.photo)n.look='side';n.created=n.created||Date.now();
+    if(n.photo!==(b.photo||''))n.before=b.photo||'';await save('banners',n);if(n.photo!==(b.photo||'')&&b.before)remove('photos',b.before).catch(()=>{});toast('Banner saved')},
+  {del:old?()=>confirmBox('Delete this banner?',async()=>{for(const x of [b.photo,b.before])if(x)remove('photos',x).catch(()=>{});await(starter?save('banners',{id,gone:true}):remove('banners',old.id));toast('Banner deleted')}):null});
   $('#f_title').maxLength=120;$('#f_text').maxLength=300;$('#f_button').maxLength=40;
-  const show=()=>{const n=read(spec),btn=n.link?esc(n.button||'Shop now'):'',home=n.place==='home';
-    ['text','img'].forEach(k=>$('#f_'+k).closest('label').style.display=home?'':'none');
-    $('#b_prev').innerHTML=home?`<div class="bprev"><div><b>${esc(n.title||'Your heading')}</b>${n.text?`<p>${esc(n.text)}</p>`:''}${btn?`<span>${btn}</span>`:''}</div>${n.img?`<img src="../assets/img/${esc(n.img)}" alt="">`:''}</div>`:`<div class="bstrip">${esc(n.title||'Your heading')}${btn?` <u>${btn}</u>`:''}</div>`};
-  $('#mform').addEventListener('input',show);show();
+  const show=()=>{const n=read(spec),home=n.place==='home',src=n.img==='own'?st.pic||(b.photo?SITE.photoUrl(b.photo):''):n.img?'assets/img/'+n.img:'',bad=banProblem(n);
+    ['text','img','look'].forEach(k=>$('#f_'+k).closest('label').style.display=home&&(k!=='look'||n.img)?'':'none');$('#b_own').style.display=home&&n.img==='own'?'':'none';$('#b_warn').textContent=bad;$('#b_warn').hidden=!bad;
+    const x={...n,title:n.title||'Your heading'};drawPreview('index',d=>home?SITE.homeBanner(d.getElementById('homebanner'),x,src):SITE.stripBanner(d.querySelector('.bar'),x),home?'#homebanner':'.bar')};
+  const st=picPick('',show);onPreview(show);
 }
 
 /* ---------- supplier invoices ---------- */
@@ -1769,10 +1866,10 @@ function postageForm(){
   const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(mOn&&tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
 }
-const CONFS=['words','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
+const CONFS=['words','site','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -1905,6 +2002,7 @@ function startData(){
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
   fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
+  db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};refresh()},()=>{});
   db.doc('config/words').onSnapshot(s=>{S.words=s.exists?s.data():{};refresh()},()=>{});
   db.collection('waiting').onSnapshot(s=>{S.waiting=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
   db.doc('config/cartEmail').onSnapshot(s=>{S.cartEmail=s.exists?s.data():null;refresh()},()=>{});
