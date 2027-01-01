@@ -6,19 +6,20 @@ export const SETTINGS = {
   cardFixed: 0.30,          // ...plus this. Both are built into the postage price, so the shop gets its costs back
   packagingGrams: 150,      // box, tape and bubble wrap added to the parcel weight
   // Australia Post boxes, smallest first. The shop picks the smallest box the whole
-  // order fits in. Sizes are inside measurements in cm; cost is what you pay per box.
-  // regular/express are Australia Post's flat-rate postage for that size (up to 5 kg).
+  // order fits in. Sizes are inside measurements in cm; cost is what you pay per box for Parcel Post.
+  // regular is the flat-rate postage for that size (up to 5 kg). Express orders go in Australia Post's prepaid Express Post
+  // boxes, which are the same sizes: express is the price of one with its postage included.
   // Australia Post usually changes these prices each July: update them here.
   boxes: [
-    { name: 'Small',        length: 22,   width: 16,   height: 7,    cost: 2.55, regular: 11.70, express: 15.20 },
-    { name: 'Medium',       length: 24,   width: 19,   height: 12,   cost: 2.95, regular: 16.00, express: 20.00 },
-    { name: 'Large',        length: 39,   width: 28,   height: 14,   cost: 3.70, regular: 20.25, express: 24.75 },
+    { name: 'Small',        length: 22,   width: 16,   height: 7,    cost: 2.55, regular: 11.70, express: 17.15 },
+    { name: 'Medium',       length: 24,   width: 19,   height: 12,   cost: 2.95, regular: 16.00, express: 22.15 },
+    { name: 'Large',        length: 39,   width: 28,   height: 14,   cost: 3.70, regular: 20.25, express: 27.40 },
     // fullest: the most this box is trusted to hold in cubic cm, bubble wrap included. An estimate, not yet
     // tested: it stops at 2 Diffusers + 2 Black Monaco (14,012).
-    { name: 'Extra Large',  length: 44,   width: 27.7, height: 16.8, cost: 4.20, regular: 24.45, express: 32.95, fullest: 14100 }
+    { name: 'Extra Large',  length: 44,   width: 27.7, height: 16.8, cost: 4.20, regular: 24.45, express: 35.90, fullest: 14100 }
   ],
   // Australia Post's Extra Small flat rate padded mailer (28 x 21.5 cm, 35c each in a 10 pack), used only for an order that is
-  // exactly one of these. These prices include both the mailer and the postage ($10.20, or $13.20 Express).
+  // exactly one of these. These prices include both the mailer and the postage.
   // Express orders go in Australia Post's Express Post padded mailer instead (Tara's choice). Tara has checked
   // that they fit without bubble wrap; with it is untested. use: which are switched on. To put one back in a box, untick it in HQ > Settings > Postage costs.
   mailer: { name: 'Extra Small padded mailer', expressName: 'Extra Small Express Post padded mailer', cost: 0, regular: 10.55, express: 13.55,

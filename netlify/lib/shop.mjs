@@ -44,7 +44,7 @@ export function roomFor(cart) {
 }
 
 // What to pack in which box, for the packing screen
-export const packingNote = cart => cart.plans.length ? describe(cheapest(cart.plans, 'regular').parcels) : '';
+export const packingNote = (cart, service = 'regular') => cart.plans.length ? describe(cheapest(cart.plans, service).parcels, service) : '';
 
 // The first line that can't be filled from stock, as a message for the shopper. Empty if everything's there.
 export function shortage(lines, live = {}) {

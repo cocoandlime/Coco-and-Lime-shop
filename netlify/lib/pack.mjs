@@ -65,7 +65,7 @@ function share(units, big, next, biggest, boxes) {
 
 const sum = (list, k) => list.reduce((a, x) => a + x[k], 0);
 const cents = n => Math.round(n * 100) / 100;
-export const describe = (parcels, service) => parcels.map(p => (p.use ? service === 'express' ? p.expressName : p.name : p.name + ' box') + ': ' + contents(p.units)).join('; ');
+export const describe = (parcels, service) => parcels.map(p => (p.use ? service === 'express' ? p.expressName : p.name : p.name + (service === 'express' ? ' Express Post box' : ' box')) + ': ' + contents(p.units)).join('; ');
 
 // The sensible ways to post an order: [{parcels, regular, express}], where the prices include the boxes
 // and bubble wrap. Empty if something is too big, or there are too many items.
@@ -76,8 +76,8 @@ export function postingPlans(lines, rates = SETTINGS) {
   const plans = [], had = new Set();
   const add = parcels => {
     const key = describe(parcels); if (had.has(key)) return; had.add(key);
-    const extra = sum(parcels, 'cost') + rates.bubbleWrap * parcels.length;
-    plans.push({ parcels, regular: cents(sum(parcels, 'regular') + extra), express: cents(sum(parcels, 'express') + extra) });
+    const wrap = rates.bubbleWrap * parcels.length;   // the Express prices already include the box
+    plans.push({ parcels, regular: cents(sum(parcels, 'regular') + sum(parcels, 'cost') + wrap), express: cents(sum(parcels, 'express') + wrap) });
   };
   // An order that is exactly what a padded mailer holds always goes in one
   const exactly = items => { const left = { ...items }; return units.length === sum(Object.values(items).map(q => ({ q })), 'q') && units.every(u => left[u.name]-- > 0); };
