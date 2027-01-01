@@ -1054,7 +1054,7 @@ function boxFor(o){
   if(!CAT||!u.length||u.some(x=>!CAT.products[x.id]))return'Choose a box yourself: some items aren’t website products';
   if(!(key in PK.box)){PK.box[key]='Working out the box…';
     fetch('/.netlify/functions/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:u.map(({id,qty})=>({id,qty}))})}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{PK.box[key]=d.packing||'Too big to work out. Choose the boxes yourself.';if(view==='packing')refresh()}).catch(()=>{delete PK.box[key]})}
-  return PK.box[key];
+  return /express/i.test(o.service||'')?PK.box[key].replace('Small padded mailer','Small Express Post padded mailer'):PK.box[key];
 }
 const toPack=()=>S.orders.filter(o=>['New','Paid','Packed'].includes(o.status)&&o.channel!=='Market').sort((a,b)=>(a.date+String(a.no).padStart(6,'0')).localeCompare(b.date+String(b.no).padStart(6,'0')));
 function packingView(){

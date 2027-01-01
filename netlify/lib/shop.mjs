@@ -67,6 +67,6 @@ export function quote(postcode, cart) {
   if (!cart.plans.length) throw new Error('This order is too big to price here. Please contact us for a delivery quote.');
   return [['AUS_PARCEL_REGULAR', 'regular'], ['AUS_PARCEL_EXPRESS', 'express']].map(([code, service]) => {
     const p = cheapest(cart.plans, service), n = p.parcels.length;
-    return { code, name: SETTINGS.services[code] + (n > 1 ? ` (${n} parcels)` : ''), price: withFee(p[service], cart.subtotal, cart.rates), packing: describe(p.parcels) };
+    return { code, name: SETTINGS.services[code] + (n > 1 ? ` (${n} parcels)` : ''), price: withFee(p[service], cart.subtotal, cart.rates), packing: describe(p.parcels, service) };
   });
 }

@@ -65,7 +65,7 @@ function share(units, big, next, biggest, boxes) {
 
 const sum = (list, k) => list.reduce((a, x) => a + x[k], 0);
 const cents = n => Math.round(n * 100) / 100;
-export const describe = parcels => parcels.map(p => p.name + (p.use ? '' : ' box') + ': ' + contents(p.units)).join('; ');
+export const describe = (parcels, service) => parcels.map(p => (p.use ? service === 'express' ? p.expressName : p.name : p.name + ' box') + ': ' + contents(p.units)).join('; ');
 
 // The sensible ways to post an order: [{parcels, regular, express}], where the prices include the boxes
 // and bubble wrap. Empty if something is too big, or there are too many items.
