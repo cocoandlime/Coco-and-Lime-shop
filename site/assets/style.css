@@ -61,7 +61,7 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 @media(max-width:640px){.nudge li{grid-template-columns:64px minmax(0,1fr) auto}.nudge select{order:1;grid-column:1/-1}}
 .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:22px 0 24px}
 .answers button{min-height:76px;padding:16px 22px;border:1px solid #cfcfcf;border-radius:18px;background:#fff;font-size:17px;font-weight:500;text-align:left;cursor:pointer}
-.answers button:hover,.answers button[aria-pressed=true]{background:#000;border-color:#000;color:#fff}
+.answers button[aria-pressed=true]{background:#000;border-color:#000;color:#fff}@media(hover:hover){.answers button:hover{border-color:#000;background:#f4f4f4}.answers button[aria-pressed=true]:hover{background:#000}}
 .picks{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 .carehero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px;align-items:center;padding-top:56px;padding-bottom:56px}
 .carehero img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:22px}
