@@ -67,6 +67,13 @@ const CL = (() => {
     b.onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
     box.append(v, b); v.play().catch(() => {});
   }
+  // Leaves sway a little, and photos further down the page fade in as they come into view
+  function move() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver || document.documentElement.classList.contains('move')) return;
+    document.documentElement.classList.add('move');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); setTimeout(() => e.target.classList.remove('rise', 'in'), 900); } }), { rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('main .card, main figure, .bundle, main section img:not(.card img, figure img, .bundle img, .herologo)').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('rise'); io.observe(e); } });
+  }
   // A link from a Rewards email (?code=THANKS-ABC123) keeps the code ready for the cart
   function keepCode() {
     const c = (new URLSearchParams(location.search).get('code') || '').toUpperCase(); if (!/^[A-Z]+-[A-Z0-9]{6}$/.test(c)) return;
@@ -83,6 +90,8 @@ const CL = (() => {
     if (p.site && JSON.stringify(p.site) !== last) { look.applySite(document, p.site); try { localStorage.setItem(SITE, JSON.stringify(p.site)); } catch {} }
     showWords(p);
     if (p.video) showVideo();
+    if (p.move) move();
+    document.querySelectorAll('[data-giftbox]').forEach(e => e.hidden = !p.giftbox);
     if ('finder' in p) { noFinder(!p.finder); try { p.finder ? localStorage.removeItem(FINDER) : localStorage.setItem(FINDER, '1'); } catch {} }
     document.querySelectorAll('[data-freepost]').forEach(e => { e.textContent = p.freePost ? p.freePost.text + '. ' : ''; e.hidden = !p.freePost; });
     document.querySelectorAll('[data-pickup]').forEach(e => e.hidden = !p.pickup);   // wording about local pickup

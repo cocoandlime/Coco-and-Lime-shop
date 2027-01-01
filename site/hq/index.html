@@ -208,7 +208,7 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},site:{},range:null,emails:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,movement:true,giftbox:false,words:{},site:{},range:null,emails:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos'];// deals, banners and shop (prices and photos) are what the website shows
 const MENU=[['Every day',[['overview','Overview'],['todo','To do'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
@@ -392,7 +392,8 @@ const STARTERS=[
   ['no','st-big','Bigger boxes of your own','Big orders go in several Australia Post boxes.']
 ].map(([list,id,title,note,go,due])=>({list,id,title,note,go,due}));
 const BUILT=[
-  ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Set bundles|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
+  ['HQ: changing the website yourself','Add, hide, rename and reorder products|Add and hide fragrances|Words on every page, with a preview|Photos around the site|Hide parts of the home page|Words in automatic emails|Facebook, TikTok and phone details|Gentle movement, with a switch'],
+  ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Set bundles|Build your own gift box|Banners with your own photos and colours|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
   ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup'],
   ['HQ: running the website','Sales and banners|Website products|Your own coupon codes|Edit website wording|Show or hide switches'],
   ['HQ: making and selling','Market day|Pour planner|Batch approval and history|Old and faulty stock|Packing screen'],
@@ -1405,7 +1406,7 @@ let SHOP=null,DEALS=null,SITE=null,CAT=null,SCENTS=null,FINDER=null;// the websi
 Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js'),import('../assets/site.js'),import('../assets/range.js'),import('../assets/emails.js')]).then(([c,d,sc,f,look,range,mails])=>{MAILS=mails;SITE=look;RANGE=range;CATBASE=c;SCENTS=sc;FINDER=f;setRange();DEALS=d;if(['website','words','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
-const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['gift-box.html','Build a gift box'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
 const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
 function shopTag(x){
   const st=DEALS.statusOf(x);
@@ -1476,6 +1477,8 @@ const CE={on:false,hours:4,subject:'Your candles are still in your cart',message
 const SWITCHES=[['scentFinder','Scent finder',()=>S.scentFinder?.on!==false,'The four-question quiz, its menu link and the “Find my scent” button.'],
   ['coupons','Coupon code box',()=>S.couponBox,'A box in the cart for your coupon codes. Yours don’t work while it’s hidden. Once Rewards emails start, the box always shows, so shoppers can use those codes.'],
   ['video','Home page video',()=>S.video,'A short silent video that plays over the main photo on the home page.'],
+  ['movement','Gentle movement',()=>S.movement,'The leaves sway a little and photos fade in as people scroll. It stays still for anyone whose device asks for less movement.'],
+  ['giftbox','Build your own gift box',()=>S.giftbox,'A page where shoppers fill a box and watch the price change. Your deals and bundles count, so turn some on first. It only lets in what fits one Australia Post box.'],
   ['gift','Gift note',()=>S.gift,'A box for a short message, when a shopper ticks “This is a gift”. You see it on the Packing screen.'],
   ['pickup','Local pickup',()=>S.pickup,'Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
 const SECNOTE={fragrances:'The list of fragrances on the home page, and its menu link.',making:'The three photos of how your candles are made.',club:'The Rewards sign-up and everything about points. People already in it keep their points.',wholesale:'The wholesale card and its menu links.',custom:'The custom orders card and its menu links.',leaves:'The green leaves around every page.'};
@@ -1503,10 +1506,10 @@ function wordsView(){
   <div class="card"><h2>Markets</h2>${up.length?`<table class="stack"><thead><tr><th>Market</th><th>Date</th><th aria-label="Actions"></th></tr></thead><tbody>${[...show,...past.slice(0,10)].map(row).join('')}</tbody></table>`:'<p class="mute">None yet. “Find us at the markets” only shows on the home page while you have one coming up.</p>'}</div>`;
 }
 /* other wording and photos: config document site, {t:{spot:words},p:{spot:{id,alt,before}},off:[sections]}. The spots are found in the pages themselves (data-t and data-p), so this list never falls behind. */
-const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
+const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['gift-box','Gift box builder'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
 const PAGENOTE={care:'The safety advice stays as it is, so it can’t be changed by accident.',returns:'The policy itself is fixed, because it covers your customers’ legal rights. Ask Claude if you want it changed.',info:'The shipping, returns and Rewards parts are fixed, because they follow your settings.',cart:'The rest of this page is fixed so checkout always works.','scent-finder':'The questions and fragrances are in Sales and banners.'};
-const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['care','care','Candle care photo']];
-const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg'};
+const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['giftbox','index','Gift box photo'],['care','care','Candle care photo']];
+const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg',giftbox:'rose-gold-1.jpg'};
 const picUrl=k=>S.site.p?.[k]?.id?SITE.photoUrl(S.site.p[k].id):'../assets/img/'+PICFILE[k];
 function pagesCard(){
   if(!SITE)return'';const t=S.site.t||{};
@@ -1524,7 +1527,7 @@ async function drawPreview(page,change,focus){
   let doc;try{doc=await shopPage(page)}catch{box.innerHTML='<p class="mute small">The preview couldn’t load. You can still save.</p>';return}if(mine!==prevNo||!box.isConnected)return;
   doc.querySelectorAll('script,link[rel=preload],link[rel=canonical]').forEach(e=>e.remove());doc.head.prepend(Object.assign(doc.createElement('base'),{href:new URL('../',location).href}));
   for(const k of ['heading','intro','story'])if(S.words[k])doc.querySelectorAll(`[data-word=${k}]`).forEach(e=>{e.textContent=S.words[k];e.hidden=false});if(S.words.strip)doc.querySelector('.bar').textContent=S.words.strip;
-  SITE.applySite(doc,S.site);change(doc);doc.querySelectorAll('[data-need]').forEach(e=>{if(focus&&(e.matches(focus)||e.querySelector(focus)))e.hidden=false});
+  SITE.applySite(doc,S.site);change(doc);doc.querySelectorAll('[data-need],[data-giftbox],#bundles,#gift').forEach(e=>{if(focus&&(e.matches(focus)||e.querySelector(focus)))e.hidden=false});
   const f=document.createElement('iframe'),k=Math.min(1,box.clientWidth/w);f.title='Preview of the website';f.tabIndex=-1;f.sandbox='allow-same-origin';f.dataset.focus=focus||'';f.dataset.w=w;
   f.style.cssText=`width:${w}px;height:${Math.round(460/k)}px;transform:scale(${k})`;f.onload=()=>{const d=f.contentDocument,e=focus&&d.querySelector(focus);if(top!==null&&top!==undefined)f.contentWindow.scrollTo({top,behavior:'instant'});else if(e)f.contentWindow.scrollTo({top:Math.max(0,e.getBoundingClientRect().top-110),behavior:'instant'});if(mine===prevNo){box.querySelectorAll('iframe').forEach(x=>{if(x!==f)x.remove()});f.style.visibility='';f.dataset.on=1}};
   f.style.visibility='hidden';f.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML;box.append(f);
@@ -1933,10 +1936,10 @@ function postageForm(){
   const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(mOn&&tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
 }
-const CONFS=['emails','words','site','range','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
+const CONFS=['movement','giftbox','emails','words','site','range','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},movement:{on:S.movement},giftbox:{on:S.giftbox},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -2069,6 +2072,8 @@ function startData(){
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
   fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
+  db.doc('config/movement').onSnapshot(s=>{S.movement=!s.exists||s.data().on!==false;refresh()},()=>{});
+  db.doc('config/giftbox').onSnapshot(s=>{S.giftbox=s.exists&&!!s.data().on;refresh()},()=>{});
   db.doc('config/emails').onSnapshot(s=>{S.emails=s.exists?s.data():{};refresh()},()=>{});
   db.doc('config/range').onSnapshot(s=>{S.range=s.exists?s.data():null;setRange();refresh()},()=>{});
   db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};refresh()},()=>{});
