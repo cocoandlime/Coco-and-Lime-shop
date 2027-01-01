@@ -1,4 +1,4 @@
-// POST {code} -> {coupon:{id, code, kind, value, min, stack}}, or an error if it isn't live.
+// POST {code} -> {coupon:{id, code, kind, value, min, stack, reward}}, or an error if it isn't live.
 import { json } from '../lib/shop.mjs';
 import { livePromos, findCode } from '../lib/promos.mjs';
 import { timesUsed } from '../lib/stock.mjs';
@@ -12,6 +12,6 @@ export default async (req) => {
   if (!c) return json({ error: 'That code isn’t working. Check the spelling, or it may have ended.' }, 404);
   try { if (c.limit) used = await timesUsed(c.code); } catch { return json({ error: 'We couldn’t check that code just now. Please try again in a minute.' }, 503); }
   if (c.limit && used >= c.limit) return json({ error: 'That code has already been used.' }, 404);
-  const { id, code, kind, value, min, stack } = c;
-  return json({ coupon: { id, code, kind, value, min, stack } });
+  const { id, code, kind, value, min, stack, reward } = c;
+  return json({ coupon: { id, code, kind, value, min, stack, reward } });
 };

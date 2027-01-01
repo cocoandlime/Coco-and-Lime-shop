@@ -44,6 +44,8 @@ const CL = (() => {
     if (w.strip) { const bar = document.querySelector('.bar'); if (bar) bar.textContent = w.strip; }
     if (w.email) all('main a[href^="mailto:"]').forEach(a => { a.href = 'mailto:' + w.email; a.textContent = w.email; });
     if (w.instagram) all('[data-insta]').forEach(a => { a.href = 'https://www.instagram.com/' + w.instagram + '/'; a.rel = 'noopener'; if (a.dataset.insta) a.textContent = '@' + w.instagram; a.hidden = false; const box = a.closest('[data-need]'); if (box) box.hidden = false; });
+    if (p.rewards) all('[data-rw]').forEach(e => { const v = p.rewards[e.dataset.rw]; e.textContent = e.dataset.rw === 'points' ? v : '$' + (Number.isInteger(v) ? v : v.toFixed(2)); });
+    if (p.rewards) all('[data-rwmin]').forEach(e => e.hidden = !p.rewards.min);
     if (p.abn) all('[data-abn]').forEach(e => { e.textContent = ' · ABN ' + p.abn; e.hidden = false; });
     const m = document.getElementById('markets');
     if (m && (p.markets || []).length) {

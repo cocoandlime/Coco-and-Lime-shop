@@ -24,7 +24,7 @@ export function cleanBanner(id, b) {
 }
 export function cleanCoupon(id, c) {
   const x = { id, code: codeText(c.code), kind: c.kind === 'amount' ? 'amount' : 'percent', value: Math.round(+c.value * 100) / 100, min: Math.max(0, Math.round(+c.min * 100) / 100 || 0),
-    limit: Math.max(0, Math.floor(+c.limit) || 0), stack: !!c.stack, on: !!c.on, start: day(c.start), end: day(c.end) };
+    limit: Math.max(0, Math.floor(+c.limit) || 0), stack: !!c.stack, reward: !!c.reward, on: !!c.on, start: day(c.start), end: day(c.end) };
   return x.code.length >= 3 && x.value > 0 && (x.kind === 'amount' || x.value <= 90) ? x : null;
 }
 // The free postage offer, if it's live now: { over, text }
@@ -32,6 +32,8 @@ export function cleanFreePost(f) {
   const over = Math.round(Number(f.over ?? NaN) * 100) / 100;
   return over >= 0 && over <= 10000 && statusOf({ on: !!f.on, start: day(f.start), end: day(f.end) }) === 'live' ? { over, text: freePostText({ over }) } : null;
 }
+// The Rewards figures the website mentions: points needed, what the reward is worth and the least to spend to use it
+export const rewardsOf = s => Object.fromEntries([['points', s.threshold, 100], ['off', s.reward, 10], ['min', s.rewardMin, 35]].map(([k, v, was]) => [k, v !== '' && v != null && Number(v) >= 0 && Number(v) <= 100000 ? Number(v) : was]));
 // The live coupon for what a shopper typed, or null. Always null while the coupon box is hidden.
 export const findCode = (promos, typed) => promos.coupons && codeText(typed) && promos.codes.find(c => c.code === codeText(typed)) || null;
 
@@ -78,7 +80,7 @@ export function shopFrom(rows, sold = {}) {
 // finder: whether the scent finder shows. coupons: whether the cart has a coupon box.
 // video: whether the home page video plays. words, markets, abn: from HQ. gift: whether the cart takes a gift note (the "This is a gift" tick is always there). freePost: the free postage offer. postage: Tara's postage costs, never sent to the shop. notify: whether sold-out products offer an email when they're back. remind: whether the cart offers a reminder email. pickup: whether shoppers can choose local pickup. Throws if the database can't be reached.
 export async function livePromos() {
-  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], words: {}, markets: [], abn: '', gift: false, freePost: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
+  if (!configured()) return { deals: [], bar: null, home: null, remind: false, pickup: false, finder: true, coupons: false, codes: [], words: {}, markets: [], abn: '', gift: false, freePost: null, rewards: null, postage: null, video: false, notify: false, shop: { photos: {}, products: {} } };
   const [r, sold] = await Promise.all([fetch(`${URL_()}/rest/v1/docs?select=collection,id,data&collection=in.(deals,banners,coupons,markets,config,shop,products)`, { headers: secretHeaders(), signal: AbortSignal.timeout(5000) }), unimported()]);
   if (!r.ok) throw new Error('promos ' + r.status);
   const rows = await r.json();
@@ -88,5 +90,5 @@ export async function livePromos() {
   const banners = pick('banners', cleanBanner).map(b => !finder && b.link === 'scent-finder.html' ? { ...b, link: 'index.html#shop', button: '' } : b);   // never a button to a hidden page
   return { deals: pick('deals', cleanDeal).filter(d => statusOf(d) === 'live'), bar: bannerFor('bar', banners), home: bannerFor('home', banners), remind: !!(conf('cartEmail') || {}).on && canSend(), pickup: !!(conf('pickup') || {}).on, finder, coupons,
     words: cleanWords(conf('words') || {}), markets: cleanMarkets(rows.filter(x => x.collection === 'markets').map(x => x.data || {}), perthToday()), abn: cleanAbn((conf('settings') || {}).abn),
-    gift: !!(conf('gift') || {}).on, freePost: cleanFreePost(conf('freePost') || {}), postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
+    gift: !!(conf('gift') || {}).on, freePost: cleanFreePost(conf('freePost') || {}), rewards: rewardsOf(conf('settings') || {}), postage: conf('postage') || null, video: !!(conf('video') || {}).on, notify: canSend(), codes: pick('coupons', cleanCoupon).filter(c => statusOf(c) === 'live'), shop: shopFrom(rows, sold) };
 }

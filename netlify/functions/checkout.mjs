@@ -64,7 +64,7 @@ export default async (req) => {
     const offers = [];   // what came off, for HQ's order notes
     if (deal.saving > 0) {
       f.set('discounts[0][coupon]', await couponFor(deal.saving, deal.code, secret));
-      offers.push(...deal.applied.filter(a => a.label !== 'Code ' + deal.code).map(a => a.label));
+      offers.push(...deal.applied.filter(a => a.label !== 'Code ' + deal.code && a.label !== 'Reward ' + deal.code).map(a => a.label));
       if (deal.code) f.set('metadata[coupon]', deal.code);
     }
     const gift = String(body.gift || '').replace(/\s+/g, ' ').trim().slice(0, 250);

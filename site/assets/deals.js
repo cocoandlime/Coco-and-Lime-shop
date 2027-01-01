@@ -38,12 +38,13 @@ export function priceNow(s, scent, base, day) {
 
 // Work out the biggest saving for a cart. If something is on sale and in a deal, the shopper simply pays
 // whichever comes out cheaper: a deal is a set price for the group, so the two never stack. lines: [{ type, name, price, qty }], where name is
-// the product type's name. Each item counts towards one deal only. Works in cents.
+// the product type's name. Each item counts towards one deal only. Works in cents. full is what the items that
+// are neither on sale nor used in a deal come to.
 export function applyDeals(lines, deals) {
   const stock = new Map();
   for (const l of lines) {   // the same product can have two prices when only some fragrances are on sale
-    const cents = Math.round(l.price * 100), key = l.type + '@' + cents;
-    const s = stock.get(key) || { type: l.type, name: l.name, cents, qty: 0 };
+    const cents = Math.round(l.price * 100), key = l.type + '@' + cents + (l.was ? '-sale' : '');
+    const s = stock.get(key) || { type: l.type, name: l.name, cents, qty: 0, sale: !!l.was };
     s.qty += l.qty; stock.set(key, s);
   }
   const kinds = [...stock.values()].sort((a, b) => b.cents - a.cents);
@@ -64,24 +65,27 @@ export function applyDeals(lines, deals) {
     groups.push(merged);
   }
   const used = [];
-  let saving = 0;
+  let saving = 0, left = kinds.map(k => k.qty);
   for (const g of groups) {
     const best = bestOf(g, kinds.map(k => k.qty), kinds);
     saving += best.save;
     used.push(...best.picks);
+    for (const p of best.picks) for (let n = 0; n < p.times; n++) left = take(p.o, left, kinds).after;
   }
   const applied = used.map(({ o, times, save }) => ({
     id: o.d.id,
     label: (o.d.mix && o.d.types.length > 1 ? 'Mix and match' : kinds[o.pool[0]].name) + ' ' + dealLabel(o.d).replace(/^Now/, 'sale') + (times > 1 ? ' × ' + times : ''),
     saving: save / 100
   }));
-  return { saving: saving / 100, applied };
+  return { saving: saving / 100, applied, full: kinds.reduce((a, k, i) => a + (k.sale ? 0 : left[i] * k.cents), 0) / 100 };
 }
 
 // Coupon codes. A code is { id, code, kind:'percent'|'amount', value, min, stack, start, end, on }.
 // A code never adds to a sale price or a deal unless stack is on. Without it, the code only counts items at
 // full price, and the shopper gets the code or the deals, whichever saves more. With it, the code comes off
 // what's left after sales and deals.
+// A code made from a Rewards reward (reward: true) comes off full-price items that aren't in a deal, and min counts only
+// those. Sales and deals on the rest of the cart stay.
 export const codeText = v => String(v ?? '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
 export const codeLabel = c => c.kind === 'amount' ? dollars(c.value) + ' off' : +c.value + '% off';
 
@@ -92,7 +96,12 @@ export function applyAll(lines, deals, c) {
   if (!c) return deal;
   const cents = n => Math.round(n * 100), sum = ls => ls.reduce((a, l) => a + cents(l.price) * l.qty, 0);
   const all = sum(lines), got = cents(deal.saving), min = cents(+c.min || 0);
-  if (all < min) return { ...deal, note: `${c.code} works when you spend ${dollars(min / 100)} or more. You’re ${dollars((min - all) / 100)} away.` };
+  if (!c.reward && all < min) return { ...deal, note: `${c.code} works when you spend ${dollars(min / 100)} or more. You’re ${dollars((min - all) / 100)} away.` };
+  if (c.reward) {
+    const full = cents(deal.full), need = Math.max(min, 1), off = Math.max(0, Math.min(cents(c.value), full, all - got - 100));
+    if (full < need || !off) return { ...deal, note: `Your reward needs ${min ? dollars(min / 100) + ' or more of' : 'some'} full-price items. Items on sale or in a deal don’t count.${min ? ` You’re ${dollars((min - full) / 100)} away.` : ''} Your code will keep for next time.` };
+    return { saving: (got + off) / 100, applied: [...deal.applied, { id: c.id, label: 'Reward ' + c.code, saving: off / 100 }], code: c.code, note: full < all ? 'Your reward is off your full-price items.' : '' };
+  }
   const base = c.stack ? all - got : sum(lines.filter(l => !l.was)), left = all - (c.stack ? got : 0);
   if (base <= 0) return { ...deal, note: `${c.code} only works on full-price items.` };
   const off = Math.max(0, Math.min(c.kind === 'amount' ? cents(c.value) : Math.round(base * c.value / 100), base, left - 100));   // always leaves at least $1 to pay
