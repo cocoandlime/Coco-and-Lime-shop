@@ -15,11 +15,11 @@ const DAY = 864e5, MONTHS = ['January', 'February', 'March', 'April', 'May', 'Ju
 export function rewardConf(s) {
   s = s || {};
   const n = (k, was, max = 100000) => s[k] !== '' && s[k] != null && Number(s[k]) >= 0 && Number(s[k]) <= max ? Number(s[k]) : was;
-  const on = k => s[k] !== false, points = n('threshold', 100), off = n('reward', 10), friendOff = n('friendOff', 10), bdayPct = n('bdayPct', 10, 90);
-  return { ppd: n('ppd', 1), points, off, min: n('rewardMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayPct > 0, bdayPct };
+  const on = k => s[k] !== false, points = n('threshold', 100), off = n('reward', 10), friendOff = n('friendOff', 10), bdayKind = s.bdayKind === 'percent' ? 'percent' : 'amount', bdayOff = n('bdayOff', 5, bdayKind === 'percent' ? 90 : 100000);
+  return { ppd: n('ppd', 1), points, off, min: n('rewardMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayOff > 0, bdayOff, bdayKind, bdayMin: n('bdayMin', 35) };
 }
 // What the website can say. The emailed extras only count once there's a sending account.
-export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? c.bdayPct : 0 }; };
+export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? (c.bdayKind === 'percent' ? c.bdayOff + '%' : dollars(c.bdayOff)) : '', bdayMin: c.bday && m ? c.bdayMin : 0 }; };
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode = word => word + '-' + Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join('');
@@ -152,7 +152,7 @@ export async function rewardsRun(now = Date.now()) {
     if (conf.auto && Number(c.data.points) >= conf.points) await payReward(c.id, conf);
     if (conf.bday && birthMonth(c.data) === month && Number(c.data.bdayYear) !== +year && await canMail(c.data)) {
       const end = new Date(Date.UTC(+year, month, 0)).toISOString().slice(0, 10);
-      await claimDoc('codes', `birthday-${c.id}-${year}`, { code: newCode('BIRTHDAY'), for: 'birthday', who: c.id, kind: 'percent', value: conf.bdayPct, min: 0, on: true, start: today.slice(0, 8) + '01', end, created: now });
+      await claimDoc('codes', `birthday-${c.id}-${year}`, { code: newCode('BIRTHDAY'), for: 'birthday', who: c.id, kind: conf.bdayKind, value: conf.bdayOff, min: conf.bdayMin, on: true, start: today.slice(0, 8) + '01', end, created: now });
       await putDoc('customers', c.id, { ...(await getDoc('customers', c.id)), bdayYear: +year });
     }
   }
