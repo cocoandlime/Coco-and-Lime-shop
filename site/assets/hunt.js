@@ -11,7 +11,7 @@ export const ITEMS = {
 };
 // Where each page can hide something, one place for each item in turn
 const SPOTS = {
-  index: ['#shop h2', '[data-sec=making] h2', '#story h2', '[data-sec=making] h2'],
+  index: ['#shop h2', '[data-sec=making] h2', '[data-sec=making] h2', '#story h2'],   // the little candle stays away from the real one beside "Made by hand"
   care: ['[data-t=care-store-h]', '[data-t=care-every-h]', '[data-t=care-reed-h]', '[data-t=care-first-h]'],
   info: ['#care h2', '#returns h2', '#rewards h2', '#shipping h2'],
   product: ['[data-t=product-more-h]'],

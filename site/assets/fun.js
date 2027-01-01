@@ -16,17 +16,14 @@ export function showFun(p) {
   if (jump && was && !jump.hidden && performance.now() < 5000) jump.scrollIntoView();   // it wasn't there yet when the page opened
 }
 
-/* ---- light the candle: the page goes dark and warm while it burns ---- */
+/* ---- the little candle beside "Made by hand": tap to light it, tap again to put it out ---- */
 function light() {
-  const box = $('light'), pic = box.querySelector('.candle'), img = pic.querySelector('img'), b = box.querySelector('.btn'); let c = null, loading = null, on = false;
+  const b = $('light'), img = b.querySelector('img'); let c = null, loading = null, on = false;
   try { if (!document.createElement('canvas').getContext('webgl')) return; } catch { return; }
-  const dim = Object.assign(document.createElement('div'), { id: 'dim' }); document.body.append(dim); box.hidden = false;
-  const ready = () => loading ||= (async () => { img.loading = 'eager'; await img.decode(); const { candle } = await import('./light.js'), cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); pic.append(cv); c = candle(img, cv, still()); if (!c) { cv.remove(); box.hidden = true; } })().catch(() => { loading = null; });
-  const set = async v => { if (v) await ready(); if (v && !c) return; on = v; c && c.set(v); b.setAttribute('aria-pressed', v); box.classList.toggle('lit', v); dim.classList.toggle('on', v); };
-  b.onclick = () => set(!on); pic.onclick = () => set(!on);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && on) set(false); });
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) ready(); }, { rootMargin: '300px' }).observe(pic);
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting && on) set(false); }, { threshold: .2 }).observe(pic);   // scrolling away brings the lights back up
+  b.hidden = false;
+  const ready = () => loading ||= (async () => { img.loading = 'eager'; await img.decode(); const { candle } = await import('./light.js'), cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); b.append(cv); c = candle(img, cv, still()); if (!c) { cv.remove(); b.hidden = true; } })().catch(() => { loading = null; });
+  b.onclick = async () => { await ready(); if (!c) return; on = !on; c.set(on); b.setAttribute('aria-pressed', on); };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) ready(); if (c) c.show(e.isIntersecting); }, { rootMargin: '300px' }).observe(b);
 }
 
 /* ---- vote for the next scent: one go for each browser ---- */

@@ -1871,9 +1871,9 @@ async function saveFun(k,v,msg){if(!db||!S.ready){toast('Still loading, try agai
 function extrasView(){
   if(!S.ready||!HUNT||!DEALS||!SITE)return'<p class="mute">Loading…</p>';
   const card=(k,name,x,what,body='',more='',own='')=>`<div class="card" id="x_${k}"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">${name} ${timeTag(x)}</h2><div class="tools">${more}${own||swButtons(k,x,name)}</div></div><p class="mute" style="margin:0">${what}</p>${body}</div>`;
-  const edit=(k,l='Edit')=>`<button class="sm ghost" data-a="editFun" data-id="${k}" aria-label="${l} ${k==='light'?'light the candle':k==='meter'?'the filling candle':k}">${l}</button>`;
+  const edit=(k,l='Edit')=>`<button class="sm ghost" data-a="editFun" data-id="${k}" aria-label="${l} ${k==='meter'?'the filling candle':k}">${l}</button>`;
   return`<div style="display:grid;gap:16px">${photosCard(card,edit)}${huntCard(card,edit)}${voteCard(card,edit)}
-  ${card('light','Light the candle',timed('light').get(),'On the home page. Shoppers tap Black Monaco, the flame flickers on and the page dims to a warm glow.','',edit('light','Change words'))}
+  ${card('light','Light the candle',timed('light').get(),'A small Black Monaco beside “Made by hand” on the home page. Tap it and it lights, tap again and it goes out. It has no words, and it hides if you hide “Made by hand”.')}
   ${card('meter','Candle that fills up in the cart',timed('meter').get(),S.freePost&&DEALS.statusOf(S.freePost)==='live'?'Showing in the cart now. It fills with wax as people get closer to free postage.':'Only shows while your free postage offer is on, and that’s off at the moment. You can turn it on in Sales and banners.','',edit('meter','Change words'))}</div>`;
 }
 function photosCard(card,edit){
@@ -1955,7 +1955,7 @@ async function switchFun(k){
 }
 function editFun(k){
   if(!db||!S.ready||!HUNT||!SITE){toast('Still loading, try again in a moment');return}
-  if(k==='light')return pageForm('index','home-light','Light the candle');if(k==='wall')return pageForm('index','home-wall','Customer photos');if(k==='photo')return pageForm('send-photo');
+  if(k==='wall')return pageForm('index','home-wall','Customer photos');if(k==='photo')return pageForm('send-photo');
   if(k==='vote')return voteForm();if(k==='hunt')return huntForm();
   const spec=[['more','On the way there','text',0,1],['done','When they’ve reached it','text',0,1]];
   openModal('Candle that fills up in the cart',`${fields(spec,{...FUNBASE.meter,...S.conf.meter})}<p class="note small">Keep <b>{amount}</b> where you want the amount left to go.</p>`,async()=>{const n=read(spec);if(!/\{amount\}/.test(n.more)){toast('Keep {amount} in the first line');return false}if(!n.done){toast('Fill in both lines');return false}for(const x in n)if(n[x]===FUNBASE.meter[x])n[x]='';await saveFun('meter',{...S.conf.meter,...n})});

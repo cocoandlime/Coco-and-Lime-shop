@@ -1,15 +1,16 @@
-// Light the candle, on the home page. The photo is Tara's own. Everything lit is worked out from it in the browser:
-// the room goes dark, the flame lights the wax, the box and the table, and the glow follows the flicker.
+// The little candle on the home page. The photo is Tara's own, and CROP is the part of it that shows (style.css has the same numbers). Everything lit is worked out from it in the browser:
+// the background goes dark, the flame lights the wax, the box and the table, and the glow follows the flicker.
 // The numbers in FRAG are places in that photo (1100 x 880), so another photo would need its own.
+const CROP = [552, 150, 378, 595];
 const FRAG = `precision highp float;
-uniform sampler2D pic; uniform vec2 size; uniform float t, lit, grow;
+uniform sampler2D pic; uniform vec2 size; uniform vec4 crop; uniform float t, lit, grow;
 float h(float n){return fract(sin(n*91.345)*47453.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f)*2.-1.;}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y)*2.-1.;}
 void main(){
-  vec2 uv=gl_FragCoord.xy/size, p=vec2(uv.x,1.-uv.y)*vec2(1100.,880.);
-  vec3 photo=pow(texture2D(pic,vec2(uv.x,1.-uv.y)).rgb,vec3(2.2));
+  vec2 uv=gl_FragCoord.xy/size, p=crop.xy+vec2(uv.x,1.-uv.y)*crop.zw;
+  vec3 photo=pow(texture2D(pic,p/vec2(1100.,880.)).rgb,vec3(2.2));
   float fl=1.+.05*n1(t*2.3)+.035*n1(t*5.7+9.)+.02*n1(t*11.+4.);
   vec2 wick=vec2(735.,322.), L=wick+vec2(n1(t*1.1)*3.,-62.);
   // light falling on the scene
@@ -58,12 +59,12 @@ export function candle(img, canvas, still) {
   const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
   for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  const U = Object.fromEntries(['size', 't', 'lit', 'grow'].map(k => [k, gl.getUniformLocation(pr, k)]));
+  const U = Object.fromEntries(['size', 't', 'lit', 'grow', 'crop'].map(k => [k, gl.getUniformLocation(pr, k)]));
   let on = false, lit = 0, last = 0, raf = 0, seen = true;
   const draw = t => {
-    const w = Math.min(1100, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2))) || 800, hh = Math.round(w * .8);
+    const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3)) || 264, hh = Math.round(w * CROP[3] / CROP[2]);
     if (canvas.width !== w) { canvas.width = w; canvas.height = hh; } gl.viewport(0, 0, w, hh);
-    const s = lit * lit * (3 - 2 * lit); gl.uniform2f(U.size, w, hh); gl.uniform1f(U.t, still ? 2 : t); gl.uniform1f(U.lit, s); gl.uniform1f(U.grow, Math.max(.001, Math.min(1, lit * 1.6) * (1 + .12 * Math.sin(Math.min(1, lit * 1.3) * Math.PI))));
+    const s = lit * lit * (3 - 2 * lit); gl.uniform2f(U.size, w, hh); gl.uniform4f(U.crop, ...CROP); gl.uniform1f(U.t, still ? 2 : t); gl.uniform1f(U.lit, s); gl.uniform1f(U.grow, Math.max(.001, Math.min(1, lit * 1.6) * (1 + .12 * Math.sin(Math.min(1, lit * 1.3) * Math.PI))));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => {
