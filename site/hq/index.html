@@ -105,6 +105,15 @@ aside nav,aside .foot{display:none}aside.open{height:100dvh;overflow-y:auto;alig
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:var(--ink)}.ready{margin-bottom:16px}.ready h2{margin:0}
+.tdadd{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}.tdadd label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}.tdadd label:first-child{flex:1 1 240px}.tdadd input{width:100%}
+.list li.job{align-items:flex-start;justify-content:flex-start;gap:12px}.job input{width:24px;height:24px;flex:none;margin:9px 0 0;padding:0}.jobdot{width:24px;flex:none;text-align:center;font-weight:600;padding-top:8px}.jobdot:empty::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#1117;margin:9px auto 0}
+.list li>button.jobt{flex:1;min-width:0;align-self:stretch;background:none;border:0;border-radius:8px;padding:8px 4px;text-align:left;color:inherit;font-weight:400;white-space:normal;line-height:1.45;overflow-wrap:anywhere}.jobt .small{display:block;margin-top:2px}.job.done b{font-weight:400}
+.jobgo{display:inline-flex;align-items:center;flex:none;align-self:center;text-decoration:none;color:#111;background:#fff;border-radius:999px;min-height:36px;padding:5px 14px;font-size:13px;font-weight:600}
+.you{--c:#ffb3c1}.pick{--c:#ffe070}.done{--c:#bfe5b4}.hold{--c:#b5dcf7}.no{--c:#dedede}
+.tdl{--ink:#111;--mute:#3a3a3a;--line:#1113;--soft:#fff;--card:#fff;--bg:#fff;--lk:#111;--warn:#9c1c00;--warnbg:#fff;color-scheme:light;background:var(--c);border-color:transparent;color:#111;margin-bottom:16px;scroll-margin-top:84px}.tdl:focus{outline:none}.tdl>h2{margin:0}.tdl>h2+p{margin:4px 0 12px}.tdl h3{font-size:18px;margin:22px 0 4px}.tdl h4{margin:16px 0 2px;font-size:15px}.tdl h4+p,.tdl h3+p{margin:0}
+.tdkey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}.tdkey button{background:var(--c);color:#111;border-radius:14px;padding:14px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;line-height:1.25}.tdkey b{font-size:32px;line-height:1;font-weight:500}
+.tdpick{border:0;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}.tdpick legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--mute)}.tdpick label{background:var(--c);color:#111;border-radius:999px;padding:10px 16px 10px 12px;display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}.tdpick input{width:20px;height:20px;margin:0;accent-color:#111;color-scheme:light}
+@media(max-width:700px){.tdkey{grid-template-columns:1fr;gap:6px}.tdkey button{flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;min-height:48px;padding:8px 16px}.tdkey b{font-size:24px;width:1.5em}}
 .kpi.hero{background:#000;color:#fff;border:1px solid #333}.kpi.hero small{color:#bdbdbd}
 .kpi small{color:var(--mute);font-size:13px;display:block}@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}.kpi b{font-size:27px!important}}.kpi b{font-family:Jost,system-ui,sans-serif;font-size:32px;display:block;margin-top:4px;font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
@@ -198,10 +207,10 @@ const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','R
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
 const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,words:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
-const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes'];// deals, banners and shop (prices and photos) are what the website shows
-const MENU=[['Every day',[['overview','Overview'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
+const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos'];// deals, banners and shop (prices and photos) are what the website shows
+const MENU=[['Every day',[['overview','Overview'],['todo','To do'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
   ['Making and stock',[['products','Products'],['batches','Batches'],['pour','Pour planner'],['materials','Materials'],['stocktake','Stocktake'],['seconds','Old and faulty stock']]],
   ['Customers',[['customers','Customers'],['messages','Messages']]],
   ['Website',[['visitors','Visitors and carts'],['webproducts','Website products'],['website','Sales and banners'],['words','Website wording']]],
@@ -266,7 +275,7 @@ function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t
 function nav(){
   const lp=lowP().length+lowM().length,nw=S.orders.filter(o=>o.status==='New'||o.status==='Paid').length+WEB.pending;
   const was=$('#nav').contains(document.activeElement)&&document.activeElement.getAttribute('href');
-  $('#nav').innerHTML=MENU.map(([t,vs])=>`<div class="ng">${t?`<b>${t}</b>`:''}${vs.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='batches'&&waitingB().length?waitingB().length:'';return`<a href="#${k}"${k===view?' class="on" aria-current="page"':''}>${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('')}</div>`).join('');
+  $('#nav').innerHTML=MENU.map(([t,vs])=>`<div class="ng">${t?`<b>${t}</b>`:''}${vs.map(([k,l])=>{const badge=k==='products'&&lowP().length?lowP().length:k==='materials'&&lowM().length?lowM().length:k==='orders'&&nw?nw:k==='packing'&&toPack().length?toPack().length:k==='invoices'&&invoiced().some(o=>!o.inv.paid&&o.inv.due<today())?invoiced().filter(o=>!o.inv.paid&&o.inv.due<today()).length:k==='market'&&MQ.length?MQ.length:k==='todo'&&dueNow().length?dueNow().length:k==='batches'&&waitingB().length?waitingB().length:'';return`<a href="#${k}"${k===view?' class="on" aria-current="page"':''}>${l}${badge?`<i>${badge}</i>`:''}</a>`}).join('')}</div>`).join('');
   if(was)$(`#nav a[href="${was}"]`)?.focus({preventScroll:true});
 }
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'overview';menuOpen(false);shell();nav();if(innerWidth>900)$('#nav .on')?.scrollIntoView({block:'nearest'});else scrollTo(0,0)}
@@ -281,6 +290,9 @@ const emptyBox=(t,s,btn)=>`<div class="card empty"><h3>${t}</h3><p>${s}</p>${btn
 function shell(){
   const v=$('#view');
   if(view==='overview')v.innerHTML=head('Good day, Coco and Lime',new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}),'<button class="pri" data-a="newOrder">New order</button><button data-a="batch">Pour a batch</button>')+'<div id="body"></div>';
+  if(view==='todo'){v.innerHTML=head('To do','Tap a colour to jump to that list. Tap anything to change it or move it to another colour.')+`<form class="card tdadd" id="td_add"><label>Add something<input id="td_t" maxlength="140" placeholder="Such as order more jars" autocomplete="off"></label><label>Colour<select id="td_c">${opts(LISTS.map(l=>[l[0],l[1]]),'you')}</select></label><label>Due (optional)<input id="td_d" type="date"></label><button class="pri" type="submit">Add</button></form><div id="body"></div>`;
+    $('#td_add').onsubmit=async e=>{e.preventDefault();const t=$('#td_t'),d=$('#td_d'),title=t.value.trim();if(!title){toast('Type what you need to do');t.focus();return}
+      const b=e.submitter;if(b)b.disabled=true;try{await save('todos',moveJob({id:uid(),title,due:d.value,created:Date.now(),list:'you'},$('#td_c').value));t.value=d.value='';toast('Added');t.focus()}catch{}finally{if(b)b.disabled=false}}}
   if(view==='orders')v.innerHTML=head('Orders','Online, market, wholesale and custom sales in one list','<button data-a="importWeb">Import website orders</button><button class="pri" data-a="newOrder">New order</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search orders or customers" value="${esc(F.q||'')}"><select id="fch" aria-label="Where it sold"><option value="">All channels</option>${opts(CH,F.ch)}</select><select id="fst" aria-label="Status"><option value="">Any status</option>${opts(STATUS,F.st)}</select></div><div id="body"></div>`;
   if(view==='products')v.innerHTML=head('Products','Finished stock, prices and what each one costs you to make','<button data-a="batch">Pour a batch</button><button class="pri" data-a="newProduct">Add product</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search products or scents" value="${esc(F.q||'')}"><select id="fkind" aria-label="Product type"><option value="">All types</option>${opts(KINDS.filter(k=>S.products.some(p=>p.kind===k)),F.kind)}</select></div><div id="body"></div>`;
   if(view==='materials')v.innerHTML=head('Materials','Wax, oils, wicks, jars and packaging, with reorder alerts','<button class="pri" data-a="newMaterial">Add material</button>')+`<div class="tools" style="margin-bottom:14px"><input id="q" placeholder="Search materials or suppliers" value="${esc(F.q||'')}"></div><div id="body"></div>`;
@@ -311,15 +323,17 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.id==='db_per'){DB.per=t.value;refresh()}
   if(t.id==='vi_per'){VI.per=t.value;refresh()}
   if(t.id==='db_my'){F.my=t.value;refresh()}
+  if(t.dataset.todo)tickTodo(t.dataset.todo,t.checked);
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={moreCarts:()=>{F.vcarts=true;refresh()},hideReady:()=>confirmBox('Hide this list? You can still find everything in it under Settings and Website wording.',()=>db.doc('config/ready').set({hide:true})),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
   nav();const b=$('#body');
-  if(view==='overview'&&b)b.innerHTML=webNotice()+batchesCard()+readyCard()+backupCard()+overview();
+  if(view==='overview'&&b)b.innerHTML=webNotice()+batchesCard()+todoCard()+backupCard()+overview();
+  if(view==='todo'&&b)b.innerHTML=todoView();
   if(view==='orders'&&b)b.innerHTML=webNotice()+ordersList();
   if(view==='products'&&b)b.innerHTML=productsList();
   if(view==='materials'&&b)b.innerHTML=materialsList();
@@ -342,21 +356,117 @@ function refresh(){
 }
 
 /* ---------- overview ---------- */
-/* what's left before the shop can take real orders. Goes away once everything is ticked, or when Tara hides it */
-function readyCard(){
-  if(!S.ready||!S.products.length||S.readyHide)return'';
+/* ---------- to do ---------- */
+/* One colour-coded list: pink, yellow, green, blue and grey. Three kinds of item share it:
+   Tara's own, kept in "todos"; the starters below, saved there (same id) only once they're ticked, moved, changed or deleted;
+   and set-up jobs (au-), which turn green by themselves once HQ sees they're done. This file is public, so nothing private goes in it. */
+const LISTS=[['you','Only you can do','These need your accounts, your details or your hands.'],['pick','Ideas to pick','Nothing here is started yet.'],['done','Done','Finished jobs, and everything that’s been built.'],['hold','On hold','Saved for later.'],['no','Not doing','Decided against, or not needed.']];
+const STARTERS=[
+  ['you','st-mailer','Test the padded mailers','With bubble wrap on, try 1 Medium Tin, then 1 Large Tin, then 2 Medium Tins. If they close easily, turn padded mailers on in Settings, under Postage costs.','#setup','2027-01-04'],
+  ['you','st-order','Place one small real order','It checks the payment, the emails and the phone alert. Then refund it in Stripe.'],
+  ['you','st-boxes','Try three test packs','All wrapped: a Medium and a Large Tin in a Small box, 2 Black Monaco in a Medium box, and one of each product in a Large box.'],
+  ['you','st-markets','Add your market dates','They show on the home page until each market has been.','#words'],
+  ['you','st-sign','Put out your stall sign','Print the Rewards sign for your market stall. People scan it to join.'],
+  ['you','st-device','Open HQ once on each device','Your own visits then stay out of your visitor numbers.'],
+  ['you','st-domain','Check your website address renews by itself','Sign in to VentraIP and look for auto renew.'],
+  ['you','st-two','Turn on two-step sign-in','Start with your email, then Stripe, Netlify, Supabase and GitHub. It’s the best protection for customer details.'],
+  ['you','st-google','Set up a Google Business Profile','It’s free and puts you on Google Maps. You can hide your home address.'],
+  ['you','st-packs','Buy post boxes in packs of 20','They cost less each. You can then lower the box cost in Settings, so shoppers pay less.','#setup'],
+  ['pick','st-care','Care card for each parcel','A small card with candle care tips and a code to scan to order again.'],
+  ['pick','st-sample','Scent sample pack','People can smell the fragrances before buying a big candle.'],
+  ['pick','st-sets','Gift and discovery sets','Bundles such as “pick any 3 tins”. More in one box makes postage cheaper per candle.'],
+  ['pick','st-reviews','Customer reviews','Reviews on each product page help new shoppers trust you.'],
+  ['pick','st-list','New wholesale price list','In black and white to match your brand.'],
+  ['pick','st-leaves','Which leaves?','Green trailing leaves, or black and white like your logo. Green stays unless you choose the other.'],
+  ['pick','st-near','Cheaper postage for people nearby?','Right now the price is the same for every postcode.'],
+  ['hold','st-ads','Video ads','Several versions are saved.'],
+  ['hold','st-story','“Our story”','A few lines about you and how you started. Rough notes are fine.','#words'],
+  ['hold','st-gift','Gift note message','Built, but switched off. The gift tick box stays.','#website'],
+  ['no','st-burn','Burn times','Not shown anywhere on the website.'],
+  ['no','st-mind','Change-of-mind returns','Faulty items are still looked after.'],
+  ['no','st-post','Postage without a postcode','Shoppers must enter one first.'],
+  ['no','st-square','Square customer import','There’s no customer list to bring in.'],
+  ['no','st-text','Text message alerts','These cost money. Free phone alerts do the same job.'],
+  ['no','st-courier','Other couriers','Too dear for small parcels from Katanning.'],
+  ['no','st-satchel','Satchels','Padded mailers only.'],
+  ['no','st-big','Bigger boxes of your own','Big orders go in several Australia Post boxes.']
+].map(([list,id,title,note,go,due])=>({list,id,title,note,go,due}));
+const BUILT=[
+  ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
+  ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup'],
+  ['HQ: running the website','Sales and banners|Website products|Your own coupon codes|Edit website wording|Show or hide switches'],
+  ['HQ: making and selling','Market day|Pour planner|Batch approval and history|Old and faulty stock|Packing screen'],
+  ['HQ: money and safety','Dashboard|Visitors and carts|Money in and out|Wholesale invoices|Supplier invoices|To-do list|Two-step sign-in for HQ|Remove a customer’s details|Backups'],
+  ['Emails and alerts','Order emails|Tracking emails|Cart reminder|Phone alerts'],
+  ['Rewards and offers','Free postage offer|New Rewards member alerts|Rewards sign-ups into HQ|$10 reward at 100 points|Points in order emails|Refer a friend|Birthday treat|Rewards online only']].map(([t,x])=>[t,x.split('|')]);
+const builtN=BUILT.reduce((a,x)=>a+x[1].length,0);
+function setupJobs(){
+  if(!S.products.length)return[];
   const ps=S.products.filter(p=>!isPack(p)&&p.active!==false),n=ps.filter(p=>p.counted).length,w=S.words||{},st=S.settings;
-  const list=[
-    [n===ps.length,'Count your stock',n?`${n} of ${ps.length} products counted`:'So the website knows what’s sold out','#stocktake'],
-    [WEB.live===undefined?null:WEB.live,'Take real payments',WEB.live===undefined?'Checking Stripe…':'Swap the test key for your live Stripe key in Netlify',''],
-    [S.mailOn===undefined?null:S.mailOn,'Turn on order emails',S.mailOn===undefined?'Checking…':'Connect a free Resend account',''],
-    [!!S.phones,'Get order alerts on your phone','Open HQ on your phone, then go to Settings','#setup'],
-    [(st.abn||'').replace(/\D/g,'').length===11,'Add your ABN','For invoices and the bottom of the website','#setup'],
-    [!!st.bank,'Add your bank details','So stores know how to pay wholesale invoices','#setup'],
-    [!!w.posting,'Say how long posting takes','Shown on the Help page and in order emails','#words'],
-    [!!w.instagram,'Add your Instagram','Shown at the bottom of the website','#words']];
-  const left=list.filter(x=>x[0]!==true);if(!left.length)return'';
-  return`<div class="card ready"><div class="head"><h2>Ready to open <span class="tag">${list.length-left.length} of ${list.length} done</span></h2></div><ul class="list">${left.map(([,t,d,h])=>`<li><span><b>${t}</b><br><span class="mute small">${d}</span></span>${h?`<a href="${h}"><button class="sm" aria-label="Go: ${t}">Go</button></a>`:''}</li>`).join('')}</ul><button class="sm ghost" data-a="hideReady" style="margin-top:12px">Hide this list</button></div>`;
+  return[
+    ['au-count',n===ps.length,'Count your stock',n?`${n} of ${ps.length} products counted`:'So the website knows what’s sold out','#stocktake'],
+    ['au-pay',WEB.live===true,'Take real payments',WEB.live===undefined?'Checking Stripe…':'Swap the test key for your live Stripe key in Netlify',''],
+    ['au-mail',S.mailOn===true,'Turn on order emails',S.mailOn===undefined?'Checking…':'Connect a free Resend account',''],
+    ['au-phone',!!S.phones,'Get order alerts on your phone','Open HQ on your phone, then go to Settings','#setup'],
+    ['au-abn',(st.abn||'').replace(/\D/g,'').length===11,'Add your ABN','For invoices and the bottom of the website','#setup'],
+    ['au-bank',!!st.bank,'Add your bank details','So stores know how to pay wholesale invoices','#setup'],
+    ['au-posting',!!w.posting,'Say how long posting takes','Shown on the Help page and in order emails','#words'],
+    ['au-insta',!!w.instagram,'Add your Instagram','Shown at the bottom of the website','#words']
+  ].map(([id,ok,title,note,go])=>{const t=S.todos.find(t=>t.id===id)||{};return{id,title,note,go,auto:true,gone:t.gone,list:ok?'done':LISTS.some(l=>l[0]===t.list)?t.list:'you'}}).filter(t=>!t.gone);
+}
+const jobs=()=>!S.ready?[]:[...STARTERS.map(s=>({...s,...S.todos.find(t=>t.id===s.id)})),...S.todos.filter(t=>!/^(st|au)-/.test(t.id))].filter(t=>!t.gone&&t.title).map(t=>LISTS.some(l=>l[0]===t.list)?t:{...t,list:'you'}).concat(setupJobs());
+/* dated first, soonest at the top, then set-up jobs, then Tara's newest, then the starters */
+const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||!!b.auto-!!a.auto||(b.created||0)-(a.created||0);
+const openJobs=()=>jobs().filter(t=>t.list==='you').sort(byDue);
+const dueNow=()=>openJobs().filter(t=>t.due&&t.due<=today());
+function dueTag(d){
+  const n=Math.round((Date.parse(d)-Date.parse(today()))/864e5);
+  return`<span class="tag${n<0?' w':n?'':' on'}">${n<0?'Overdue, ':''}${n===0?'Today':n===1?'Tomorrow':fmtDate(d)}</span>`;
+}
+function jobRow(t){
+  const id=esc(t.id),done=t.list==='done';
+  return`<li class="job${done?' done':''}">${t.auto||t.list==='no'?`<span class="jobdot" aria-hidden="true">${t.auto&&done?'✓':''}</span>`:`<input type="checkbox" data-todo="${id}" aria-label="Done: ${esc(t.title)}"${done?' checked':''}>`}<button class="jobt" data-a="editTodo" data-id="${id}" aria-label="Open: ${esc(t.title)}"><b>${esc(t.title)}</b>${t.due&&!done?' '+dueTag(t.due):''}${t.note&&!done?`<span class="mute small">${esc(t.note)}</span>`:''}</button>${t.go&&!done?`<a class="jobgo" href="${t.go}" aria-label="Go: ${esc(t.title)}">Go</a>`:''}</li>`;
+}
+function todoCard(){
+  const list=openJobs();if(!list.length)return'';const due=dueNow().length,show=list.slice(0,Math.max(3,Math.min(due,8)));
+  return`<div class="card ready tdl you"><div class="head"><h2>To do <span class="tag">${due?due+' due':list.length+' left'}</span></h2><button class="sm" data-a="newTodo">Add a job</button></div><ul class="list">${show.map(jobRow).join('')}</ul><a class="jobgo" href="#todo" style="margin-top:12px">See the whole list</a></div>`;
+}
+function todoView(){
+  if(!S.ready)return'<p class="mute">Loading…</p>';
+  const all=jobs(),of=k=>all.filter(t=>t.list===k).sort(k==='done'?(a,b)=>(b.doneAt||0)-(a.doneAt||0):byDue),rows=l=>`<ul class="list">${l.map(jobRow).join('')}</ul>`;
+  const groups=l=>[['With a date',l.filter(t=>t.due)],['Setting up',l.filter(t=>!t.due&&t.auto)],['Any time',l.filter(t=>!t.due&&!t.auto)]].filter(g=>g[1].length);
+  const done=()=>{const l=of('done'),show=F.tdone?l:l.slice(0,5);return(l.length?`<h3>Your finished jobs</h3>${rows(show)}<div class="tools" style="justify-content:flex-start;margin:12px 0 4px">${show.length<l.length?`<button class="sm" data-a="moreDone">Show all ${l.length}</button>`:''}${l.some(t=>!t.auto)?'<button class="sm" data-a="clearTodos">Clear finished jobs</button>':''}</div>`:'')
+    +`<h3>What’s been built</h3><button class="sm" data-a="showBuilt" aria-expanded="${!!F.built}">${F.built?'Hide the list':`Show all ${builtN}`}</button>${F.built?BUILT.map(([t,x])=>`<h4>${t}</h4><p class="small">${x.join(' · ')}</p>`).join(''):''}`};
+  return`<div class="tdkey">${LISTS.map(([k,t])=>`<button class="${k}" data-a="jumpTodo" data-id="${k}"><b>${of(k).length+(k==='done'?builtN:0)}</b><span>${t}</span></button>`).join('')}</div>`
+    +LISTS.map(([k,t,d])=>{const l=of(k);return`<section class="card tdl ${k}" id="td_${k}" tabindex="-1" aria-label="${t}"><h2>${t}</h2><p class="small mute">${d}</p>${k==='done'?done():!l.length?'<p>Nothing here.</p>':k==='you'?groups(l).map(([h,x])=>`<h3>${h}</h3>${h==='Setting up'?'<p class="small mute">These turn green by themselves once they’re done.</p>':''}${rows(x)}`).join(''):rows(l)}</section>`}).join('');
+}
+const jumpTodo=k=>{const e=$('#td_'+k);if(!e)return;e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});e.focus({preventScroll:true})};
+/* what gets saved: never the link, which comes from the list above */
+const jobDoc=t=>({id:t.id,title:t.title,note:t.note||'',due:t.due||'',list:t.list,was:t.was||'',doneAt:t.doneAt||0,created:t.created||0});
+/* moving to green remembers where it came from, so unticking puts it back */
+const moveJob=(t,list)=>({...jobDoc(t),list,was:list==='done'?(t.list==='done'?t.was||'':t.list):'',doneAt:list==='done'?t.doneAt||Date.now():0});
+async function tickTodo(id,done){
+  const t=jobs().find(x=>x.id===id);if(!t)return;
+  try{await save('todos',moveJob(t,done?'done':t.was||'you'));toast(done?'Done. Nice work.':'Back on your list')}catch{refresh()}
+}
+/* a starter or set-up job would come back if its record were deleted, so it's marked as gone instead */
+const dropTodo=id=>/^(st|au)-/.test(id)?save('todos',{id,gone:true}):remove('todos',id);
+const TODOSPEC=[['title','What is it?','text',0,1],['due','Due (optional)','date',0,1],['note','Notes','area']];
+const colourPick=(now,lists=LISTS)=>`<fieldset class="tdpick"><legend>Colour</legend>${lists.map(([k,t])=>`<label class="${k}"><input type="radio" name="tdl" value="${k}"${k===now?' checked':''}> ${t}</label>`).join('')}</fieldset>`;
+const picked=()=>$('#mform input[name=tdl]:checked')?.value||'you';
+function todoForm(id){
+  if(!db||!S.ready){toast('Still loading, try again in a moment');return}
+  const t=id?jobs().find(x=>x.id===id):{id:uid(),title:'',due:'',note:'',list:'you',created:Date.now()};if(!t)return;
+  const del=id?()=>confirmBox('Delete “'+t.title+'” from your list? This can’t be undone.',async()=>{await dropTodo(id);toast('Deleted')}):null;
+  if(t.auto){
+    const done=t.list==='done';
+    openModal(t.title,`<p>${done?'This one is done.':esc(t.note)+(/[.…]$/.test(t.note)?'':'.')+' It turns green by itself once it’s done.'}</p>${done?'':colourPick(t.list,LISTS.filter(l=>l[0]!=='done'))}`,done?null:async()=>{await save('todos',{id,list:picked()});toast('Saved')},{del});return}
+  openModal(id?'Edit':'Add to the list',fields(TODOSPEC,t)+colourPick(t.list),async()=>{const n=read(TODOSPEC);if(!n.title){toast('Type what it is');return false}await save('todos',moveJob({...t,...n},picked()));toast(id?'Saved':'Added')},{del});
+  $('#f_title').maxLength=140;$('#f_note').maxLength=1000;
+}
+function clearTodos(){
+  const done=jobs().filter(t=>t.list==='done'&&!t.auto);
+  confirmBox(`Delete ${done.length===1?'your 1 finished job':'your '+done.length+' finished jobs'}? This can’t be undone.`,async()=>{for(const t of done)await dropTodo(t.id);toast('Finished jobs cleared')},'Delete');
 }
 /* once there are orders to lose, asks for a backup every month or so */
 function backupCard(){
@@ -1746,7 +1856,6 @@ function startData(){
   db.doc('config/gift').onSnapshot(s=>{S.gift=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/postage').onSnapshot(s=>{S.postage=s.exists?s.data():{};PK.box={};mailerRow();refresh()},()=>{});
   db.doc('config/freePost').onSnapshot(s=>{S.freePost=s.exists?s.data():null;refresh()},()=>{});
-  db.doc('config/ready').onSnapshot(s=>{S.readyHide=!!(s.exists&&s.data().hide);refresh()},()=>{});
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
   fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
