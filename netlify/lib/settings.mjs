@@ -17,10 +17,12 @@ export const SETTINGS = {
     // tested: it stops at 2 Diffusers + 2 Black Monaco (14,012).
     { name: 'Extra Large',  length: 44,   width: 27.7, height: 16.8, cost: 4.20, regular: 24.45, express: 32.95, fullest: 14100 }
   ],
-  // Australia Post's Extra Small prepaid padded mailer (28 x 21.5 cm), used only for an order of exactly 1 tin. These prices
-  // include both the mailer and the postage. Express needs its own Express Post mailer. use: which tins go in it. To put a
-  // size back in a box, untick it in HQ > Settings > Postage costs.
-  mailer: { name: 'Extra Small padded mailer', expressName: 'Extra Small Express Post padded mailer', cost: 0, regular: 10.55, express: 13.55, use: { 'Medium Tin': true, 'Large Tin': true } },
+  // Australia Post's Extra Small flat rate padded mailer (28 x 21.5 cm, 35c each in a 10 pack), used only for an order that is
+  // exactly one of these. These prices include both the mailer and the postage ($10.20, or $13.20 Express). Tara has checked
+  // that they fit without bubble wrap; with it is untested. use: which are switched on. To put one back in a box, untick it in HQ > Settings > Postage costs.
+  mailer: { name: 'Extra Small padded mailer', cost: 0, regular: 10.55, express: 13.55,
+    holds: { '1 Medium Tin': { 'Medium Tin': 1 }, '2 Medium Tins': { 'Medium Tin': 2 }, '1 Large Tin': { 'Large Tin': 1 } },
+    use: { '1 Medium Tin': true, '2 Medium Tins': true, '1 Large Tin': true } },
   // Whole orders Tara has packed by hand that are tighter than the sums below allow. An order that is exactly
   // one of these, or the same with items left out, goes in that box. Nothing else is packed this tightly.
   packedByHand: [

@@ -1,5 +1,5 @@
-// POST {items:[{id, qty}]} -> {types:[product type ids that still fit in the same box],
-// packing: which boxes to use and what goes in each; empty if the order is too big to work out}
+// POST {items:[{id, qty}]} -> {types:[product type ids that still fit in the same box or mailer],
+// packing: which boxes or mailer to use and what goes in each; empty if the order is too big to work out}
 import { json, priceCart, roomFor, packingNote } from '../lib/shop.mjs';
 import { livePromos } from '../lib/promos.mjs';
 import { ratesFrom } from '../lib/pack.mjs';

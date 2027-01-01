@@ -160,7 +160,7 @@ async function api(name, body) {
   if (!r.ok || d.error) throw Object.assign(new Error(d.error || 'Something went wrong.'), { changed: d.changed, noCode: d.noCode });
   return d;
 }
-// "Add one more": ask the server what else fits in the same box, then offer it.
+// "Add one more": ask the server what else fits in the same parcel, then offer it.
 function nudge(ls) {
   const key = JSON.stringify(ls);
   if (key !== roomKey) {
@@ -174,8 +174,8 @@ function showNudge(ls) {
   box.hidden = !fits.length || method === 'pickup';
   if (box.hidden) return;
   const inCart = ls.map(l => l.id);
-  box.innerHTML = `<h2 style="font-size:24px">There’s room in your box for one more</h2>
-    <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} in the same box. Postage only goes up by cents.</p><ul>` + fits.map((t, i) => {
+  box.innerHTML = `<h2 style="font-size:24px">There’s room in your parcel for one more</h2>
+    <p class="mute" style="margin:6px 0 0">Add ${fits.length > 1 ? 'any one of these' : 'this'} in the same parcel. Postage only goes up by cents.</p><ul>` + fits.map((t, i) => {
     const have = k => (ls.find(l => l.id === k) || { qty: 0 }).qty, ids = Object.keys(cat.products).filter(k => { const p = cat.products[k]; return p.type === t.id && !p.out && !(p.left && have(k) >= p.left); });
     if (!ids.length) return '';
     const pick = ids.find(k => !inCart.includes(k)) || ids[0];

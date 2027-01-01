@@ -32,11 +32,11 @@ export function priceCart(items, live = {}, rates = SETTINGS) {
 
 const cheapest = (plans, service) => plans.reduce((a, b) => a && a[service] <= b[service] ? a : b, null);
 
-// Which product types could the customer add one more of for no more than the card fee on it, because it fits in the same box?
+// Which product types could the customer add one more of for no more than the card fee on it, because it fits in the same box or mailer?
 // Only for orders in a single parcel, where the price is the same to every postcode.
 export function roomFor(cart) {
   const now = cheapest(cart.plans, 'regular');
-  if (!now || now.parcels.length !== 1 || now.parcels[0].use) return [];   // use: a mailer, which only takes 1 tin
+  if (!now || now.parcels.length !== 1) return [];
   return catalogue.types.filter(t => {
     const more = cheapest(postingPlans([...cart.lines, { id: t.key, typeName: t.name, qty: 1, grams: t.weight, dims: t.dims }], cart.rates), 'regular');
     return more && more.parcels.length === 1 && more.regular === now.regular && more.express === now.express;
@@ -67,6 +67,6 @@ export function quote(postcode, cart) {
   if (!cart.plans.length) throw new Error('This order is too big to price here. Please contact us for a delivery quote.');
   return [['AUS_PARCEL_REGULAR', 'regular'], ['AUS_PARCEL_EXPRESS', 'express']].map(([code, service]) => {
     const p = cheapest(cart.plans, service), n = p.parcels.length;
-    return { code, name: SETTINGS.services[code] + (n > 1 ? ` (${n} parcels)` : ''), price: withFee(p[service], cart.subtotal, cart.rates), packing: describe(p.parcels, service) };
+    return { code, name: SETTINGS.services[code] + (n > 1 ? ` (${n} parcels)` : ''), price: withFee(p[service], cart.subtotal, cart.rates), packing: describe(p.parcels) };
   });
 }
