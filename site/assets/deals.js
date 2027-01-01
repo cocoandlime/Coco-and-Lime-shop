@@ -4,16 +4,24 @@
 //   mix true:  qty of ANY of the ticked products together (e.g. a Medium Tin and a Large Tin)
 // A set bundle is a deal with a name and set:{product type id: how many}, such as 1 Rose Gold and 1 Reed Diffuser. A key can be
 // several ids joined with |, for any mix of those products: {'rose-gold|black-monaco': 2}. types is then the products in it, and the price only counts when everything in the set is in the cart.
-// Dates are YYYY-MM-DD in Perth time, both inclusive. Blank means no limit.
+// start and end are Perth time: YYYY-MM-DD, or YYYY-MM-DDTHH:MM for an exact time. An end with no time lasts all of that day. Blank means no limit.
 
 export const perthToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 
-export function statusOf(x, day = perthToday()) {
+export const perthNow = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16);
+export const startsAt = v => v && (v.length > 10 ? v : v + 'T00:00'), endsAt = v => v && (v.length > 10 ? v : v + 'T24:00');
+const WHEN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
+export const cleanWhen = v => typeof v === 'string' && WHEN.test(v) ? v : '';
+
+export function statusOf(x, now = perthNow()) {
   if (!x.on) return 'off';
-  if (x.end && x.end < day) return 'ended';
-  if (x.start && x.start > day) return 'soon';
+  now = startsAt(now);
+  if (x.end && endsAt(x.end) <= now) return 'ended';
+  if (x.start && startsAt(x.start) > now) return 'soon';
   return 'live';
 }
+// Whether a switch in HQ is on right now. x is what HQ saved, { on, start, end }, or nothing if Tara hasn't touched it, when `normally` decides.
+export const isOn = (x, normally = false) => statusOf({ on: typeof (x || {}).on === 'boolean' ? x.on : normally, start: cleanWhen((x || {}).start), end: cleanWhen((x || {}).end) }) === 'live';
 
 // Only one banner shows in each place: the live one that started most recently.
 export function bannerFor(place, banners, day) {

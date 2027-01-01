@@ -1,12 +1,13 @@
 // Works out which boxes an order goes in. Sizes are in cm.
 import { SETTINGS } from './settings.mjs';
+import { isOn } from '../../site/assets/deals.js';
 
 // The starting prices with HQ's own on top (config document "postage"). Anything missing or odd is ignored.
 export function ratesFrom(conf) {
   const c = conf || {}, ok = (v, max, was) => typeof v === 'number' && v >= 0 && v <= max ? v : was;
   const m = c.mailer || {}, M = SETTINGS.mailer;
   return { ...SETTINGS, bubbleWrap: ok(c.bubbleWrap, 20, SETTINGS.bubbleWrap), cardPercent: ok(c.cardPercent, 10, SETTINGS.cardPercent), cardFixed: ok(c.cardFixed, 5, SETTINGS.cardFixed),
-    mailer: { ...M, on: typeof m.on === 'boolean' ? m.on : M.on, regular: ok(m.regular, 200, M.regular) || M.regular, express: ok(m.express, 200, M.express) || M.express, use: Object.fromEntries(Object.entries(M.use).map(([k, on]) => [k, typeof (m.use || {})[k] === 'boolean' ? m.use[k] : on])) },
+    mailer: { ...M, on: isOn(m, M.on), regular: ok(m.regular, 200, M.regular) || M.regular, express: ok(m.express, 200, M.express) || M.express, use: Object.fromEntries(Object.entries(M.use).map(([k, on]) => [k, typeof (m.use || {})[k] === 'boolean' ? m.use[k] : on])) },
     boxes: SETTINGS.boxes.map(b => { const x = (c.boxes || {})[b.name] || {}; return { ...b, cost: ok(x.cost, 50, b.cost), regular: ok(x.regular, 200, b.regular) || b.regular, express: ok(x.express, 200, b.express) || b.express }; }) };
 }
 // What to charge so that, once Stripe has taken its fee on the whole payment, the posting cost is left.

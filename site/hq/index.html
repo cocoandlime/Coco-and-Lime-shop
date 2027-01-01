@@ -128,6 +128,7 @@ a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:
 #modal.open{display:flex}
 .mbox{background:var(--card);border-radius:16px;width:min(720px,100%);padding:22px;box-shadow:0 20px 60px #0005}
 .mbox h2{font-size:24px;margin-bottom:16px}
+.whenf{display:grid;grid-template-columns:11fr 10fr;gap:12px 10px;align-items:end}.whenf input{padding-left:10px;padding-right:8px}.sw{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.list li>.sw{align-self:center;flex:none}@media(max-width:600px){.list li:has(>.sw){flex-wrap:wrap}.list li>.sw{width:100%;justify-content:flex-start}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 14px}
 .fgrid label,.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
 .fgrid label.full{grid-column:1/-1}
@@ -199,7 +200,9 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const money=n=>(n<0?'-$':'$')+Math.abs(num(n)).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-');return new Date(+y,+m-1,+d).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.slice(0,10).split('-');return new Date(+y,+m-1,+d).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})};
+const fmtTime=s=>{if(!s||s.length<16)return'';const h=+s.slice(11,13),m=s.slice(14,16);return(h%12||12)+(m==='00'?'':':'+m)+(h<12?' am':' pm')};
+const fmtWhen=s=>fmtDate(s)+(fmtTime(s)?', '+fmtTime(s):'');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const daysAgo=s=>{if(!s)return 1e9;const [y,m,d]=s.split('-');return Math.floor((Date.now()-new Date(+y,+m-1,+d))/864e5)};
 
@@ -209,8 +212,8 @@ const KINDS=['Medium tin','Large tin','Black Monaco','Rose gold','Reed diffuser'
 const MCATS=['Wax','Fragrance oil','Wick','Vessel / jar','Reed diffuser base','Reeds','Bottle','Label / packaging','Other'];
 const UNITS=['g','kg','ml','L','each'];
 const CTYPES=['Retail','Wholesale','Custom'];
-const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:10,rewardMin:50,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
-const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],sent:[],wall:[],votes:[],light:true,wallOn:true,vote:null,hunt:null,meter:null,cartEmail:null,freePost:null,pickup:false,couponBox:false,gift:false,postage:{},video:false,movement:true,explore:true,giftbox:false,words:{},site:{},range:null,emails:{},markets:[],waiting:[],scentFinder:undefined,settings:{...DEF},ready:false};
+const DEF={business:'Coco and Lime',abn:'',email:'',phone:'',web:'',gst:false,ppd:1,threshold:100,reward:5,rewardMin:35,joinPoints:20,autoReward:true,friendOn:true,friendOff:10,friendMin:50,bdayOn:true,bdayOff:5,bdayKind:'amount',bdayMin:35,marketRewards:false,wpoints:false,wmin:300,t2:600,t3:1000,terms:14,bank:''};
+const S={products:[],materials:[],orders:[],customers:[],deals:[],banners:[],shop:[],batches:[],seconds:[],carts:[],coupons:[],codes:[],bills:[],todos:[],sent:[],wall:[],votes:[],conf:{},freePost:null,postage:{},words:{},site:{},range:null,emails:{},markets:[],waiting:[],settings:{...DEF},ready:false};
 const COLS=['products','materials','orders','customers'];
 const SHOPCOLS=['deals','banners','coupons','markets','shop','batches','seconds','bills','codes','todos','wall'];// deals, banners and shop (prices and photos) are what the website shows
 const MENU=[['Every day',[['overview','Overview'],['todo','To do'],['orders','Orders'],['packing','Packing'],['market','Market day']]],
@@ -269,10 +272,11 @@ function fields(spec,o){return'<div class="fgrid">'+spec.map(([k,l,t,op,full])=>
   const v=o[k]??'';
   if(t==='check')return`<label class="chk${full?' full':''}"><input type="checkbox" id="f_${k}"${v?' checked':''}> ${esc(l)}</label>`;
   if(t==='select')return`<label${full?' class="full"':''}>${esc(l)}<select id="f_${k}">${opts(op,v)}</select></label>`;
+  if(t==='when')return`<div class="whenf full"><label>${esc(l)}<input id="f_${k}" type="date" value="${esc(String(v).slice(0,10))}"></label><label>Time (blank = ${op})<input id="f_${k}_t" type="time" value="${esc(String(v).slice(11))}"></label></div>`;
   if(t==='area')return`<label class="full">${esc(l)}<textarea id="f_${k}">${esc(v)}</textarea></label>`;
   return`<label${full?' class="full"':''}>${esc(l)}<input id="f_${k}" type="${t||'text'}"${t==='number'?' step="any" inputmode="decimal"':''} value="${esc(v)}"></label>`;
 }).join('')+'</div>'}
-function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t==='check'?e.checked:t==='number'?num(e.value):e.value.trim()});return o}
+function read(spec){const o={};spec.forEach(([k,,t])=>{const e=$('#f_'+k);o[k]=t==='when'?e.value+(e.value&&$('#f_'+k+'_t').value?'T'+$('#f_'+k+'_t').value:''):t==='check'?e.checked:t==='number'?num(e.value):e.value.trim()});return o}
 
 /* ---------- navigation ---------- */
 function nav(){
@@ -331,7 +335,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={switchFun:k=>switchFun(k),editFun:k=>editFun(k),okPhoto:id=>okPhoto(id),noPhoto:id=>noPhoto(id),offPhoto:id=>offPhoto(id),freshVote:()=>freshVote(),showEx:()=>{F.ex=!F.ex;refresh()},editMail:k=>mailForm(k),newType:()=>typeForm(),newScent:()=>scentForm(),moveType:(id,b)=>moveType(id,+b.dataset.by),hideScent:n=>hideScent(n),hideType:id=>hideType(id),switchSec:k=>switchSec(k),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={switchFun:k=>switchFun(k),editFun:k=>editFun(k),okPhoto:id=>okPhoto(id),noPhoto:id=>noPhoto(id),offPhoto:id=>offPhoto(id),freshVote:()=>freshVote(),showEx:()=>{F.ex=!F.ex;refresh()},editMail:k=>mailForm(k),newType:()=>typeForm(),newScent:()=>scentForm(),moveType:(id,b)=>moveType(id,+b.dataset.by),hideScent:n=>hideScent(n),hideType:id=>hideType(id),editPage:k=>pageForm(k),editPic:k=>picForm(k),moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),flip:k=>turnSw(k),setDates:k=>datesForm(k),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -403,7 +407,7 @@ const BUILT=[
   ['HQ: making and selling','Market day|Pour planner|Batch approval and history|Old and faulty stock|Packing screen'],
   ['HQ: money and safety','Dashboard|Visitors and carts|Money in and out|Wholesale invoices|Supplier invoices|To-do list|Two-step sign-in for HQ|Remove a customer’s details|Backups'],
   ['Emails and alerts','Order emails|Tracking emails|Cart reminder|Phone alerts'],
-  ['Rewards and offers','Free postage offer|New Rewards member alerts|Rewards sign-ups into HQ|$10 reward at 100 points|Points in order emails|Refer a friend|Birthday treat|Rewards online only']].map(([t,x])=>[t,x.split('|')]);
+  ['Rewards and offers','Free postage offer|New Rewards member alerts|Rewards sign-ups into HQ|$5 reward at 100 points|Points in order emails|Refer a friend|Birthday treat|Rewards online only']].map(([t,x])=>[t,x.split('|')]);
 const builtN=BUILT.reduce((a,x)=>a+x[1].length,0);
 function setupJobs(){
   if(!S.products.length)return[];
@@ -517,7 +521,7 @@ function calcOrder(o){
   const red=o.redeemed?num(S.settings.reward):num(o.codeOff);
   const after=Math.max(0,sub-num(o.discount)-red);
   const total=after+num(o.shipping);
-  const c=o.customerId||o._newCust;const earn=c&&(o.channel!=='Wholesale'||S.settings.wpoints)&&(o.channel!=='Market'||S.settings.marketRewards||num(o.points))&&o.status!=='Cancelled'?Math.floor(after*num(S.settings.ppd)):0;
+  const c=o.customerId||o._newCust;const earn=c&&(o.channel!=='Wholesale'||S.settings.wpoints)&&(o.channel!=='Market'||rwOn('marketRewards')||num(o.points))&&o.status!=='Cancelled'?Math.floor(after*num(S.settings.ppd)):0;
   return{sub,red,total,earn};
 }
 /* What an order spends on full-price items: no old or faulty stock, sale prices or items in a website deal. Any other discount comes off it too. */
@@ -603,7 +607,7 @@ function orderForm(id,channel){
     const cid=$('#o_c').value;$('#o_new').style.display=cid==='__new'?'grid':'none';
     const cu=C(cid);
     const avail=cu?num(cu.points)+(old&&old.customerId===cid&&old.status!=='Cancelled'?num(old.redeemed)-num(old.points):0):0;
-    const n0=gather(),full=fullPriceSpend(n0);choices=site?[]:rewardChoices(cu,avail,full,old&&old.customerId===cid?old:null).filter(x=>n0.channel!=='Market'||S.settings.marketRewards||old?.channel==='Market'&&x.v===was);
+    const n0=gather(),full=fullPriceSpend(n0);choices=site?[]:rewardChoices(cu,avail,full,old&&old.customerId===cid?old:null).filter(x=>n0.channel!=='Market'||rwOn('marketRewards')||old?.channel==='Market'&&x.v===was);
     if(!choices.some(x=>x.v===red&&x.ok))red='';
     $('#redWrap').style.display=choices.length?'flex':'none';$('#o_red').innerHTML=rewardSelect(choices,red);$('#redLbl').textContent=rewardWhy(choices,full);
     const n=gather();
@@ -1024,7 +1028,7 @@ const normalPrice=t=>num(shopRow(t).price)||t.price;
 function saleText(t){
   const r=shopRow(t);if(!(num(r.sale)>0))return'';
   const st=DEALS.statusOf({on:true,start:r.start,end:r.end}),who=(r.scents||[]).length?r.scents.join(', '):'all fragrances';
-  return`<span class="tag${st==='live'?' on':''}">${st==='live'?'On sale':st==='soon'?'Sale starts '+fmtDate(r.start):'Sale ended'}</span> <b>${money(r.sale)}</b> <span class="mute small">${esc(who)}${st==='live'&&r.end?' until '+fmtDate(r.end):''}</span>`;
+  return`<span class="tag${st==='live'?' on':''}">${st==='live'?'On sale':st==='soon'?'Sale starts '+fmtWhen(r.start):'Sale ended'}</span> <b>${money(r.sale)}</b> <span class="mute small">${esc(who)}${st==='live'&&r.end?' until '+fmtWhen(r.end):''}</span>`;
 }
 function webProductsList(){
   if(!S.ready||!CAT||!DEALS)return'<p class="mute">Loading…</p>';
@@ -1064,7 +1068,7 @@ function typeForm(){
   $('#f_name').maxLength=40;$('#f_size').maxLength=40;const st=picPick('',()=>{});
 }
 function scentForm(){
-  if(!S.ready||!RANGE||!CAT||S.scentFinder===undefined){toast('Still loading, try again in a moment');return}
+  if(!S.ready||!RANGE||!CAT||S.conf.scentFinder===undefined){toast('Still loading, try again in a moment');return}
   openModal('Add a fragrance',`<div class="fgrid"><label class="full">Name<input id="ns_n" maxlength="40"></label><label class="full">What does it smell like?<textarea id="ns_a" maxlength="200"></textarea></label></div><div class="sect">Which products come in it?</div><div class="fgrid">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="ns_t" value="${esc(t.id)}"${t.hide?'':' checked'}> ${esc(t.name)}</label>`).join('')}</div><p class="note">It’s added to HQ’s products too. Afterwards, tap it under Fragrances to choose when the scent finder suggests it.</p>`,async()=>{
     const name=$('#ns_n').value.replace(/\s+/g,' ').trim(),about=$('#ns_a').value.trim(),picks=SHOP.filter(t=>document.querySelector(`.ns_t[value="${t.id}"]`).checked);
     if(!RANGE.slug(name)){toast('Type its name');return false}if(CAT.scents.some(x=>RANGE.slug(x)===RANGE.slug(name))){toast('You already have that fragrance');return false}if(!about){toast('Say what it smells like');return false}if(!picks.length){toast('Tick at least one product');return false}
@@ -1083,7 +1087,7 @@ async function shrinkPhoto(file){
 }
 function webProductForm(tid){
   const t=SHOP.find(x=>x.id===tid),r=shopRow(t),its=webItems(t),on=r.scents||[];let pic=null,reset=false;
-  const spec=[['price','Normal price ($)','number'],['sale','Sale price ($, blank = no sale)','number']],dates=[['start','Sale starts (blank = now)','date'],['end','Last day (blank = until you stop it)','date']];
+  const spec=[['price','Normal price ($)','number'],['sale','Sale price ($, blank = no sale)','number']],dates=[['start','Sale starts (blank = now)','when','start of the day'],['end','Sale ends (blank = until you stop it)','when','end of the day']];
   const differ=its.filter(i=>i.hq&&num(i.hq.price)!==normalPrice(t));
   const size={name:t.name,size:t.size,detail:t.detail||'',weight:t.weight,l:t.dims[0],w:t.dims[1],h:t.dims[2]},szs=[...SIZESPEC,['detail','Details (blank = the usual wording)','area'],...BOXSPEC];
   openModal(t.name,`<div class="sect" style="margin-top:0">Photo</div><div class="wphoto"><img id="wp_i" src="${esc(thumb(t))}" alt="Current photo"><div><label>Choose a new photo<input type="file" id="wp_f" accept="image/*"></label>${r.photo?'<button type="button" class="sm ghost" id="wp_o" style="margin-top:8px">Use the original photo</button>':''}<p class="mute small">Square photos look best. The website crops the edges to fit.</p></div></div>
@@ -1122,7 +1126,7 @@ function webProductForm(tid){
 /* ---------- market day ---------- */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const NEWSALE=()=>({cart:{},deals:true,disc:'',cust:'',given:'',red:''});
-const mkCust=()=>S.settings.marketRewards?C(MK.cust):null;// Rewards can be online only
+const mkCust=()=>rwOn('marketRewards')?C(MK.cust):null;// Rewards can be online only
 const MK={kind:'',...NEWSALE(),...store('hq-market-sale')};
 let MQ=store('hq-market-queue')||[],flushing=false;// sales not fully saved yet, kept on this device
 const keepSale=()=>store('hq-market-sale',{kind:MK.kind,cart:MK.cart,deals:MK.deals,disc:MK.disc,cust:MK.cust,given:MK.given,red:MK.red});
@@ -1168,7 +1172,7 @@ function marketView(){
    <div class="mk-pay"><button class="pri" data-mk="Cash"${n?'':' disabled'}>Paid cash</button><button class="pri" data-mk="Card"${n?'':' disabled'}>Paid card</button></div>
    <div class="fgrid" style="margin-top:14px"><label>Cash handed over ($)<input id="mk_given" type="number" inputmode="decimal" min="0" step="any" value="${esc(MK.given)}"></label><label>Extra discount ($)<input id="mk_disc" type="number" inputmode="decimal" min="0" step="any" value="${esc(MK.disc)}"></label></div>
    ${given&&n?`<p class="mk-c">${given>=m.total?`Change: <b>${money(given-m.total)}</b>`:`Still owing: <b>${money(m.total-given)}</b>`}</p>`:''}
-   <div class="fgrid" style="margin-top:12px">${S.settings.marketRewards?`<label class="full">Rewards customer (optional)<select id="mk_cust">${opts([['','No customer'],...custs.map(c=>[c.id,c.name+' · '+num(c.points)+' pts'])],MK.cust)}</select></label>`:''}${m.choices.length?`<label class="full">Use a reward<select id="mk_red">${rewardSelect(m.choices,MK.red)}</select><span class="mute small">${rewardWhy(m.choices,m.full)}</span></label>`:''}<label class="chk full"><input type="checkbox" id="mk_deals"${MK.deals?' checked':''}> Use the website’s deals and sale prices here too</label></div>
+   <div class="fgrid" style="margin-top:12px">${rwOn('marketRewards')?`<label class="full">Rewards customer (optional)<select id="mk_cust">${opts([['','No customer'],...custs.map(c=>[c.id,c.name+' · '+num(c.points)+' pts'])],MK.cust)}</select></label>`:''}${m.choices.length?`<label class="full">Use a reward<select id="mk_red">${rewardSelect(m.choices,MK.red)}</select><span class="mute small">${rewardWhy(m.choices,m.full)}</span></label>`:''}<label class="chk full"><input type="checkbox" id="mk_deals"${MK.deals?' checked':''}> Use the website’s deals and sale prices here too</label></div>
   </div>
    <div class="card mk-d"><h2>Today <span class="num">${money(took)}</span></h2><p class="mute" style="margin:0">${sales.length} sale${sales.length===1?'':'s'} · cash ${money(by('Cash'))} · card ${money(by('Card'))}</p>
    ${MQ.length?`<p class="note">${MQ.length} sale${MQ.length===1?' is':'s are'} kept on this device and will save when you’re back online. Don’t sign out until this clears.</p>`:''}
@@ -1411,17 +1415,59 @@ Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../asset
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
 const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.filter(t=>!t.hide).map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','All bundles'],...allSets().map(d=>['index.html#b-'+d.id,'Bundle: '+d.name]),...CAT.scents.filter(n=>Object.values(CAT.products).some(p=>p.scent===n&&!p.hide)).map(n=>['scent-finder.html?scent='+encodeURIComponent(n),'Fragrance: '+n]),['index.html#markets','Market dates'],['build-a-bundle.html','Build a bundle'],['index.html#vote','Scent vote'],['send-photo.html','Send us your photo'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
-const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
+const when=x=>x.start&&x.end?fmtWhen(x.start)+' to '+fmtWhen(x.end):x.start?'From '+fmtWhen(x.start):x.end?'Until '+fmtWhen(x.end):'No end date';
+/* ---------- on, off and dates. Everything on the website that can be switched has on, start and end. The website works out what's on by itself ---------- */
+const stat=x=>DEALS?DEALS.statusOf(x):x.on?'live':'off',running=x=>['live','soon'].includes(stat(x));
+const stamp=v=>Date.parse(v.replace('T24:00','T00:00')+'Z')+(v.endsWith('T24:00')?864e5:0)-288e5;// Perth time to the clock
+const perthIn=ms=>new Date(Date.now()+288e5+ms).toISOString().slice(0,16);
+function timeLeft(end){const m=Math.max(1,Math.ceil((stamp(DEALS.endsAt(end))-Date.now())/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),p=(n,w)=>n?n+' '+w+(n===1?'':'s'):'';return(d?[p(d,'day'),p(h,'hour')]:[p(h,'hour'),p(m%60,'minute')]).filter(Boolean).join(' ')+' left'}
+function startsOn(v){const now=perthIn(0).slice(0,10),n=Math.round((Date.parse(v.slice(0,10))-Date.parse(now))/864e5),t=fmtTime(v);
+  return'Starts '+(n<1?'today':n===1?'tomorrow':n<7?new Date(v.slice(0,10)+'T00:00Z').toLocaleDateString('en-AU',{weekday:'long',timeZone:'UTC'}):fmtDate(v))+(t?(n<7?' ':', ')+t:'')}
+const timeWords=(x,on='On',off='Off')=>{const st=stat(x);return st==='live'?on+(x.end?', '+timeLeft(x.end):''):st==='soon'?startsOn(x.start):st==='ended'?'Ended '+fmtWhen(x.end):off};
+const timeTag=(x,on='On',off='Off')=>`<span class="tag${stat(x)==='live'?' on':''}" data-tm="${esc(JSON.stringify([{on:!!x.on,start:x.start||'',end:x.end||''},on,off,stat(x)]))}">${timeWords(x,on,off)}</span>`;
+setInterval(()=>{let moved=false;if(document.hidden||!DEALS)return;document.querySelectorAll('[data-tm]').forEach(e=>{const [x,on,off,was]=JSON.parse(e.dataset.tm);e.textContent=timeWords(x,on,off);if(stat(x)!==was)moved=true});if(moved){refresh();mailerRow();rewardRows()}},20000);
+/* every switch that isn't its own list: what it's called, what's saved, and how to save it */
+const conf=(k,normally)=>({...S.conf[k],on:S.conf[k]?.on??normally}),inConf=(k,name,normally)=>({name,get:()=>conf(k,normally),set:v=>saveFun(k,{...S.conf[k],...v})});
+const TIMED={scentFinder:inConf('scentFinder','Scent finder',true),coupons:inConf('coupons','Coupon code box',false),video:inConf('video','Home page video',false),movement:inConf('movement','Gentle movement',true),explore:inConf('explore','Explore the scents',true),giftbox:inConf('giftbox','Build your ultimate bundle',false),gift:inConf('gift','Gift note',false),pickup:inConf('pickup','Local pickup',false),light:inConf('light','Light the candle',true),wall:inConf('wall','Customer photos',true),meter:inConf('meter','Candle that fills up in the cart',true),vote:inConf('vote','Vote for the next scent',false),cartEmail:inConf('cartEmail','Unfinished cart emails',false),
+  mailer:{name:'Padded mailers',get:()=>({...S.postage.mailer,on:mailerRaw()}),set:v=>saveFun('postage',{...S.postage,mailer:{...S.postage.mailer,...v}})}};
+const RWX={autoReward:'Reward code emails',friendOn:'Refer a friend',bdayOn:'Birthday treat',marketRewards:'Rewards at markets'};
+for(const k in RWX)TIMED['rw-'+k]={name:RWX[k],get:()=>rwx(k),set:({on,start,end})=>saveFun('settings',{...S.settings,[k]:on,when:{...S.settings.when,[k]:{start,end}}}).then(()=>{const e=$('#f_'+k);if(e)e.checked=on})};
+const rwx=k=>({...S.settings.when?.[k],on:!!S.settings[k]}),rwOn=k=>stat(rwx(k))==='live';
+const timed=k=>TIMED[k]||(k.startsWith('sec-')?{name:SITE.SECTIONS[k.slice(4)],get:()=>secOn(k.slice(4)),set:({on,start,end})=>{const id=k.slice(4),off=(S.site.off||[]).filter(x=>x!==id);return saveSite({off:on?off:[...off,id],when:{...S.site.when,[id]:{start,end}}})}}:null);
+const secOn=id=>({...S.site.when?.[id],on:!(S.site.off||[]).includes(id)});
+const isLive=(k,normally=false)=>stat(conf(k,normally))==='live';
+const liveNow={pickup:['pickup'],couponBox:['coupons'],gift:['gift'],video:['video'],movement:['movement',true],explore:['explore',true],giftbox:['giftbox'],light:['light',true],wallOn:['wall',true],voteOn:['vote']};
+for(const k in liveNow)Object.defineProperty(S,k,{get:()=>isLive(...liveNow[k])});
+const swNeeds=k=>{if(k==='vote'&&(S.conf.vote?.options||[]).length<2){toast('Add at least two scents first');voteForm();return true}return false};
+/* the two buttons beside each switch */
+const swButtons=(k,x,name,yes='Turn on',no='Turn off')=>{const on=running(x),w=on?no:yes;return`<button class="sm ghost" data-a="setDates" data-id="${k}" aria-label="Set dates for ${esc(name.toLowerCase())}">Set dates</button><button class="sm" data-a="flip" data-id="${k}" aria-label="${w.startsWith('Turn')?`Turn ${esc(name.toLowerCase())} ${on?'off':'on'}`:w+' '+esc(name.toLowerCase())}">${w}</button>`};
+async function turnSw(k){
+  if(!db||!S.ready||!DEALS){toast('Still loading, try again in a moment');return}
+  const t=timed(k),x=t.get(),on=!running(x);if(on&&swNeeds(k))return;
+  const n={on,start:x.start||'',end:x.end||''};if(on&&stat(n)==='ended')n.start=n.end='';
+  try{await t.set(n);toast(`${t.name}: ${on?stat(n)==='soon'?startsOn(n.start).toLowerCase():'on':'off'}. The website updates within a minute or two.`)}catch{}
+}
+function datesForm(k){
+  if(!db||!S.ready||!DEALS){toast('Still loading, try again in a moment');return}if(swNeeds(k))return;
+  const t=timed(k),x=t.get(),old=stat({...x,on:true})==='ended';
+  openModal(t.name,`<p style="margin-top:0">Choose when it turns itself on and off, in Perth time. Leave a date blank if you don’t need it.</p><div class="tools" style="justify-content:flex-start;margin-bottom:16px"><button type="button" class="sm" data-len="24">24 hours from now</button><button type="button" class="sm" data-len="168">7 days from now</button><button type="button" class="sm ghost" data-len="0">Clear dates</button></div>${fields(WHEN,{start:old?'':x.start,end:old?'':x.end,on:true})}<p class="note" id="t_n"></p>`,async()=>{
+    const n=read(WHEN);if(badDates(n))return false;if(stat({...n,on:true})==='ended'){toast('That end has already passed. Choose a later one');return false}
+    try{await t.set(n)}catch{return false}toast(t.name+': '+timeWords(n).toLowerCase()+'. The website updates within a minute or two.')});
+  const say=()=>{const n=read(WHEN);$('#t_n').textContent=n.on?stat(n)==='ended'?'That end has already passed.':!n.start&&!n.end?'On until you turn it off.':timeWords(n)+(n.start&&n.end&&stat(n)==='soon'?', then ends '+fmtWhen(n.end):stat(n)==='live'&&n.end?', then it turns itself off.':'.'):'It stays off, and the dates are kept for later.'};
+  $('#mform').querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{const h=+b.dataset.len,a=h?perthIn(0):'',z=h?perthIn(h*36e5):'';$('#f_start').value=a.slice(0,10);$('#f_start_t').value=a.slice(11);$('#f_end').value=z.slice(0,10);$('#f_end_t').value=z.slice(11);$('#f_on').checked=true;say()});
+  $('#mform').addEventListener('input',say);$('#mform').addEventListener('change',say);say();
+}
+const over=x=>stat({...x,on:true})==='ended',onWord=x=>over(x)?'Use again':x.on?'Turn off':'Turn on';
 function shopTag(x){
   const st=DEALS.statusOf(x);
   if(st==='live'&&x.place&&DEALS.bannerFor(x.place,S.banners)?.id!==x.id)return'<span class="tag">Waiting: a newer banner is showing</span>';
-  return`<span class="tag${st==='live'?' on':''}">${{live:'On the website now',soon:'Starts '+fmtDate(x.start),ended:'Ended',off:'Off'}[st]}</span>`;
+  return timeTag(x,'On the website now');
 }
 function websiteList(){
   if(!S.ready)return'<p class="mute">Loading…</p>';
   if(!SHOP||!DEALS)return'<p class="mute">Loading the website’s products…</p>';
   const order={live:0,soon:1,off:2,ended:3},sort=a=>[...a].sort((x,y)=>order[DEALS.statusOf(x)]-order[DEALS.statusOf(y)]||num(y.created)-num(x.created));
-  const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${{d:'Deal',b:'Banner',q:'Coupon'}[k]}" data-id="${esc(x.id)}">${x.on?'Turn off':'Turn on'}</button></div></td></tr>`;
+  const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${{d:'Deal',b:'Banner',q:'Coupon'}[k]}" data-id="${esc(x.id)}">${onWord(x)}</button></div></td></tr>`;
   const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>${rows}</tbody></table>`;
   return`${switchesCard()}${freePostCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${plainDeals().length?table(sort(plainDeals()).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
   ${setsCard(table)}
@@ -1430,7 +1476,7 @@ function websiteList(){
   ${finderCard()}${cartEmailCard()}`;
 }
 /* the box also shows while Rewards emails are running, because their codes need it */
-const boxShown=()=>S.couponBox||!!S.mailOn&&(S.settings.autoReward||S.settings.friendOn||S.settings.bdayOn);
+const boxShown=()=>S.couponBox||!!S.mailOn&&['autoReward','friendOn','bdayOn'].some(k=>['live','ended'].includes(stat(rwx(k))));
 function codesCard(){
   const own=S.codes.filter(k=>k.for!=='friend'&&k.for!=='hunt').sort((a,b)=>num(b.created)-num(a.created)),used=own.filter(codeUsed).length,friends=S.orders.filter(o=>live(o)&&/^FRIEND-/.test(o.coupon||'')).length;if(!own.length&&!friends)return'';
   return`<div class="card" style="margin-bottom:16px"><h2>Rewards codes</h2><p class="mute">Made for one shopper each. ${own.length} made, ${used} used, and ${friends} order${friends===1?'':'s'} from friends’ codes.</p>${own.length?`<ul class="list">${own.slice(0,8).map(k=>`<li><span><b>${esc(k.code)}</b><br><span class="mute small">${esc(C(k.who)?.name||'Customer removed')} · ${codeAmount(k)} off · ${codeWhat[k.for]||'reward'}</span></span><span class="tools"><span class="tag">${codeTag(k)}</span><button class="sm ghost" data-a="copy" data-text="${esc(k.code)}">Copy</button></span></li>`).join('')}</ul>`:''}</div>`;
@@ -1459,12 +1505,12 @@ const freePostNote=over=>{
 };
 function freePostCard(){
   const f=S.freePost,set=f&&f.over!=null;if(set&&f.on)freePostLoad().then(()=>{const e=$('#fp_warn'),n=e&&freePostNote(num(f.over));if(n?.bad){e.innerHTML=n.text;e.hidden=false}});
-  return`<div class="card" style="margin-bottom:16px"><h2>Free postage</h2>${set?`<ul class="list"><li><span><b>${esc(DEALS.freePostText(f))}</b> ${shopTag(f)}<br><span class="mute small">${when(f)}</span></span><span class="tools"><button class="sm ghost" data-a="freePost">Edit</button><button class="sm" data-a="switchFreePost">${f.on?'Turn off':'Turn on'}</button></span></li></ul><p class="note" id="fp_warn" hidden></p>`
+  return`<div class="card" style="margin-bottom:16px"><h2>Free postage</h2>${set?`<ul class="list"><li><span><b>${esc(DEALS.freePostText(f))}</b> ${shopTag(f)}<br><span class="mute small">${when(f)}</span></span><span class="tools"><button class="sm ghost" data-a="freePost">Edit</button><button class="sm" data-a="switchFreePost">${onWord(f)}</button></span></li></ul><p class="note" id="fp_warn" hidden></p>`
     :'<p class="mute">Off. Run it as a sale whenever you like: shoppers get free regular postage once they spend the amount you choose.</p><button data-a="freePost">Set up</button>'}</div>`;
 }
-function freePostForm(){
+function freePostForm(again){
   if(!db||!S.ready||!DEALS||!CAT){toast('Still loading, try again in a moment');return}
-  const f={over:70,start:'',end:'',on:true,...(S.freePost||{})},spec=[['over','Free when they spend ($)','number'],...WHEN];
+  const f={over:70,start:'',end:'',on:true,...(S.freePost||{}),...again},spec=[['over','Free when they spend ($)','number'],...WHEN];
   const gather=()=>{const n=read(spec),v=$('#f_over').value;return{...n,over:v===''||!(+v>=0)||+v>10000?NaN:+(+v).toFixed(2)}};
   openModal('Free postage',`${fields(spec,f)}<p class="note" id="fp_note">Checking your costs…</p><p class="mute small">The amount is what they spend after sales, deals and coupon codes, without postage. Express Post still costs the usual price. Your cost check leaves out coupon codes and your time.</p>`,async()=>{
     const n=gather();if(isNaN(n.over)){toast('Enter an amount');return false}if(badDates(n))return false;
@@ -1473,30 +1519,25 @@ function freePostForm(){
   freePostLoad(true).then(()=>{note();$('#mform')?.addEventListener('input',note)});
 }
 async function switchFreePost(){
-  const f=S.freePost,on=!f.on;if(on&&f.end&&f.end<today()){toast('The last day has passed. Choose new dates.');freePostForm();return}
+  const f=S.freePost,on=!f.on;if(over(f)){freePostForm(AGAIN);return}
   try{await db.doc('config/freePost').set({...f,on});toast('Free postage is '+(on?'on':'off')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
 }
 const CE={on:false,hours:4,subject:'Your candles are still in your cart',message:'You left something lovely behind. We’ve kept your cart so you can pick up where you left off.'};
 /* show or hide parts of the website: config documents pickup, coupons and scentFinder, each with on */
-const SWITCHES=[['scentFinder','Scent finder',()=>S.scentFinder?.on!==false,'The four-question quiz, its menu link and the “Find my scent” button.'],
-  ['coupons','Coupon code box',()=>S.couponBox,'A box in the cart for your coupon codes. Yours don’t work while it’s hidden. Once Rewards emails start, the box always shows, so shoppers can use those codes.'],
-  ['video','Home page video',()=>S.video,'A short silent video that plays over the main photo on the home page.'],
-  ['movement','Gentle movement',()=>S.movement,'The leaves sway a little and photos fade in as people scroll. It stays still for anyone whose device asks for less movement.'],
-  ['explore','Explore the scents',()=>S.explore,'Shoppers tap or swipe through your fragrances and see a candle and what’s in it. It’s part of Our fragrances, and while it’s hidden the plain list shows instead. Its photos are in Wording and photos.'],
-  ['giftbox','Build your ultimate bundle',()=>S.giftbox,'A page where shoppers make their own bundle and watch the price change. Your deals and bundles count, so turn some on first. It only lets in what fits one Australia Post box.'],
-  ['gift','Gift note',()=>S.gift,'A box for a short message, when a shopper ticks “This is a gift”. You see it on the Packing screen.'],
-  ['pickup','Local pickup',()=>S.pickup,'Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
+const SWITCHES=[['scentFinder','Scent finder','The four-question quiz, its menu link and the “Find my scent” button.'],
+  ['coupons','Coupon code box','A box in the cart for your coupon codes. Yours don’t work while it’s hidden. Once Rewards emails start, the box always shows, so shoppers can use those codes.'],
+  ['video','Home page video','A short silent video that plays over the main photo on the home page.'],
+  ['movement','Gentle movement','The leaves sway a little and photos fade in as people scroll. It stays still for anyone whose device asks for less movement.'],
+  ['explore','Explore the scents','Shoppers tap or swipe through your fragrances and see a candle and what’s in it. It’s part of Our fragrances, and while it’s hidden the plain list shows instead. Its photos are in Wording and photos.'],
+  ['giftbox','Build your ultimate bundle','A page where shoppers make their own bundle and watch the price change. Your deals and bundles count, so turn some on first. It only lets in what fits one Australia Post box.'],
+  ['gift','Gift note','A box for a short message, when a shopper ticks “This is a gift”. You see it on the Packing screen.'],
+  ['pickup','Local pickup','Free pickup in Katanning as a choice in the cart. You email them to arrange a time.']];
 const SECNOTE={fragrances:'The list of fragrances on the home page, and its menu link.',making:'The three photos of how your candles are made.',story:'How Coco and Lime began, near the bottom of the home page, and its link at the bottom of every page.',club:'The Rewards sign-up and everything about points. People already in it keep their points.',wholesale:'The wholesale card and its menu links.',custom:'The custom orders card and its menu links.',leaves:'The green leaves around every page.'};
 async function saveSite(part,msg){if(!db||!S.ready){toast('Still loading, try again in a moment');throw 0}
   try{await db.doc('config/site').set({...S.site,...part})}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast(msg||'Saved. The website updates within a minute or two.')}
-async function switchSec(k){const off=S.site.off||[],hide=!off.includes(k);try{await saveSite({off:hide?[...off,k]:off.filter(x=>x!==k)},SITE.SECTIONS[k]+(hide?' hidden':' showing')+'. The website updates within a minute or two.')}catch{}}
+const swRow=(k,name,what)=>{const x=timed(k).get();return`<li><span><b>${name}</b> ${timeTag(x,'Showing','Hidden')}<br><span class="mute small">${what}</span></span><span class="sw">${swButtons(k,x,name,'Show','Hide')}</span></li>`};
 function switchesCard(){
-  return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><p class="mute" style="margin-top:0">The vote, the hunt, customer photos and other extras are in <a href="#extras">Fun extras</a>.</p><ul class="list">${SWITCHES.map(([k,name,on,what])=>`<li><span><b>${name}</b> <span class="tag${on()?' on':''}">${on()?'Showing':'Hidden'}</span><br><span class="mute small">${what}</span></span><button class="sm" data-a="switchSite" data-id="${k}" aria-label="${on()?'Hide':'Show'} ${name.toLowerCase()}">${on()?'Hide':'Show'}</button></li>`).join('')}${SITE?Object.entries(SITE.SECTIONS).map(([k,name])=>{const on=!(S.site.off||[]).includes(k);return`<li><span><b>${name}</b> <span class="tag${on?' on':''}">${on?'Showing':'Hidden'}</span><br><span class="mute small">${SECNOTE[k]}</span></span><button class="sm" data-a="switchSec" data-id="${k}" aria-label="${on?'Hide':'Show'} ${name.toLowerCase()}">${on?'Hide':'Show'}</button></li>`}).join(''):''}</ul></div>`;
-}
-async function switchSite(k){
-  const x=SWITCHES.find(i=>i[0]===k);if(!x)return;
-  if(!db||!S.ready||S.scentFinder===undefined){toast('Still loading, try again in a moment');return}
-  const on=!x[2]();try{await db.doc('config/'+k).set({...(k==='scentFinder'?S.scentFinder:{}),on});toast(x[1]+(on?' is showing':' is hidden')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
+  return`<div class="card" style="margin-bottom:16px"><h2>Show or hide on the website</h2><p class="mute" style="margin-top:0">Each one can turn itself on and off at a time you choose. Tap Set dates. The vote, the hunt, customer photos and other extras are in <a href="#extras">Fun extras</a>.</p><ul class="list">${SWITCHES.map(([k,name,what])=>swRow(k,name,what)).join('')}${SITE?Object.entries(SITE.SECTIONS).map(([k,name])=>swRow('sec-'+k,name,SECNOTE[k])).join(''):''}</ul></div>`;
 }
 
 /* website wording and markets */
@@ -1619,9 +1660,9 @@ function marketForm(id){
 /* coupon codes */
 const couponRules=c=>[DEALS.codeLabel(c),num(c.min)?'when they spend '+DEALS.dollars(c.min)+' or more':'',c.reward?'a Rewards reward: full-price items only':c.stack?'on top of sales and deals':'full-price items only'].filter(Boolean).join(' · ');
 const usedBy=c=>{const n=S.orders.filter(o=>o.coupon===c.code&&live(o)).length;return c.limit?n>=c.limit?`Used up (${n} of ${c.limit})`:`Used ${n} of ${c.limit} times`:`Used on ${n} order${n===1?'':'s'}`};
-function couponForm(id){
+function couponForm(id,again){
   if(!DEALS){toast('Still loading, try again in a moment');return}
-  const old=id?S.coupons.find(c=>c.id===id):null,c=old?{...old}:{id:uid(),code:'',kind:'percent',value:'',min:'',stack:false,on:true,start:'',end:'',created:Date.now()};
+  const old=id?S.coupons.find(c=>c.id===id):null,c=old?{...old,...again}:{id:uid(),code:'',kind:'percent',value:'',min:'',stack:false,on:true,start:'',end:'',created:Date.now()};
   const spec=[['code','Code shoppers type','text',0,1],['kind','Takes off','select',[['percent','A percentage (%)'],['amount','A dollar amount ($)']]],['value','How much','number'],['min','Minimum spend ($, blank = none)','number'],['limit','How many orders can use it (blank = no limit)','number'],...(c.reward?[]:[['stack','Also use it on sale prices and deals','check',0,1]])];
   const gather=()=>{const n={...c,...read(spec),...read(WHEN)};n.code=DEALS.codeText(n.code);n.value=+n.value.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.max(0,Math.floor(n.limit));return n};
   openModal(old?'Edit coupon code':'Add coupon code',fields(spec,{...c,min:c.min||'',limit:c.limit||''})+'<p class="note" id="c_note"></p><div class="sect">When</div>'+fields(WHEN,c),
@@ -1641,15 +1682,15 @@ function couponForm(id){
 }
 
 /* scent finder */
-const finderNow=()=>FINDER.mergeFinder(SCENTS,S.scentFinder||{},CAT?.scents||[]);
+const finderNow=()=>FINDER.mergeFinder(SCENTS,S.conf.scentFinder||{},CAT?.scents||[]);
 function finderCard(){
   const f=finderNow();
   return`<div class="card" style="margin-top:16px"><div class="head" style="margin-bottom:10px"><h2 style="margin:0">Scent finder <span class="tag${f.on?' on':''}">${f.on?'Showing':'Hidden'}</span></h2><a href="../scent-finder.html" target="_blank" rel="noopener" class="small" style="color:var(--lk)">Try it on the website</a></div>
   <table class="stack"><thead><tr><th>Fragrance</th><th aria-label="Actions"></th></tr></thead><tbody>${f.scents.map(x=>`<tr class="click" tabindex="0" data-open="f:${esc(x.name)}"><td><b>${esc(x.name)}</b><br><span class="mute small">${esc(x.about)}</span></td><td>${x.skip?'<span class="tag">Left out</span>':x.check?'<span class="tag w">My guess, please check</span>':''}</td></tr>`).join('')}</tbody></table>
   <table class="stack" style="margin-top:14px"><thead><tr><th>Question</th></tr></thead><tbody>${f.questions.map(q=>`<tr class="click" tabindex="0" data-open="n:${esc(q.key)}"><td><b>${esc(q.ask)}</b><br><span class="mute small">${q.options.map(o=>esc(o[1])).join(' · ')}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
-const saveFinder=async part=>{if(!db||!S.ready||S.scentFinder===undefined){toast('Still loading, try again in a moment');throw 0}
-  const o=S.scentFinder||{};try{await db.doc('config/scentFinder').set({on:true,...o,scents:{...o.scents,...part.scents},questions:{...o.questions,...part.questions}})}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast('Saved. The website updates within a minute or two.')};
+const saveFinder=async part=>{if(!db||!S.ready||S.conf.scentFinder===undefined){toast('Still loading, try again in a moment');throw 0}
+  const o=S.conf.scentFinder||{};try{await db.doc('config/scentFinder').set({on:true,...o,scents:{...o.scents,...part.scents},questions:{...o.questions,...part.questions}})}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast('Saved. The website updates within a minute or two.')};
 const LEVELS=[[0,'Not at all'],[1,'A little'],[2,'Somewhat'],[3,'Quite well'],[4,'Well'],[5,'Very well'],[6,'Perfectly']];
 function finderForm(name){
   const f=finderNow(),x=f.scents.find(i=>i.name===name);if(!x)return;
@@ -1669,18 +1710,18 @@ function questionForm(key){
     await saveFinder({questions:{[key]:{ask,options:Object.fromEntries(o)}}})});
 }
 function cartEmailCard(){
-  const c={...CE,...S.cartEmail},sent=S.carts.filter(x=>x.sentAt).length,wait=S.carts.length-sent;
-  return`<div class="card" style="margin-top:16px"><h2>Unfinished cart emails ${c.on?'<span class="tag on">On</span>':'<span class="tag">Off</span>'}</h2>
+  const c={...CE,...S.conf.cartEmail},sent=S.carts.filter(x=>x.sentAt).length,wait=S.carts.length-sent;
+  return`<div class="card" style="margin-top:16px"><h2>Unfinished cart emails ${timeTag(c)}</h2>
   <p class="mute" style="margin-top:0">Shoppers can tick a box in the cart to get one reminder if they don’t finish their order. It goes out ${num(c.hours)} hour${num(c.hours)===1?'':'s'} later, between 8 am and 8 pm Perth time.</p>
   <p>${wait} cart${wait===1?'':'s'} being remembered · ${sent} reminder${sent===1?'':'s'} sent in the last 60 days</p>
-  <div class="tools" style="justify-content:flex-start"><button class="sm" data-a="cartEmail">Edit or turn ${c.on?'off':'on'}</button><button class="sm ghost" data-a="cartTest">Send me a test</button></div></div>`;
+  <div class="tools" style="justify-content:flex-start"><button class="sm" data-a="cartEmail">Edit</button>${swButtons('cartEmail',c,'unfinished cart emails')}<button class="sm ghost" data-a="cartTest">Send me a test</button></div></div>`;
 }
 function cartEmailForm(){
   const spec=[['hours','Hours to wait','number'],['subject','Subject','text',0,1],['message','Message','area'],['on','Turned on','check',0,1]];
-  openModal('Unfinished cart emails',fields(spec,{...CE,...S.cartEmail})+'<p class="note small">Their items, a “Finish my order” button, your business details and an unsubscribe link are added for you.</p>',
+  openModal('Unfinished cart emails',fields(spec,{...CE,...S.conf.cartEmail})+'<p class="note small">Their items, a “Finish my order” button, your business details and an unsubscribe link are added for you.</p>',
   async()=>{const n=read(spec);if(!(n.hours>=1&&n.hours<=48)){toast('Choose between 1 and 48 hours');return false}if(!n.subject||!n.message){toast('Fill in the subject and message');return false}
     if(!db||!S.ready){toast('Still loading, try again in a moment');return false}
-    try{await db.doc('config/cartEmail').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved')});
+    const all={...S.conf.cartEmail,...n};if(all.on&&over(all))all.start=all.end='';try{await db.doc('config/cartEmail').set(all)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved')});
 }
 async function cartEmailTest(){
   try{const {data:{session}}=await SB.auth.getSession();
@@ -1688,15 +1729,19 @@ async function cartEmailTest(){
     toast(r.ok?'Test sent to '+j.to:j.error||'Couldn’t send the test')}catch(e){toast('Couldn’t send the test')}
 }
 async function switchShop(col,id){const x=(col==='banners'?allBanners():S[col]).find(i=>i.id===id);if(!x)return;
+  if(over(x)){({deals:dealForm,banners:bannerForm,coupons:couponForm})[col](id,AGAIN);return}
   if(col==='banners'&&!x.on){const bad=banProblem(x);if(bad){toast(bad);return}}
-  if(!x.on&&DEALS.statusOf({...x,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
+  
   try{await save(col,{...x,on:!x.on,...(col==='banners'&&!x.on?{created:Date.now()}:{})});toast(x.on?'Turned off':'Turned on')}catch(e){}}
-const WHEN=[['start','Starts (blank = straight away)','date'],['end','Last day (blank = until you turn it off)','date'],['on','Turned on','check',0,1]];
-const badDates=n=>{if(n.start&&n.end&&n.end<n.start){toast('The last day is before the start date');return true}return false};
-function dealForm(id){
+const WHEN=[['start','Starts (blank = straight away)','when','start of the day'],['end','Ends (blank = until you turn it off)','when','end of the day'],['on','Turned on','check',0,1]];
+const badDates=n=>{
+  for(const k of['start','end'])if($(`#f_${k}_t`)?.value&&!$('#f_'+k).value){toast('Choose a day to go with the time');return true}
+  if(n.start&&n.end&&DEALS.endsAt(n.end)<=DEALS.startsAt(n.start)){toast('It ends before it starts. Check the dates');return true}return false};
+const AGAIN={start:'',end:'',on:true};// "Use again": the same thing with fresh dates
+function dealForm(id,again){
   if(!SHOP||!DEALS){toast('Still loading, try again in a moment');return}
   const old=id?S.deals.find(d=>d.id===id):null;
-  const d=old?{...old}:{id:uid(),qty:2,price:'',types:[],mix:false,on:true,start:'',end:'',created:Date.now()};
+  const d=old?{...old,...again}:{id:uid(),qty:2,price:'',types:[],mix:false,on:true,start:'',end:'',created:Date.now()};
   openModal(old?'Edit deal':'Add deal',`${fields([['qty','How many','number'],['price','For this price in total ($)','number']],d)}
    <div class="sect">Which products?</div><div class="fgrid">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="d_t" value="${esc(t.id)}"${d.types.includes(t.id)?' checked':''}> ${esc(t.name)} <span class="mute">${money(normalPrice(t))}</span></label>`).join('')}</div>
    <div class="fgrid" style="margin-top:14px"><label class="full">What counts towards the deal?<select id="d_mix">${opts([['','The same product, in any fragrances'],['1','Any mix of the ticked products']],d.mix?'1':'')}</select></label></div>
@@ -1730,19 +1775,19 @@ function setSums(d){
 }
 function setsCard(table){
   const rows=allSets().map(d=>{const m=setSums(d),bad=m.keep!==null&&m.keep<0;
-    return`<tr class="click" tabindex="0" data-open="g:${esc(d.id)}"><td><b>${esc(d.name)}</b> · <b>${DEALS.dollars(d.price)}</b><br><span class="mute small">${esc(DEALS.setText(d,SHOP))}<br>Normally ${money(m.normal)}, ${m.save>0?'saves '+money(m.save):'<b>no saving</b>'}${m.keep===null?'':bad?` · <b>you’d lose ${money(-m.keep)}</b>`:` · you keep about ${money(m.keep)}`}</span></td><td class="small">${when(d)}</td><td>${shopTag(d)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button><button class="sm" data-a="switchSet" data-id="${esc(d.id)}" aria-label="Turn ${d.on?'off':'on'} ${esc(d.name)}">${d.on?'Turn off':'Turn on'}</button></div></td></tr>`}).join('');
+    return`<tr class="click" tabindex="0" data-open="g:${esc(d.id)}"><td><b>${esc(d.name)}</b> · <b>${DEALS.dollars(d.price)}</b><br><span class="mute small">${esc(DEALS.setText(d,SHOP))}<br>Normally ${money(m.normal)}, ${m.save>0?'saves '+money(m.save):'<b>no saving</b>'}${m.keep===null?'':bad?` · <b>you’d lose ${money(-m.keep)}</b>`:` · you keep about ${money(m.keep)}`}</span></td><td class="small">${when(d)}</td><td>${shopTag(d)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button><button class="sm" data-a="switchSet" data-id="${esc(d.id)}" aria-label="${onWord(d)}: ${esc(d.name)}">${onWord(d)}</button></div></td></tr>`}).join('');
   return`<div class="card" style="margin-bottom:16px"><h2>Bundles</h2><p class="mute" style="margin-top:0">A set of products for one price. Shoppers choose the fragrances on the home page and add it all at once.</p>${rows?table(rows,'Bundle'):'<p class="mute">No bundles yet.</p>'}</div>`;
 }
 async function switchSet(id){
   const d=allSets().find(x=>x.id===id);if(!d)return;
   const gone=setDoc(d).types.find(t=>SHOP.find(x=>x.id===t)?.hide);if(!d.on&&gone){toast(typeName(gone)+' is hidden on the website, so shoppers couldn’t buy this bundle. Show it in Website products first.');return}
-  if(!d.on){if(DEALS.statusOf({...d,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
-    if(setSums(d).save<=0){toast('This bundle costs as much as buying the items separately. Open it and lower the price first.');return}}
+  if(over(d)){setForm(id,AGAIN);return}
+  if(!d.on){if(setSums(d).save<=0){toast('This bundle costs as much as buying the items separately. Open it and lower the price first.');return}}
   try{await save('deals',setDoc({...d,on:!d.on}));toast(d.on?'Turned off':'Turned on')}catch{}
 }
-function setForm(id){
+function setForm(id,again){
   if(!SHOP||!DEALS||!S.ready){toast('Still loading, try again in a moment');return}
-  const old=id?allSets().find(x=>x.id===id):null,d=old?{...old}:{id:uid(),name:'',price:'',set:{},on:true,start:'',end:'',created:Date.now()},any=Object.keys(d.set).find(k=>k.includes('|'));
+  const old=id?allSets().find(x=>x.id===id):null,d=old?{...old,...again}:{id:uid(),name:'',price:'',set:{},on:true,start:'',end:'',created:Date.now()},any=Object.keys(d.set).find(k=>k.includes('|'));
   openModal(old?'Edit bundle':'Add bundle',`${fields([['name','Name, such as Gift Pack','text',0,1]],d)}<div class="sect">What’s in it?</div><div class="fgrid">${SHOP.map(t=>`<label>${esc(t.name)} (${money(normalPrice(t))})<input type="number" class="b_q" data-t="${esc(t.id)}" min="0" max="20" step="1" inputmode="numeric" placeholder="0" value="${d.set[t.id]||''}"></label>`).join('')}</div>
    <div class="sect">Let shoppers choose the product (optional)</div><p class="mute small" style="margin-top:0">For example, any 2 from Rose Gold and Black Monaco. Tick at least two.</p><div class="fgrid"><label>How many they choose<input type="number" id="b_any" min="0" max="20" step="1" inputmode="numeric" placeholder="0" value="${any?d.set[any]:''}"></label></div><div class="fgrid" style="margin-top:10px">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="b_t" value="${esc(t.id)}"${any&&any.split('|').includes(t.id)?' checked':''}> ${esc(t.name)}</label>`).join('')}</div>
    <div style="height:14px"></div>${fields([['price','Price for the whole bundle ($)','number',0,1]],d)}<p class="note" id="b_note"></p><div class="sect">When</div>${fields(WHEN,d)}`,
@@ -1787,14 +1832,14 @@ function banProblem(b){
   if(/free (regular )?post/i.test(b.title+' '+(b.text||''))&&!(S.freePost&&['live','soon'].includes(DEALS.statusOf(S.freePost))))return'Your free postage offer is off. Turn it on further up this page first, so the banner is true.';
   if(b.link==='index.html#markets'&&!S.markets.some(m=>m.date>=today()))return'Add the market in Wording and photos first, so shoppers can see where and when.';
   if(b.link?.startsWith('index.html#b')&&!allSets().some(d=>DEALS.statusOf(d)==='live'&&(b.link==='index.html#bundles'||b.link==='index.html#b-'+d.id)))return'That bundle is off. Turn it on first, so the button goes somewhere.';
-  if(b.link==='index.html#vote'&&!S.vote?.on)return'The vote is off. Turn it on in Fun extras first.';
+  if(b.link==='index.html#vote'&&!S.voteOn)return'The vote is off. Turn it on in Fun extras first.';
   if(b.link==='send-photo.html'&&!S.wallOn)return'Customer photos are off. Turn them on in Fun extras first.';
   return'';
 }
 function bannerForm(id,preset){
   if(!SHOP||!DEALS||!SITE||!S.ready){toast('Still loading, try again in a moment');return}
   const old=id?allBanners().find(b=>b.id===id):null,starter=/^ban-/.test(id||'');
-  const b=old?{...old}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',photo:'',tone:'',look:'side',on:true,start:'',end:'',created:Date.now(),...preset};b.tone=b.tone||(b.place==='home'?'light':'black');
+  const b=old?{...old,...preset}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',photo:'',tone:'',look:'side',on:true,start:'',end:'',created:Date.now(),...preset};b.tone=b.tone||(b.place==='home'?'light':'black');
   const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['tone','Colour','select',Object.entries(SITE.TONES)],['img','Photo','select',[['','No photo'],...SHOP.filter(t=>!t.added).map(t=>[t.img,t.name]),['own','My own photo']]],['look','Photo goes','select',[['side','Beside the words'],['over','Behind the words']]]];
   b.img=b.photo?'own':b.img;
   openModal(old?'Edit banner':'Add banner',fields(spec,b)+`<div id="b_own" style="margin-top:12px">${picField(b.photo?SITE.photoUrl(b.photo):'','')}</div><p class="note" id="b_warn" hidden></p>${PREVBAR}<div class="sect">When</div>`+fields(WHEN,b),
@@ -1817,22 +1862,22 @@ function bannerForm(id,preset){
 let HUNT=null;const sentPic={};
 import('../assets/hunt.js').then(h=>{HUNT=h;if(view==='extras')refresh()}).catch(()=>{});
 const FUNBASE={vote:{q:'Which scent should we make next?',text:''},hunt:{off:5,min:50,limit:100,days:'7'},meter:{more:'Spend {amount} more for free regular postage.',done:'You’ve got free regular postage.'}};
-const huntNow=()=>({...FUNBASE.hunt,...S.hunt,words:{...HUNT?.HUNTWORDS,...S.hunt?.words}});
+const huntNow=()=>({...FUNBASE.hunt,...S.conf.hunt,words:{...HUNT?.HUNTWORDS,...S.conf.hunt?.words}});
 const huntItems=h=>HUNT?Object.entries(HUNT.ITEMS).filter(([k])=>h.items?.[k]?.on!==false).map(([k,i])=>({k,name:i.name,page:h.items?.[k]?.page||i.page})):[];
 const huntCodes=()=>S.codes.filter(k=>k.for==='hunt');
 async function saveFun(k,v,msg){if(!db||!S.ready){toast('Still loading, try again in a moment');throw 0}
   try{await db.doc('config/'+k).set(v)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));throw e}toast(msg||'Saved. The website updates within a minute or two.')}
 function extrasView(){
   if(!S.ready||!HUNT||!DEALS||!SITE)return'<p class="mute">Loading…</p>';
-  const card=(k,name,on,what,body='',more='',tag='')=>`<div class="card" id="x_${k}"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">${name} ${tag||`<span class="tag${on?' on':''}">${on?'On':'Off'}</span>`}</h2><div class="tools">${more}<button class="sm" data-a="switchFun" data-id="${k}" aria-label="Turn ${name.toLowerCase()} ${on?'off':'on'}">Turn ${on?'off':'on'}</button></div></div><p class="mute" style="margin:0">${what}</p>${body}</div>`;
+  const card=(k,name,x,what,body='',more='',own='')=>`<div class="card" id="x_${k}"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">${name} ${timeTag(x)}</h2><div class="tools">${more}${own||swButtons(k,x,name)}</div></div><p class="mute" style="margin:0">${what}</p>${body}</div>`;
   const edit=(k,l='Edit')=>`<button class="sm ghost" data-a="editFun" data-id="${k}" aria-label="${l} ${k==='light'?'light the candle':k==='meter'?'the filling candle':k}">${l}</button>`;
   return`<div style="display:grid;gap:16px">${photosCard(card,edit)}${huntCard(card,edit)}${voteCard(card,edit)}
-  ${card('light','Light the candle',S.light,'On the home page. Shoppers tap Black Monaco, the flame flickers on and the page dims to a warm glow.','',edit('light','Change words'))}
-  ${card('meter','Candle that fills up in the cart',S.meter?.on!==false,S.freePost&&DEALS.statusOf(S.freePost)==='live'?'Showing in the cart now. It fills with wax as people get closer to free postage.':'Only shows while your free postage offer is on, and that’s off at the moment. You can turn it on in Sales and banners.','',edit('meter','Change words'))}</div>`;
+  ${card('light','Light the candle',timed('light').get(),'On the home page. Shoppers tap Black Monaco, the flame flickers on and the page dims to a warm glow.','',edit('light','Change words'))}
+  ${card('meter','Candle that fills up in the cart',timed('meter').get(),S.freePost&&DEALS.statusOf(S.freePost)==='live'?'Showing in the cart now. It fills with wax as people get closer to free postage.':'Only shows while your free postage offer is on, and that’s off at the moment. You can turn it on in Sales and banners.','',edit('meter','Change words'))}</div>`;
 }
 function photosCard(card,edit){
   const wait=[...S.sent].sort((a,b)=>num(a.at)-num(b.at)),up=[...S.wall].sort((a,b)=>num(b.at)-num(a.at));wait.slice(0,12).forEach(x=>loadSent(x.id));
-  return card('wall','Customer photos',S.wallOn,'People send you a photo from the “Send us your photo” page. Nothing goes on your website until you say yes, and that part of your home page stays hidden until there’s one to show.',
+  return card('wall','Customer photos',timed('wall').get(),'People send you a photo from the “Send us your photo” page. Nothing goes on your website until you say yes, and that part of your home page stays hidden until there’s one to show.',
    `${wait.length?`<div class="sect">Waiting for you (${wait.length})</div><div class="sentgrid">${wait.slice(0,12).map(x=>`<div><img data-sent="${esc(x.id)}"${sentPic[x.id]?` src="${sentPic[x.id]}"`:''} alt="Photo from ${esc(x.name)}"><p class="small"><b>${esc(x.name)}</b>${x.words?'<br>'+esc(x.words):''}<br><span class="mute">${fmtDate(new Date(num(x.at)+288e5).toISOString().slice(0,10))}</span></p><div class="tools"><button class="sm pri" data-a="okPhoto" data-id="${esc(x.id)}">Check and add</button><button class="sm ghost" data-a="noPhoto" data-id="${esc(x.id)}" aria-label="Delete photo from ${esc(x.name)}">Delete</button></div></div>`).join('')}</div>${wait.length>12?'<p class="mute small">More will show here once you’ve been through these.</p>':''}`:'<p class="note">No photos waiting.</p>'}
    ${up.length?`<div class="sect">On your website (${up.length})</div><div class="sentgrid">${up.map(x=>`<div><img src="/.netlify/functions/photo?wall=${esc(x.id)}" alt="Photo from ${esc(x.name)}" loading="lazy"><p class="small"><b>${esc(x.name)}</b>${x.words?'<br>'+esc(x.words):''}</p><div class="tools"><button class="sm ghost" data-a="offPhoto" data-id="${esc(x.id)}" aria-label="Take down photo from ${esc(x.name)}">Take down</button></div></div>`).join('')}</div><p class="mute small">The home page shows the newest 8.</p>`:''}`,`${edit('wall','Change words')}${edit('photo','Change the form’s words')}`);
 }
@@ -1852,29 +1897,28 @@ const offPhoto=id=>confirmBox('Take this photo off your website and delete it? I
 
 /* the vote: counts are kept apart for each poll, so a fresh count is just a new poll id */
 function voteCard(card,edit){
-  const v={...FUNBASE.vote,...S.vote},o=v.options||[],c=S.votes.find(x=>x.id===v.poll)?.c||{},sum=o.reduce((a,x)=>a+num(c[x.id]),0),top=Math.max(1,...o.map(x=>num(c[x.id])));
-  return card('vote','Vote for the next scent',!!v.on,'On the home page. Each person can vote once on their phone or computer, and only you see the results.',
+  const v={...FUNBASE.vote,...S.conf.vote},o=v.options||[],c=S.votes.find(x=>x.id===v.poll)?.c||{},sum=o.reduce((a,x)=>a+num(c[x.id]),0),top=Math.max(1,...o.map(x=>num(c[x.id])));
+  return card('vote','Vote for the next scent',timed('vote').get(),'On the home page. Each person can vote once on their phone or computer, and only you see the results.',
     o.length?`<div style="margin-top:14px"><b>${esc(v.q)}</b>${o.map(x=>{const n=num(c[x.id]);return`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(x.name)}</span><b>${n} vote${n===1?'':'s'}${sum?` <span class="mute" style="font-weight:400">${Math.round(n/sum*100)}%</span>`:''}</b></div><div style="height:10px;border-radius:5px;background:var(--soft);margin-top:4px"><div style="height:10px;border-radius:5px;background:var(--ink);width:${n/top*100}%"></div></div></div>`}).join('')}</div>`:'<p class="note">Add the two or three scents you’re thinking about, then turn it on.</p>',
     `${o.length&&sum?'<button class="sm ghost" data-a="freshVote">Start a fresh count</button>':''}${edit('vote',o.length?'Edit':'Set up')}`);
 }
 function voteForm(){
-  const v={...FUNBASE.vote,...S.vote},o=v.options||[];
+  const v={...FUNBASE.vote,...S.conf.vote},o=v.options||[];
   openModal('Vote for the next scent',`<div class="fgrid"><label class="full">Question<input id="vo_q" maxlength="120" value="${esc(v.q)}"></label><label class="full">A line under it (optional)<input id="vo_t" maxlength="200" value="${esc(v.text)}"></label></div>${[0,1,2].map(i=>`<div class="sect">Scent ${i+1}${i===2?' (optional)':''}</div><div class="fgrid"><label class="full">Name<input id="vo_n${i}" maxlength="40" value="${esc(o[i]?.name||'')}"></label><label class="full">What it smells like (optional)<input id="vo_a${i}" maxlength="140" value="${esc(o[i]?.about||'')}"></label></div>`).join('')}<label class="chk" style="margin-top:16px"><input type="checkbox" id="vo_on"${v.on?' checked':''}> Turned on</label><p class="note small">If you swap in a different scent after people have voted, start a fresh count too. Otherwise the new scent keeps the old one’s votes.</p>`,async()=>{
-    const n={poll:v.poll||uid(),q:$('#vo_q').value.trim()||FUNBASE.vote.q,text:$('#vo_t').value.trim(),on:$('#vo_on').checked,options:[0,1,2].map(i=>({id:'o'+(i+1),name:$('#vo_n'+i).value.trim(),about:$('#vo_a'+i).value.trim()})).filter(x=>x.name)};
+    const n={poll:v.poll||uid(),q:$('#vo_q').value.trim()||FUNBASE.vote.q,text:$('#vo_t').value.trim(),start:v.start||'',end:v.end||'',on:$('#vo_on').checked,options:[0,1,2].map(i=>({id:'o'+(i+1),name:$('#vo_n'+i).value.trim(),about:$('#vo_a'+i).value.trim()})).filter(x=>x.name)};
     if(new Set(n.options.map(x=>x.name.toLowerCase())).size<n.options.length){toast('Two of the scents have the same name');return false}
-    if(n.on&&n.options.length<2){toast('Add at least two scents');return false}await saveFun('vote',n)});
+    if(n.on&&n.options.length<2){toast('Add at least two scents');return false}if(n.on&&over(n))n.start=n.end='';await saveFun('vote',n)});
 }
-const freshVote=()=>confirmBox('Start again from zero? Everyone can vote again, and these results are cleared.',async()=>{const old=S.vote.poll;await saveFun('vote',{...S.vote,poll:uid()},'Fresh count started');remove('votes',old).catch(()=>{})},'Start fresh');
+const freshVote=()=>confirmBox('Start again from zero? Everyone can vote again, and these results are cleared.',async()=>{const old=S.conf.vote.poll;await saveFun('vote',{...S.conf.vote,poll:uid()},'Fresh count started');remove('votes',old).catch(()=>{})},'Start fresh');
 
 /* the hunt: start and end are always set when it's switched on. round changes for each new hunt, so everyone can play again */
 function huntCard(card,edit){
-  const h=huntNow(),st=h.round||h.days==='own'?DEALS.statusOf(h):'off',its=huntItems(h),all=huntCodes(),mine=all.filter(k=>k.id.startsWith('hunt-'+h.round+'-')),used=mine.filter(codeUsed).length,on=st==='live'||st==='soon';
+  const h=huntNow(),st=stat(h),its=huntItems(h),all=huntCodes(),mine=all.filter(k=>k.id.startsWith('hunt-'+h.round+'-')),used=mine.filter(codeUsed).length,on=st==='live'||st==='soon';
   if(on)freePostLoad().then(()=>{const e=$('#x_hw'),n=e&&huntNote(h);if(n?.bad){e.innerHTML=n.text;e.hidden=false}});
-  const tag=`<span class="tag${st==='live'?' on':''}">${st==='live'?'On until '+fmtDate(h.end):st==='soon'?'Starts '+fmtDate(h.start):st==='ended'?'Finished '+fmtDate(h.end):'Off'}</span>`;
-  return card('hunt','Secret discount hunt',on,`Shoppers look around your website for ${its.length} little thing${its.length===1?'':'s'}. Finding them all unlocks one code for <b>${DEALS.dollars(h.off)} off</b> when they spend ${DEALS.dollars(h.min)} or more on full-price items. Each code works once, for 7 days.`,
+  return card('hunt','Secret discount hunt',h,`Shoppers look around your website for ${its.length} little thing${its.length===1?'':'s'}. Finding them all unlocks one code for <b>${DEALS.dollars(h.off)} off</b> when they spend ${DEALS.dollars(h.min)} or more on full-price items. Each code works once, for 7 days.`,
    `<ul class="finds">${its.map(i=>`<li>${HUNT.ITEMS[i.k].art}<span><b>${i.name}</b><br><span class="mute small">${HUNT.HIDEOUTS.find(p=>p[0]===i.page)?.[1]||i.page}</span></span></li>`).join('')}</ul>
-    ${on?'':`<p class="note">${h.days==='own'&&h.end>=today()?`Turn it on and it runs from ${when(h)}.`:h.end>=today()&&h.round&&h.days!=='own'?`You stopped this one early. Turn it on and it carries on until ${fmtDate(h.end)}.`:'Turn it on and it runs for 7 days, then finishes by itself.'}</p>`}
-    ${mine.length?`<p class="small"><b>${mine.length}</b> of ${num(h.limit)} codes claimed, <b>${used}</b> used.</p>`:''}<p class="note" id="x_hw" hidden></p><p class="mute small" style="margin-bottom:0">It’s a surprise, so nothing on the website mentions it. When someone taps one, a little window tells them how many are left.</p>`,edit('hunt'),tag);
+    <p class="note">${on?`Runs ${when(h).replace('From','from')}.`:h.end&&!over(h)&&h.round?`Turn it on and it runs ${stat({...h,on:true})==='soon'?'from '+when(h):'until '+fmtWhen(h.end)}.`:'Turn it on and it runs for exactly 7 days, then finishes by itself. Or tap Edit to choose your own dates.'}</p>
+    ${mine.length?`<p class="small"><b>${mine.length}</b> of ${num(h.limit)} codes claimed, <b>${used}</b> used.</p>`:''}<p class="note" id="x_hw" hidden></p><p class="mute small" style="margin-bottom:0">It’s a surprise, so nothing on the website mentions it. When someone taps one, a little window tells them how many are left.</p>`,edit('hunt'),`<button class="sm" data-a="switchFun" data-id="hunt" aria-label="Turn the hunt ${on?'off':'on'}">${on?'Turn off':h.end&&over(h)&&h.round?'Run it again':'Turn on'}</button>`);
 }
 /* what's left from the tightest orders that could use a hunt code */
 function huntNote(h){
@@ -1886,29 +1930,26 @@ function huntNote(h){
   return w.keep<-.004?{bad:true,text:`<b>Some orders would lose money.</b> The worst is ${what}: you’d lose about <b>${money(-w.keep)}</b>.${free?' Your free postage offer is part of that.':''} Try a smaller amount or a bigger minimum.${no}`}:{text:`No order HQ checked loses money. You’d keep the least on ${what}: about <b>${money(w.keep)}</b> after making it${free?' and paying for free postage':''}.${no}`};
 }
 function huntForm(){
-  const h=huntNow(),spec=[['off','Takes off ($)','number'],['min','Minimum spend on full-price items ($)','number'],['limit','Most codes to give out','number'],['days','When','select',[['7','7 days, from when I turn it on'],['own','Dates I choose']],1]],dates=[['start','First day','date'],['end','Last day','date']],words=[['found','When they find one','text',0,1],['more','How many are left','text',0,1],['again','When they tap one they already have','text',0,1],['all','When they’ve found everything','text',0,1],['prize','Above the code','text',0,1]];
+  const h=huntNow(),spec=[['off','Takes off ($)','number'],['min','Minimum spend on full-price items ($)','number'],['limit','Most codes to give out','number'],['days','When','select',[['7','7 days, from when I turn it on'],['own','Dates I choose']],1]],dates=[['start','Starts','when','start of the day'],['end','Ends','when','end of the day']],words=[['found','When they find one','text',0,1],['more','How many are left','text',0,1],['again','When they tap one they already have','text',0,1],['all','When they’ve found everything','text',0,1],['prize','Above the code','text',0,1]];
   const sel=(k,i)=>`<label>${i.name} <span class="mute">hides on</span><select id="hu_${k}">${opts([...HUNT.HIDEOUTS,['','Nowhere, leave it out']],h.items?.[k]?.on===false?'':h.items?.[k]?.page||i.page)}</select></label>`;
   openModal('Secret discount hunt',`${fields(spec,h)}<div id="hu_d" style="margin-top:12px">${fields(dates,h.days==='own'?h:{})}</div><p class="note" id="hu_n">Checking your costs…</p><div class="sect">Words in the little window</div>${fields(words,h.words)}<p class="mute small">Keep <b>{item}</b> where you want the name of what they found, and <b>{left}</b> where you want how many are left. The code, the amount, the minimum spend and the last day to use it are added for you.</p><div class="sect">What’s hidden, and where</div><div class="fgrid">${Object.entries(HUNT.ITEMS).map(([k,i])=>sel(k,i)).join('')}</div>`,async()=>{
-    const n={...S.hunt,...read(spec),words:read(words),items:Object.fromEntries(Object.keys(HUNT.ITEMS).map(k=>{const p=$('#hu_'+k).value;return[k,{on:!!p,page:p||HUNT.ITEMS[k].page}]}))},d=read(dates);n.off=+n.off.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.floor(n.limit);
+    const n={...S.conf.hunt,...read(spec),words:read(words),items:Object.fromEntries(Object.keys(HUNT.ITEMS).map(k=>{const p=$('#hu_'+k).value;return[k,{on:!!p,page:p||HUNT.ITEMS[k].page}]}))},d=read(dates);n.off=+n.off.toFixed(2);n.min=+n.min.toFixed(2);n.limit=Math.floor(n.limit);
     if(!(n.off>0)){toast('Enter how much it takes off');return false}if(n.min<=n.off){toast(`Set a minimum spend above ${DEALS.dollars(n.off)}`);return false}if(!(n.limit>0)){toast('Enter how many codes to give out');return false}
     if(Object.values(n.words).some(x=>!x)){toast('Fill in all the words');return false}if(!n.words.more.includes('{left}')){toast('Keep {left} in the second line, so people know how many are left');return false}{const odd=Object.values(n.words).join(' ').match(/\{(?!item\}|left\})[^}]*\}?/);if(odd){toast(`${odd[0]} won’t be filled in. Check the spelling`);return false}}for(const x in n.words)if(n.words[x]===HUNT.HUNTWORDS[x])delete n.words[x];if(!Object.values(n.items).some(i=>i.on)){toast('Hide at least one thing');return false}
-    if(n.days==='own'){if(!d.start||!d.end){toast('Choose the first and last day');return false}if(badDates({...d}))return false;if(h.round&&h.end&&h.end<today()&&d.end>=today())n.round=uid();Object.assign(n,d)}
-    else if(h.days==='own'){if(n.on){n.start=today();n.end=addDays(today(),6)}else n.start=n.end=''}
+    if(n.days==='own'){if(!d.start||!d.end){toast('Choose when it starts and ends');return false}if(badDates(d))return false;if(h.round&&h.end&&over(h)&&!over(d))n.round=uid();Object.assign(n,d)}
+    else if(h.days==='own'){if(n.on)Object.assign(n,huntWeek());else n.start=n.end=''}
     n.round=n.round||uid();await saveFun('hunt',n,n.on?undefined:'Saved. It’s turned off.')});
   for(const[x]of words)$('#f_'+x).maxLength=140;
   const draw=()=>{const e=$('#hu_n');if(!e)return;const n={...read(spec)};$('#hu_d').style.display=n.days==='own'?'':'none';const most=num(n.off)*Math.floor(num(n.limit));e.innerHTML=!(n.off>0)||n.min<=n.off?'Enter an amount, and a minimum spend above it.':`${FP.rows===null&&!FP.done?'':huntNote(n).text}<br>If every code gets used, that’s ${money(most)} off in total.`};
   $('#mform').addEventListener('input',draw);$('#mform').addEventListener('change',draw);$('#hu_d').style.display=h.days==='own'?'':'none';freePostLoad(true).then(()=>{FP.done=true;draw()});
 }
+const huntWeek=()=>({start:perthIn(0),end:perthIn(7*864e5)});
 async function switchFun(k){
   if(!db||!S.ready||!HUNT||!DEALS){toast('Still loading, try again in a moment');return}
   try{
-    if(k==='light')return await saveFun('light',{on:!S.light});
-    if(k==='wall')return await saveFun('wall',{on:!S.wallOn});
-    if(k==='meter')return await saveFun('meter',{...S.meter,on:S.meter?.on===false});
-    if(k==='vote'){if(!S.vote?.on&&(S.vote?.options||[]).length<2){toast('Add at least two scents first');voteForm();return}return await saveFun('vote',{...S.vote,on:!S.vote.on})}
-    const h=huntNow(),on=['live','soon'].includes(DEALS.statusOf(h));if(on)return await saveFun('hunt',{...h,on:false},'The hunt has stopped. Codes people already have still work.');
-    if(h.days==='own'){if(!h.end||h.end<today()){toast('Those dates have passed. Choose new ones.');huntForm();return}return await saveFun('hunt',{...h,round:h.round||uid(),on:true})}
-    const go=h.round&&h.end>=today()?{}:{round:uid(),start:today(),end:addDays(today(),6)};await saveFun('hunt',{...h,...go,on:true},`The hunt is on until ${fmtDate(go.end||h.end)}. The website updates within a minute or two.`);
+    const h=huntNow(),on=running(h);if(on)return await saveFun('hunt',{...h,on:false},'The hunt has stopped. Codes people already have still work.');
+    if(h.days==='own'){if(!h.end||over(h)){toast('Those dates have passed. Choose new ones.');huntForm();return}return await saveFun('hunt',{...h,round:h.round||uid(),on:true})}
+    const go=h.round&&h.end&&!over(h)?{}:{round:uid(),...huntWeek()};await saveFun('hunt',{...h,...go,on:true},`The hunt is on until ${fmtWhen(go.end||h.end)}. The website updates within a minute or two.`);
   }catch{}
 }
 function editFun(k){
@@ -1916,7 +1957,7 @@ function editFun(k){
   if(k==='light')return pageForm('index','home-light','Light the candle');if(k==='wall')return pageForm('index','home-wall','Customer photos');if(k==='photo')return pageForm('send-photo');
   if(k==='vote')return voteForm();if(k==='hunt')return huntForm();
   const spec=[['more','On the way there','text',0,1],['done','When they’ve reached it','text',0,1]];
-  openModal('Candle that fills up in the cart',`${fields(spec,{...FUNBASE.meter,...S.meter})}<p class="note small">Keep <b>{amount}</b> where you want the amount left to go.</p>`,async()=>{const n=read(spec);if(!/\{amount\}/.test(n.more)){toast('Keep {amount} in the first line');return false}if(!n.done){toast('Fill in both lines');return false}for(const x in n)if(n[x]===FUNBASE.meter[x])n[x]='';await saveFun('meter',{on:S.meter?.on!==false,...n})});
+  openModal('Candle that fills up in the cart',`${fields(spec,{...FUNBASE.meter,...S.conf.meter})}<p class="note small">Keep <b>{amount}</b> where you want the amount left to go.</p>`,async()=>{const n=read(spec);if(!/\{amount\}/.test(n.more)){toast('Keep {amount} in the first line');return false}if(!n.done){toast('Fill in both lines');return false}for(const x in n)if(n[x]===FUNBASE.meter[x])n[x]='';await saveFun('meter',{...S.conf.meter,...n})});
   for(const x of ['more','done']){const e=$('#f_'+x);e.maxLength=120;if(!e.value)e.value=FUNBASE.meter[x]}
 }
 const photoNotice=()=>S.sent.length?`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><b>${S.sent.length} customer photo${S.sent.length===1?'':'s'}</b> waiting for you to check.</span><a class="jobgo" href="#extras">Have a look</a></div>`:'';
@@ -1989,13 +2030,13 @@ function billForm(id){
 const SSPEC=[['business','Business name','text'],['abn','ABN','text'],['email','Business email','email'],['phone','Business phone','tel'],['web','Website','text',0,1],['gst','Registered for GST (prices include GST)','check',0,1]];
 const ISPEC=[['terms','Payment due after (days)','number'],['bank','How stores pay you (bank name, BSB, account number)','area']];
 const WSPEC=[['wmin','Wholesale minimum order ($)','number'],['t2','Tier 2 starts at ($)','number'],['t3','Tier 3 starts at ($)','number']];
-const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['rewardMin','Least they spend on full-price items to use it ($)','number'],['joinPoints','Points for joining','number'],['friendOff','Refer a friend: $ off for each','number'],['bdayOff','Birthday treat: amount off','number'],['bdayKind','Birthday treat is in','select',[['amount','Dollars ($)'],['percent','Percent (%)']]],['bdayMin','Birthday treat: least they spend ($)','number'],['autoReward','Email the reward code by itself once they have enough points','check',0,1],['friendOn','Refer a friend','check',0,1],['bdayOn','Birthday treat','check',0,1],['marketRewards','Rewards work at markets too','check',0,1],['wpoints','Wholesale orders earn points too','check',0,1]];
+const LSPEC=[['ppd','Points per $1 spent','number'],['threshold','Points needed for a reward','number'],['reward','Reward value ($ off)','number'],['rewardMin','Least they spend on full-price items to use it ($)','number'],['joinPoints','Points for joining','number'],['friendOff','Refer a friend: $ off for each','number'],['friendMin','Refer a friend: least they spend ($)','number'],['bdayOff','Birthday treat: amount off','number'],['bdayKind','Birthday treat is in','select',[['amount','Dollars ($)'],['percent','Percent (%)']]],['bdayMin','Birthday treat: least they spend ($)','number'],['autoReward','Email the reward code by itself once they have enough points','check',0,1],['friendOn','Refer a friend','check',0,1],['bdayOn','Birthday treat','check',0,1],['marketRewards','Rewards work at markets too','check',0,1],['wpoints','Wholesale orders earn points too','check',0,1]];
 const ORDMAIL=[['mailShopper','Email shoppers a confirmation of their order','check',0,1],['mailMe','Email me when a website order comes in','check',0,1],['joinMail','Email me when someone joins Rewards','check',0,1],['joinPush','Phone notification when someone joins Rewards','check',0,1],['photoMail','Email me when a customer sends a photo','check',0,1],['photoPush','Phone notification when a customer sends a photo','check',0,1]];
 function setupShell(){
   $('#view').innerHTML=head('Settings','Your details, Rewards, wholesale and invoice settings, then everything else')+`
   <div class="grid2">
    <div class="card"><h2>Business details</h2><div id="s_biz"></div></div>
-   <div class="card"><h2>Rewards</h2><div id="s_loy"></div><p class="note" id="s_ex"></p><p class="mute small">The reward, friend and birthday emails start once your Resend account is connected. They only go to people who joined Rewards or agreed to offers, and every one has an unsubscribe link. Friend codes use the same minimum spend as the reward. Birthday codes have their own, and every code is for full-price items only.</p></div>
+   <div class="card"><h2>Rewards</h2><div id="s_loy"></div><div class="sect">Run one for a set time (optional)</div><ul class="list" id="s_rwx" style="margin-bottom:14px"></ul><p class="note" id="s_ex"></p><p class="mute small">The reward, friend and birthday emails start once your Resend account is connected. They only go to people who joined Rewards or agreed to offers, and every one has an unsubscribe link. The reward, friend and birthday codes each have their own minimum spend, and every code is for full-price items only.</p></div>
    <div class="card"><h2>Wholesale tiers</h2><div id="s_whs"></div><p class="note small">The tier is worked out from the order’s value at tier 1 prices. Set each product’s tier prices on the product.</p></div>
    <div class="card"><h2>Invoices</h2><div id="s_inv"></div><p class="note small">These show on every wholesale invoice, with your ABN from Business details.</p></div>
    <div class="card"><h2>Emails and alerts</h2><div id="s_mail"></div><p class="note small">The emails start once your Resend account is connected. The phone notification works without it, on any phone you turn on under Phone notifications below.</p></div>
@@ -2011,11 +2052,11 @@ function setupShell(){
    <div class="card"><h2>Bring data in</h2><p class="mute">Choose an HQ backup, or the file you downloaded from the old HQ. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" aria-label="Choose a file to bring in" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
    <div class="card"><h2>Sample data</h2><p class="mute">Load a few example materials, products, customers and orders to try things out. Sample items are tagged and can be removed in one go.</p><div class="tools"><button class="sm" id="s_demo">Load sample data</button><button class="sm del" id="s_undemo">Remove sample data</button></div></div>
   </div>`;
-  setupFill(true);mailerRow();twoStepCard();pushCard();
-  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(ISPEC),...read(LSPEC),...read(ORDMAIL)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
+  setupFill(true);mailerRow();rewardRows();twoStepCard();pushCard();
+  $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(ISPEC),...read(LSPEC),...read(ORDMAIL)};for(const k in RWX)if(n[k]&&!S.settings[k]&&n.when?.[k]&&over({...n.when[k]}))n.when={...n.when,[k]:{start:'',end:''}};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
   $('#view').querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>copyCsv(b.dataset.csv));
   $('#s_demo').onclick=loadDemo;
-  $('#s_back').onclick=backup;$('#s_post').onclick=postageForm;$('#s_mailer').onclick=e=>{if(e.target.closest('button'))switchMailer()};
+  $('#s_back').onclick=backup;$('#s_post').onclick=postageForm;
   $('#s_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#s_impmsg');
     try{const d=JSON.parse(await f.text());const rows=[];
       for(const c of [...COLS,...SHOPCOLS])for(const x of (d[c]||[])){const {id,...rest}=x;if(id)rows.push({collection:c,id:String(id),data:rest,updated_at:new Date().toISOString()})}
@@ -2036,15 +2077,13 @@ function setupFill(force){
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
 }
 const POSTBASE={bubbleWrap:1,cardPercent:1.65,cardFixed:0.3,mailer:{on:false,regular:10.55,express:13.55,use:{'1 Medium Tin':true,'2 Medium Tins':true,'1 Large Tin':true}},boxes:[{name:'Small',cost:2.55,regular:11.7,express:17.15},{name:'Medium',cost:2.95,regular:16,express:22.15},{name:'Large',cost:3.7,regular:20.25,express:27.4},{name:'Extra Large',cost:4.2,regular:24.45,express:35.9}]};// the same starting prices as netlify/lib/settings.mjs
-const mailerOn=()=>S.postage.mailer?.on??POSTBASE.mailer.on;
+const mailerRaw=()=>S.postage.mailer?.on??POSTBASE.mailer.on,mailerOn=()=>running(timed('mailer').get());
 function mailerRow(){
-  const e=$('#s_mailer');if(!e)return;const on=mailerOn();
-  e.innerHTML=`<li><span><b>Padded mailers</b> <span class="tag${on?' on':''}">${on?'On':'Off'}</span><br><span class="mute small">${on?'Small tin orders go in a padded mailer. Everything else goes in boxes.':'Every order goes in a box. Turn on to post small tin orders in a padded mailer, which costs shoppers less.'}</span></span><button class="sm" aria-label="Turn padded mailers ${on?'off':'on'}">Turn ${on?'off':'on'}</button></li>`;
+  const e=$('#s_mailer');if(!e)return;const x=timed('mailer').get(),on=mailerOn();
+  e.innerHTML=`<li><span><b>Padded mailers</b> ${timeTag(x)}<br><span class="mute small">${on?'Small tin orders go in a padded mailer. Everything else goes in boxes.':'Every order goes in a box. Turn on to post small tin orders in a padded mailer, which costs shoppers less.'}</span></span><span class="sw">${swButtons('mailer',x,'padded mailers')}</span></li>`;
 }
-async function switchMailer(){
-  if(!db||!S.ready){toast('Still loading, try again in a moment');return}
-  const on=!mailerOn();
-  try{await db.doc('config/postage').set({...S.postage,mailer:{...S.postage.mailer,on}});toast('Padded mailers are '+(on?'on':'off')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
+function rewardRows(){
+  const e=$('#s_rwx');if(e)e.innerHTML=Object.entries(RWX).map(([k,name])=>`<li><span><b>${name}</b><br>${timeTag(rwx(k))}</span><span class="sw"><button class="sm ghost" data-a="setDates" data-id="rw-${k}" aria-label="Set dates for ${name.toLowerCase()}">Set dates</button></span></li>`).join('');
 }
 function postageForm(){
   if(!db||!S.ready){toast('Still loading, try again in a moment');return}
@@ -2056,7 +2095,7 @@ function postageForm(){
    <p class="note" id="pc_eg"></p>`,async()=>{const n=grab();if(!n){toast('Check the prices. Each one needs a number.');return false}
     try{await db.doc('config/postage').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved. The website updates within a minute or two.')});
   const val=id=>{const x=$('#pc_'+id).value;return x===''||!(+x>=0)?NaN:+x};
-  const grab=()=>{const n={boxes:{},bubbleWrap:val('bubbleWrap'),cardPercent:val('cardPercent'),cardFixed:val('cardFixed'),mailer:{on:mOn,regular:val('mregular'),express:val('mexpress'),use:Object.fromEntries(tins.map((t,i)=>[t,$('#pc_t'+i).checked]))}};POSTBASE.boxes.forEach((b,i)=>{n.boxes[b.name]={cost:val(i+'cost'),regular:val(i+'regular'),express:val(i+'express')}});
+  const grab=()=>{const n={boxes:{},bubbleWrap:val('bubbleWrap'),cardPercent:val('cardPercent'),cardFixed:val('cardFixed'),mailer:{...c.mailer,on:mailerRaw(),regular:val('mregular'),express:val('mexpress'),use:Object.fromEntries(tins.map((t,i)=>[t,$('#pc_t'+i).checked]))}};POSTBASE.boxes.forEach((b,i)=>{n.boxes[b.name]={cost:val(i+'cost'),regular:val(i+'regular'),express:val(i+'express')}});
     const all=[n.bubbleWrap,n.cardPercent,n.cardFixed,n.mailer.regular,n.mailer.express,...Object.values(n.boxes).flatMap(Object.values)];return all.some(isNaN)||[n.mailer.regular,n.mailer.express].some(x=>!x||x>200)||n.cardPercent>10||n.cardFixed>5||n.bubbleWrap>20||Object.values(n.boxes).some(b=>!b.regular||!b.express||b.cost>50||b.regular>200||b.express>200)?null:n};
   const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(mOn&&tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
@@ -2064,7 +2103,7 @@ function postageForm(){
 const CONFS=['light','wall','vote','hunt','meter','movement','explore','giftbox','emails','words','site','range','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},movement:{on:S.movement},explore:{on:S.explore},giftbox:{on:S.giftbox},light:{on:S.light},wall:{on:S.wallOn},...(S.vote?{vote:S.vote}:{}),...(S.hunt?{hunt:S.hunt}:{}),...(S.meter?{meter:S.meter}:{}),...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,site:S.site,emails:S.emails,...(S.range?{range:S.range}:{}),...Object.fromEntries(Object.entries(S.conf).filter(([,v])=>v)),...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -2187,30 +2226,19 @@ function startData(){
   const fail=e=>{clearTimeout(timer);banner('Couldn’t load your data ('+(e?.message||e?.code||'error')+'). Reload the page, or sign out and back in.')};
   [...COLS,...SHOPCOLS].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));done(k);refresh()},fail));
   db.collection('carts').onSnapshot(s=>{S.carts=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
-  db.doc('config/pickup').onSnapshot(s=>{S.pickup=!!(s.exists&&s.data().on);refresh()},()=>{});
-  db.doc('config/coupons').onSnapshot(s=>{S.couponBox=!!(s.exists&&s.data().on);refresh()},()=>{});
-  db.doc('config/scentFinder').onSnapshot(s=>{S.scentFinder=s.exists?s.data():null;refresh()},()=>{});
-  db.doc('config/video').onSnapshot(s=>{S.video=!!(s.exists&&s.data().on);refresh()},()=>{});
-  db.doc('config/gift').onSnapshot(s=>{S.gift=!!(s.exists&&s.data().on);refresh()},()=>{});
+  for(const k of ['pickup','coupons','scentFinder','video','gift','explore','light','wall','movement','giftbox','cartEmail','vote','hunt','meter'])db.doc('config/'+k).onSnapshot(s=>{S.conf[k]=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/postage').onSnapshot(s=>{S.postage=s.exists?s.data():{};PK.box={};mailerRow();refresh()},()=>{});
   db.doc('config/freePost').onSnapshot(s=>{S.freePost=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});
   db.collection('push').onSnapshot(s=>{S.phones=s.docs.length;refresh()},()=>{});
   fetch('/.netlify/functions/promos').then(r=>r.json()).then(p=>{S.mailOn=!!p.notify;refresh()}).catch(()=>{});
-  db.doc('config/explore').onSnapshot(s=>{S.explore=!s.exists||s.data().on!==false;refresh()},()=>{});
   for(const k of ['sent','votes'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
-  for(const k of ['vote','hunt','meter'])db.doc('config/'+k).onSnapshot(s=>{S[k]=s.exists?s.data():null;refresh()},()=>{});
-  db.doc('config/light').onSnapshot(s=>{S.light=!s.exists||s.data().on!==false;refresh()},()=>{});
-  db.doc('config/wall').onSnapshot(s=>{S.wallOn=!s.exists||s.data().on!==false;refresh()},()=>{});
-  db.doc('config/movement').onSnapshot(s=>{S.movement=!s.exists||s.data().on!==false;refresh()},()=>{});
-  db.doc('config/giftbox').onSnapshot(s=>{S.giftbox=s.exists&&!!s.data().on;refresh()},()=>{});
   db.doc('config/emails').onSnapshot(s=>{S.emails=s.exists?s.data():{};refresh()},()=>{});
   db.doc('config/range').onSnapshot(s=>{S.range=s.exists?s.data():null;setRange();refresh()},()=>{});
   db.doc('config/site').onSnapshot(s=>{S.site=s.exists?s.data():{};refresh()},()=>{});
   db.doc('config/words').onSnapshot(s=>{S.words=s.exists?s.data():{};refresh()},()=>{});
   db.collection('waiting').onSnapshot(s=>{S.waiting=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{});
-  db.doc('config/cartEmail').onSnapshot(s=>{S.cartEmail=s.exists?s.data():null;refresh()},()=>{});
-  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');refresh()},fail);
+  db.doc('config/settings').onSnapshot(s=>{S.settings={...DEF,...(s.exists?s.data():{})};done('settings');rewardRows();refresh()},fail);
 }
 /* ---------- sign in ---------- */
 const L={mode:'in',setup:false};/* setup: first-time password setup is open (HQ_SETUP_CODE is saved in Netlify) */

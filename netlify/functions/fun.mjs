@@ -12,7 +12,7 @@ import { cleanVote, cleanHunt, cleanJpeg } from '../lib/fun.mjs';
 import { newCode } from '../lib/rewards.mjs';
 import { SITE, mailReady, contactOf, button, layout, sendMail } from '../lib/mail.mjs';
 import { pushAll } from '../lib/push.mjs';
-import { perthToday } from '../../site/assets/deals.js';
+import { perthToday, isOn } from '../../site/assets/deals.js';
 
 const no = (error, status = 400) => json({ error }, status), AGAIN = 'That didn’t work. Please try again in a minute.';
 const MOSTVOTES = 500, MOSTPHOTOS = 20, MOSTWAITING = 60;   // votes and photos a day, and photos waiting at once. Past this it's a flood.
@@ -34,7 +34,7 @@ async function hunt(b) {
   return tell(await getDoc('codes', id));
 }
 async function photo(b) {
-  if (((await getDoc('config', 'wall')) || {}).on === false) return no('We’re not taking photos just now. Thanks for thinking of us.', 409);
+  if (!isOn(await getDoc('config', 'wall'), true)) return no('We’re not taking photos just now. Thanks for thinking of us.', 409);
   if (b.company) return json({ ok: true });   // a box people can't see, so only a robot filled it in
   const name = line(b.name, 30), words = line(b.words, 200); if (!name) return no('Please tell us your first name.');
   if (b.agree !== true) return no('Please tick the box so we know we can use your photo.');

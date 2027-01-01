@@ -1,3 +1,4 @@
+import { isOn } from './deals.js';
 // The scent finder's content: scents.json with HQ's changes on top. Used by the website and HQ.
 // set is what HQ saved: { on, questions:{key:{ask, options:{key:words}}}, scents:{name:{about, skip, score:{key:0-6}}} }
 const words = (v, normal, max) => String(v ?? '').trim().slice(0, max) || normal;
@@ -10,5 +11,5 @@ export function mergeFinder(base, set, added = [], hidden = []) {
   const scents = all.filter(s => !hidden.includes(s.name)).map(s => { const x = F[s.name]; if (!x) return { ...s };
     const score = {}; for (const k of keys) { const n = Math.round(+(x.score || s.score)[k]) || 0; if (n > 0) score[k] = Math.min(6, n); }
     return { name: s.name, about: words(x.about, s.about, 200), score, ...(x.skip ? { skip: true } : {}) }; });   // Tara has been over this one, so it's no longer a guess
-  return { on: set.on !== false, questions, scents };
+  return { on: isOn(set, true), questions, scents };
 }

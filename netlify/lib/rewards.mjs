@@ -7,7 +7,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { SITE, mailReady, contactOf, escHtml as esc, button, layout, sendMail, para, wordsFor } from './mail.mjs';
 import { getDoc, getDocs, findDocs, putDoc, claimDoc, deleteDoc, cleanEmail, sameEmail } from './db.mjs';
 import { cartId } from './reminders.mjs';
-import { statusOf, perthToday, dollars, codeText } from '../../site/assets/deals.js';
+import { statusOf, isOn, perthToday, dollars, codeText } from '../../site/assets/deals.js';
 
 const DAY = 864e5, MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -15,11 +15,14 @@ const DAY = 864e5, MONTHS = ['January', 'February', 'March', 'April', 'May', 'Ju
 export function rewardConf(s) {
   s = s || {};
   const n = (k, was, max = 100000) => s[k] !== '' && s[k] != null && Number(s[k]) >= 0 && Number(s[k]) <= max ? Number(s[k]) : was;
-  const on = k => s[k] !== false, market = s.marketRewards === true, points = n('threshold', 100), off = n('reward', 10), friendOff = n('friendOff', 10), bdayKind = s.bdayKind === 'percent' ? 'percent' : 'amount', bdayOff = n('bdayOff', 5, bdayKind === 'percent' ? 90 : 100000);
-  return { market, ppd: n('ppd', 1), points, off, min: n('rewardMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayOff > 0, bdayOff, bdayKind, bdayMin: n('bdayMin', 35) };
+  const at = k => ({ ...(s.when || {})[k], on: s[k] }), on = k => isOn(at(k), true), market = isOn(at('marketRewards')), points = n('threshold', 100), off = n('reward', 5), friendOff = n('friendOff', 10), bdayKind = s.bdayKind === 'percent' ? 'percent' : 'amount', bdayOff = n('bdayOff', 5, bdayKind === 'percent' ? 90 : 100000);
+  return { market, ppd: n('ppd', 1), points, off, min: n('rewardMin', 35), friendMin: n('friendMin', 50), join: Math.floor(n('joinPoints', 20)), auto: on('autoReward') && points > 0 && off > 0, friend: on('friendOn') && friendOff > 0, friendOff, bday: on('bdayOn') && bdayOff > 0, bdayOff, bdayKind, bdayMin: n('bdayMin', 35) };
 }
 // What the website can say. The emailed extras only count once there's a sending account.
-export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { market: c.market, points: c.points, off: c.off, min: c.min, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? (c.bdayKind === 'percent' ? c.bdayOff + '%' : dollars(c.bdayOff)) : '', bdayMin: c.bday && m ? c.bdayMin : 0 }; };
+export const publicRewards = s => { const c = rewardConf(s), m = mailReady(); return { market: c.market, points: c.points, off: c.off, min: c.min, friendMin: c.friend && m ? c.friendMin : 0, join: c.join, auto: c.auto && m, friend: c.friend && m ? c.friendOff : 0, bday: c.bday && m ? (c.bdayKind === 'percent' ? c.bdayOff + '%' : dollars(c.bdayOff)) : '', bdayMin: c.bday && m ? c.bdayMin : 0 }; };
+
+// Whether emailed codes may be out there, so the cart needs its coupon box. Codes still work after a switch's end date.
+export const codesOut = s => mailReady() && ['autoReward', 'friendOn', 'bdayOn'].some(k => ['live', 'ended'].includes(statusOf({ ...((s || {}).when || {})[k], on: (s || {})[k] !== false })));
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const newCode = word => word + '-' + Array.from({ length: 6 }, () => ABC[randomInt(ABC.length)]).join('');
@@ -82,7 +85,7 @@ export async function findPersonal(typed, settings) {
   const code = codeText(typed); if (!/^[A-Z]+-[A-Z0-9]{6}$/.test(code)) return null;
   const [x] = await findDocs('codes', 'code', code); if (!x || statusOf(x.data) !== 'live') return null;
   const d = x.data, conf = rewardConf(settings);
-  if (d.for === 'friend') return conf.friend && await getDoc('customers', d.who) ? { id: x.id, code, kind: 'amount', value: conf.friendOff, min: conf.min, limit: 0, reward: true, friend: d.who } : null;
+  if (d.for === 'friend') return conf.friend && await getDoc('customers', d.who) ? { id: x.id, code, kind: 'amount', value: conf.friendOff, min: conf.friendMin, limit: 0, reward: true, friend: d.who } : null;
   return { id: x.id, code, kind: d.kind === 'percent' ? 'percent' : 'amount', value: Number(d.value) || 0, min: Number(d.min) || 0, limit: 1, reward: true };
 }
 // Can this email use a friend's code? Only for a first order, and never the friend's own address.
@@ -103,7 +106,7 @@ export async function thankFriend(s, credit, conf) {
     || !!credit.home && credits.some(x => x.data.home === credit.home) || !!street && !!post && [c.address, ...orders.map(o => o.data.address)].some(a => plain(a).includes(street) && plain(a).includes(post));
   if (same) return '';
   const key = 'thanks-' + credit.customerId;
-  await claimDoc('codes', key, { code: newCode('THANKS'), for: 'thanks', who, kind: 'amount', value: conf.friendOff, min: conf.min, on: true, created: Date.now() });
+  await claimDoc('codes', key, { code: newCode('THANKS'), for: 'thanks', who, kind: 'amount', value: conf.friendOff, min: conf.friendMin, on: true, created: Date.now() });
   return key;
 }
 
@@ -137,7 +140,7 @@ export async function sendWelcome(id, settings) {
   const w = await wordsFor('welcome');
   await send({ id, c, settings, subject: w.subject, signoff: w.signoff, key: 'welcome-' + id,
     paras: [`${w.text} ${have ? `You have ${have} points to start with. ` : ''}At ${conf.points} points, ${conf.auto ? `we’ll email you ${dollars(conf.off)} off` : `you get ${dollars(conf.off)} off`}. Use this email address when you order, so we can add your points.`, ...(code ? [friendText(conf)] : [])],
-    code, small: code ? 'This code is for your friends. ' + rules(conf.min) : '', link: SITE() + '/#shop', label: 'Shop the range' });
+    code, small: code ? 'This code is for your friends. ' + rules(conf.friendMin) : '', link: SITE() + '/#shop', label: 'Shop the range' });
   return true;
 }
 export const friendText = conf => `Give a friend ${dollars(conf.friendOff)} off their first order. Once it’s paid, we’ll email you ${dollars(conf.friendOff)} off too.`;
