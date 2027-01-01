@@ -6,7 +6,7 @@ export function ratesFrom(conf) {
   const c = conf || {}, ok = (v, max, was) => typeof v === 'number' && v >= 0 && v <= max ? v : was;
   const m = c.mailer || {}, M = SETTINGS.mailer;
   return { ...SETTINGS, bubbleWrap: ok(c.bubbleWrap, 20, SETTINGS.bubbleWrap), cardPercent: ok(c.cardPercent, 10, SETTINGS.cardPercent), cardFixed: ok(c.cardFixed, 5, SETTINGS.cardFixed),
-    mailer: { ...M, regular: ok(m.regular, 200, M.regular) || M.regular, express: ok(m.express, 200, M.express) || M.express, use: Object.fromEntries(Object.entries(M.use).map(([k, on]) => [k, typeof (m.use || {})[k] === 'boolean' ? m.use[k] : on])) },
+    mailer: { ...M, on: typeof m.on === 'boolean' ? m.on : M.on, regular: ok(m.regular, 200, M.regular) || M.regular, express: ok(m.express, 200, M.express) || M.express, use: Object.fromEntries(Object.entries(M.use).map(([k, on]) => [k, typeof (m.use || {})[k] === 'boolean' ? m.use[k] : on])) },
     boxes: SETTINGS.boxes.map(b => { const x = (c.boxes || {})[b.name] || {}; return { ...b, cost: ok(x.cost, 50, b.cost), regular: ok(x.regular, 200, b.regular) || b.regular, express: ok(x.express, 200, b.express) || b.express }; }) };
 }
 // What to charge so that, once Stripe has taken its fee on the whole payment, the posting cost is left.
@@ -79,9 +79,9 @@ export function postingPlans(lines, rates = SETTINGS) {
     const wrap = rates.bubbleWrap * parcels.length;   // the Express prices already include the box
     plans.push({ parcels, regular: cents(sum(parcels, 'regular') + sum(parcels, 'cost') + wrap), express: cents(sum(parcels, 'express') + wrap) });
   };
-  // An order that is exactly what a padded mailer holds always goes in one
+  // An order that is exactly what a padded mailer holds always goes in one, while they're switched on
   const exactly = items => { const left = { ...items }; return units.length === sum(Object.values(items).map(q => ({ q })), 'q') && units.every(u => left[u.name]-- > 0); };
-  if (Object.entries(rates.mailer.holds).some(([k, items]) => rates.mailer.use[k] && exactly(items))) { add([{ ...rates.mailer, units }]); return plans; }
+  if (rates.mailer.on && Object.entries(rates.mailer.holds).some(([k, items]) => rates.mailer.use[k] && exactly(items))) { add([{ ...rates.mailer, units }]); return plans; }
   for (const h of SETTINGS.packedByHand) {
     const left = { ...h.items };
     if (units.length && units.every(u => left[u.name]-- > 0)) add([{ ...rates.boxes.find(b => b.name === h.box), units }]);

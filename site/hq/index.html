@@ -1557,17 +1557,17 @@ function setupShell(){
   <div class="grid2">
    <div class="card"><h2>Two-step sign-in</h2><div id="s_two"><p class="mute">Checking…</p></div></div>
    <div class="card"><h2>Phone notifications</h2><div id="s_push"><p class="mute">Checking…</p></div></div>
-   <div class="card"><h2>Postage costs</h2><p class="mute" style="margin-top:0">What each box or mailer, its postage and the Stripe fee cost you. Express orders use Australia Post’s Express Post boxes and mailers. The website uses these to set the postage price, so you get your costs back. Check them each July, when Australia Post usually changes its prices.</p><button class="sm" id="s_post">Change postage costs</button></div>
+   <div class="card"><h2>Postage costs</h2><p class="mute" style="margin-top:0">What each box or mailer, its postage and the Stripe fee cost you. Express orders use Australia Post’s Express Post boxes and mailers. The website uses these to set the postage price, so you get your costs back. Check them each July, when Australia Post usually changes its prices.</p><ul class="list" id="s_mailer" style="margin-bottom:14px"></ul><button class="sm" id="s_post">Change postage costs</button></div>
    <div class="card"><h2>Export</h2><p class="mute">Copy a spreadsheet-ready list (CSV) to paste into Excel, Google Sheets or for your accountant.</p><div class="tools">${['orders','customers','products','materials'].map(k=>`<button class="sm" data-csv="${k}">Copy ${k}</button>`).join('')}</div></div>
    <div class="card"><h2>Backup</h2><p class="mute">Saves a copy of everything in HQ to this device, except photos and invoice files. It has customer details in it, so keep it somewhere private. Once a month is a good habit.</p><button class="sm" id="s_back">Download backup</button></div>
    <div class="card"><h2>Bring data in</h2><p class="mute">Choose an HQ backup, or the file you downloaded from the old HQ. Records already here with the same ID are replaced.</p><label class="sm" style="display:inline-block"><input type="file" id="s_imp" aria-label="Choose a file to bring in" accept=".json,application/json"></label><p class="small mute" id="s_impmsg"></p></div>
    <div class="card"><h2>Sample data</h2><p class="mute">Load a few example materials, products, customers and orders to try things out. Sample items are tagged and can be removed in one go.</p><div class="tools"><button class="sm" id="s_demo">Load sample data</button><button class="sm del" id="s_undemo">Remove sample data</button></div></div>
   </div>`;
-  setupFill(true);twoStepCard();pushCard();
+  setupFill(true);mailerRow();twoStepCard();pushCard();
   $('#s_save').onclick=async()=>{const n={...S.settings,...read(SSPEC),...read(WSPEC),...read(ISPEC),...read(LSPEC),...read(ORDMAIL)};if(!db||!S.ready){toast('Still loading, try again in a moment');return}try{await db.doc('config/settings').set(n);toast('Settings saved')}catch(e){toast('Couldn’t save settings')}};
   $('#view').querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>copyCsv(b.dataset.csv));
   $('#s_demo').onclick=loadDemo;
-  $('#s_back').onclick=backup;$('#s_post').onclick=postageForm;
+  $('#s_back').onclick=backup;$('#s_post').onclick=postageForm;$('#s_mailer').onclick=e=>{if(e.target.closest('button'))switchMailer()};
   $('#s_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#s_impmsg');
     try{const d=JSON.parse(await f.text());const rows=[];
       for(const c of [...COLS,...SHOPCOLS])for(const x of (d[c]||[])){const {id,...rest}=x;if(id)rows.push({collection:c,id:String(id),data:rest,updated_at:new Date().toISOString()})}
@@ -1587,26 +1587,36 @@ function setupFill(force){
   const ex=()=>{const p=num($('#f_ppd').value),t=num($('#f_threshold').value),r=num($('#f_reward').value);$('#s_ex').textContent=p&&t?`A customer earns a ${money(r)} reward after spending about ${money(t/p)}. That’s like giving back ${(r/(t/p)*100).toFixed(1)}%. Rewards never come off items on sale or in a deal, and new reward codes use the minimum you set here.`:'Set points per dollar and a threshold.'};
   ['f_ppd','f_threshold','f_reward'].forEach(i=>$('#'+i).oninput=ex);ex();
 }
-const POSTBASE={bubbleWrap:1,cardPercent:1.65,cardFixed:0.3,mailer:{regular:10.55,express:13.55,use:{'1 Medium Tin':true,'2 Medium Tins':true,'1 Large Tin':true}},boxes:[{name:'Small',cost:2.55,regular:11.7,express:17.15},{name:'Medium',cost:2.95,regular:16,express:22.15},{name:'Large',cost:3.7,regular:20.25,express:27.4},{name:'Extra Large',cost:4.2,regular:24.45,express:35.9}]};// the same starting prices as netlify/lib/settings.mjs
+const POSTBASE={bubbleWrap:1,cardPercent:1.65,cardFixed:0.3,mailer:{on:false,regular:10.55,express:13.55,use:{'1 Medium Tin':true,'2 Medium Tins':true,'1 Large Tin':true}},boxes:[{name:'Small',cost:2.55,regular:11.7,express:17.15},{name:'Medium',cost:2.95,regular:16,express:22.15},{name:'Large',cost:3.7,regular:20.25,express:27.4},{name:'Extra Large',cost:4.2,regular:24.45,express:35.9}]};// the same starting prices as netlify/lib/settings.mjs
+const mailerOn=()=>S.postage.mailer?.on??POSTBASE.mailer.on;
+function mailerRow(){
+  const e=$('#s_mailer');if(!e)return;const on=mailerOn();
+  e.innerHTML=`<li><span><b>Padded mailers</b> <span class="tag${on?' on':''}">${on?'On':'Off'}</span><br><span class="mute small">${on?'Small tin orders go in a padded mailer. Everything else goes in boxes.':'Every order goes in a box. Turn on to post small tin orders in a padded mailer, which costs shoppers less.'}</span></span><button class="sm" aria-label="Turn padded mailers ${on?'off':'on'}">Turn ${on?'off':'on'}</button></li>`;
+}
+async function switchMailer(){
+  if(!db||!S.ready){toast('Still loading, try again in a moment');return}
+  const on=!mailerOn();
+  try{await db.doc('config/postage').set({...S.postage,mailer:{...S.postage.mailer,on}});toast('Padded mailers are '+(on?'on':'off')+'. The website updates within a minute or two.')}catch(e){toast('Couldn’t save: '+(e?.message||'error'))}
+}
 function postageForm(){
   if(!db||!S.ready){toast('Still loading, try again in a moment');return}
-  const c=S.postage,M=POSTBASE.mailer,tins=Object.keys(M.use),v=(b,k)=>(c.boxes?.[b.name]?.[k]??b[k]).toFixed(2),inp=(id,val,label)=>`<input id="${id}" type="number" step="0.01" min="0" inputmode="decimal" value="${val}" aria-label="${label}">`;
-  openModal('Postage costs',`<p style="margin:0 0 4px"><b>Orders to post in a padded mailer</b></p><p class="mute small" style="margin:0 0 6px">Untick one to send it in a box instead. Every other order goes in boxes.</p>
+  const c=S.postage,M=POSTBASE.mailer,mOn=mailerOn(),hide=mOn?'':' style="display:none"',tins=Object.keys(M.use),v=(b,k)=>(c.boxes?.[b.name]?.[k]??b[k]).toFixed(2),inp=(id,val,label)=>`<input id="${id}" type="number" step="0.01" min="0" inputmode="decimal" value="${val}" aria-label="${label}">`;
+  openModal('Postage costs',`<div${hide}><p style="margin:0 0 4px"><b>Orders to post in a padded mailer</b></p><p class="mute small" style="margin:0 0 6px">Untick one to send it in a box instead. Every other order goes in boxes.</p>
    ${tins.map((t,i)=>`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" id="pc_t${i}"${(c.mailer?.use?.[t]??M.use[t])?' checked':''}> <span>${t}</span></label>`).join('')}
-   <div style="height:16px"></div><table class="stack"><thead><tr><th>Box or mailer</th><th>Regular box</th><th>Parcel Post</th><th>Express, box included</th></tr></thead><tbody>${POSTBASE.boxes.map((b,i)=>`<tr><td><b>${b.name}</b></td>${[['cost','box cost'],['regular','Parcel Post'],['express','Express Post']].map(([k,l])=>`<td>${inp('pc_'+i+k,v(b,k),b.name+' '+l)}</td>`).join('')}</tr>`).join('')}<tr><td><b>Padded mailer</b></td><td class="mute">Included in both</td>${[['regular','Parcel Post'],['express','Express Post']].map(([k,l])=>`<td>${inp('pc_m'+k,(c.mailer?.[k]??M[k]).toFixed(2),'Padded mailer '+l)}</td>`).join('')}</tr></tbody></table>
+   <div style="height:16px"></div></div><table class="stack"><thead><tr><th>Box or mailer</th><th>Regular box</th><th>Parcel Post</th><th>Express, box included</th></tr></thead><tbody>${POSTBASE.boxes.map((b,i)=>`<tr><td><b>${b.name}</b></td>${[['cost','box cost'],['regular','Parcel Post'],['express','Express Post']].map(([k,l])=>`<td>${inp('pc_'+i+k,v(b,k),b.name+' '+l)}</td>`).join('')}</tr>`).join('')}<tr${hide}><td><b>Padded mailer</b></td><td class="mute">Included in both</td>${[['regular','Parcel Post'],['express','Express Post']].map(([k,l])=>`<td>${inp('pc_m'+k,(c.mailer?.[k]??M[k]).toFixed(2),'Padded mailer '+l)}</td>`).join('')}</tr></tbody></table>
    <div class="fgrid" style="margin-top:16px">${[['bubbleWrap','Bubble wrap and tape per parcel ($)'],['cardPercent','Stripe fee (%)'],['cardFixed','Stripe fee per order ($)']].map(([k,l])=>`<label class="field">${l}${inp('pc_'+k,(c[k]??POSTBASE[k]).toFixed(2),l)}</label>`).join('')}</div>
    <p class="note" id="pc_eg"></p>`,async()=>{const n=grab();if(!n){toast('Check the prices. Each one needs a number.');return false}
     try{await db.doc('config/postage').set(n)}catch(e){toast('Couldn’t save: '+(e?.message||'error'));return false}toast('Saved. The website updates within a minute or two.')});
   const val=id=>{const x=$('#pc_'+id).value;return x===''||!(+x>=0)?NaN:+x};
-  const grab=()=>{const n={boxes:{},bubbleWrap:val('bubbleWrap'),cardPercent:val('cardPercent'),cardFixed:val('cardFixed'),mailer:{regular:val('mregular'),express:val('mexpress'),use:Object.fromEntries(tins.map((t,i)=>[t,$('#pc_t'+i).checked]))}};POSTBASE.boxes.forEach((b,i)=>{n.boxes[b.name]={cost:val(i+'cost'),regular:val(i+'regular'),express:val(i+'express')}});
+  const grab=()=>{const n={boxes:{},bubbleWrap:val('bubbleWrap'),cardPercent:val('cardPercent'),cardFixed:val('cardFixed'),mailer:{on:mOn,regular:val('mregular'),express:val('mexpress'),use:Object.fromEntries(tins.map((t,i)=>[t,$('#pc_t'+i).checked]))}};POSTBASE.boxes.forEach((b,i)=>{n.boxes[b.name]={cost:val(i+'cost'),regular:val(i+'regular'),express:val(i+'express')}});
     const all=[n.bubbleWrap,n.cardPercent,n.cardFixed,n.mailer.regular,n.mailer.express,...Object.values(n.boxes).flatMap(Object.values)];return all.some(isNaN)||[n.mailer.regular,n.mailer.express].some(x=>!x||x>200)||n.cardPercent>10||n.cardFixed>5||n.bubbleWrap>20||Object.values(n.boxes).some(b=>!b.regular||!b.express||b.cost>50||b.regular>200||b.express>200)?null:n};
-  const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
+  const eg=()=>{const n=grab(),pay=(x,goods)=>money(Math.ceil(Math.round((x.regular+(x.cost||0)+n.bubbleWrap+n.cardFixed+goods*n.cardPercent/100)/(1-n.cardPercent/100)*1000)/50)/20);$('#pc_eg').innerHTML=n?'Shoppers would pay, for a $35 order: '+POSTBASE.boxes.map(b=>`${b.name} <b>${pay(n.boxes[b.name],35)}</b>`).join(', ')+(mOn&&tins.some(t=>n.mailer.use[t])?`. For a $20 order in a mailer: <b>${pay(n.mailer,20)}</b>`:'')+'. The Stripe part grows a little with bigger orders.':'Check the prices. Each one needs a number.'};
   $('#mform').addEventListener('input',eg);eg();
 }
 const CONFS=['words','pickup','coupons','gift','postage','video','scentFinder','cartEmail','freePost'];
 function backup(){
   if(!S.ready){toast('Still loading, try again in a moment');return}
-  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(S.postage.boxes?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
+  const d={made:new Date().toISOString(),settings:S.settings,config:{words:S.words,pickup:{on:S.pickup},coupons:{on:S.couponBox},gift:{on:S.gift},video:{on:S.video},...(Object.keys(S.postage).length?{postage:S.postage}:{}),...(S.freePost?{freePost:S.freePost}:{}),...(S.scentFinder?{scentFinder:S.scentFinder}:{}),...(S.cartEmail?{cartEmail:S.cartEmail}:{})}};
   for(const c of [...COLS,...SHOPCOLS])d[c]=S[c];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='coco-and-lime-hq-'+today()+'.json';a.click();db.doc('config/backup').set({at:Date.now()}).catch(()=>{});setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Backup downloaded');
 }
@@ -1734,7 +1744,7 @@ function startData(){
   db.doc('config/scentFinder').onSnapshot(s=>{S.scentFinder=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/video').onSnapshot(s=>{S.video=!!(s.exists&&s.data().on);refresh()},()=>{});
   db.doc('config/gift').onSnapshot(s=>{S.gift=!!(s.exists&&s.data().on);refresh()},()=>{});
-  db.doc('config/postage').onSnapshot(s=>{S.postage=s.exists?s.data():{};PK.box={};refresh()},()=>{});
+  db.doc('config/postage').onSnapshot(s=>{S.postage=s.exists?s.data():{};PK.box={};mailerRow();refresh()},()=>{});
   db.doc('config/freePost').onSnapshot(s=>{S.freePost=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/ready').onSnapshot(s=>{S.readyHide=!!(s.exists&&s.data().hide);refresh()},()=>{});
   db.doc('config/backup').onSnapshot(s=>{S.backupKnown=true;S.backupAt=s.exists?num(s.data().at):0;refresh()},()=>{});

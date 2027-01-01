@@ -21,8 +21,9 @@ export const SETTINGS = {
   // Australia Post's Extra Small flat rate padded mailer (28 x 21.5 cm, 35c each in a 10 pack), used only for an order that is
   // exactly one of these. These prices include both the mailer and the postage.
   // Express orders go in Australia Post's Express Post padded mailer instead (Tara's choice). Tara has checked
-  // that they fit without bubble wrap; with it is untested. use: which are switched on. To put one back in a box, untick it in HQ > Settings > Postage costs.
-  mailer: { name: 'Extra Small padded mailer', expressName: 'Extra Small Express Post padded mailer', cost: 0, regular: 10.55, express: 13.55,
+  // that they fit without bubble wrap; with it is untested. on: starts off, so these go in boxes until
+  // Tara turns padded mailers on in HQ > Settings > Postage costs. use: which of the three go in one while it's on.
+  mailer: { on: false, name: 'Extra Small padded mailer', expressName: 'Extra Small Express Post padded mailer', cost: 0, regular: 10.55, express: 13.55,
     holds: { '1 Medium Tin': { 'Medium Tin': 1 }, '2 Medium Tins': { 'Medium Tin': 2 }, '1 Large Tin': { 'Large Tin': 1 } },
     use: { '1 Medium Tin': true, '2 Medium Tins': true, '1 Large Tin': true } },
   // Whole orders Tara has packed by hand that are tighter than the sums below allow. An order that is exactly
