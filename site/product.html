@@ -123,7 +123,7 @@ CL.load().then(cat => {
     if (p.notify) { notify = true; draw(); }
     const ds = CL.dealsFor(type, p.deals); if (!ds.length) return;
     const { dealLabel, dealText } = await import('./assets/deals.js');
-    $('pdeals').innerHTML = ds.map(d => `<p><span class="dealtag">${CL.esc(dealLabel(d))}</span> ${CL.esc(dealText(d, cat.types))}</p>`).join('');
+    $('pdeals').innerHTML = ds.map(d => `<p><span class="dealtag">${CL.esc(dealLabel(d))}</span> ${CL.esc(dealText(d, cat.types))}${d.set ? ' <a href="index.html#bundles">Choose fragrances</a>' : ''}</p>`).join('');
     $('pdeals').hidden = false;
   }).catch(() => {});
 });

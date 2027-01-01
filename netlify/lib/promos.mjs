@@ -1,6 +1,6 @@
 // Reads the deals and banners Tara sets up in HQ. Only clean, known fields get out to the shop.
 import catalogue from '../../site/assets/products.json';
-import { statusOf, bannerFor, priceNow, codeText, perthToday, freePostText } from '../../site/assets/deals.js';
+import { setParts, statusOf, bannerFor, priceNow, codeText, perthToday, freePostText } from '../../site/assets/deals.js';
 import { canSend } from './reminders.mjs';
 import { publicRewards } from './rewards.mjs';
 import { cleanEmail } from './db.mjs';
@@ -11,11 +11,18 @@ const typeIds = catalogue.types.map(t => t.id);
 const images = catalogue.types.map(t => t.img);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', ...typeIds.map(t => 'product.html?type=' + t)];
+export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', ...typeIds.map(t => 'product.html?type=' + t)];
 
 export function cleanDeal(id, d) {
   const deal = { id, qty: Math.floor(+d.qty), price: Math.round(+d.price * 100) / 100, mix: !!d.mix, on: !!d.on, start: day(d.start), end: day(d.end),
     types: (Array.isArray(d.types) ? d.types : []).filter(t => typeIds.includes(t)) };
+  if (d.set && typeof d.set === 'object') {   // a set bundle
+    const parts = setParts(d.set).filter(p => p.need);
+    if (parts.length > 10 || parts.some(p => !(p.need > 0 && p.need <= 20 && Number.isInteger(p.need)) || p.ids.some(t => !typeIds.includes(t)) || new Set(p.ids).size !== p.ids.length)) return null;
+    deal.set = Object.fromEntries(parts.map(p => [p.ids.join('|'), p.need]));
+    deal.name = text(d.name, 40); deal.types = [...new Set(parts.flatMap(p => p.ids))]; deal.qty = Object.values(deal.set).reduce((a, n) => a + n, 0); deal.mix = true; deal.created = +d.created || 0;
+    if (!deal.name || deal.qty < 2) return null;
+  }
   return deal.qty >= 1 && deal.qty <= 100 && deal.price > 0 && deal.types.length ? deal : null;
 }
 export function cleanBanner(id, b) {

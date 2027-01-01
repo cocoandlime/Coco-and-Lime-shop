@@ -36,7 +36,7 @@ const CL = (() => {
   }
   // The deal to show against a product type: the one with the fewest items to buy.
   // Leaves out a deal that no longer saves anything because the product is on sale for less.
-  const dealsFor = (t, deals) => deals.filter(d => d.types.includes(t.id) && (d.mix || t.from || d.qty * t.price > d.price)).sort((a, b) => a.qty - b.qty);
+  const dealsFor = (t, deals) => deals.filter(d => d.types.includes(t.id) && (d.set || d.mix || t.from || d.qty * t.price > d.price)).sort((a, b) => a.qty - b.qty);
   // Wording, markets, ABN and contact details from HQ. Spots with nothing to say stay hidden.
   function showWords(p) {
     const w = p.words || {}, all = s => document.querySelectorAll(s);
@@ -89,6 +89,7 @@ const CL = (() => {
       home.innerHTML = `<div class="wrap"><div><h2>${esc(b.title)}</h2>${b.text ? `<p>${esc(b.text)}</p>` : ''}${b.link ? `<a class="btn" href="${esc(b.link)}">${esc(b.button || 'Shop now')}</a>` : ''}</div>${b.img ? `<img src="assets/img/${esc(b.img)}" alt="">` : ''}</div>`;
       home.hidden = false;
     }
+    showBundles(p).catch(() => {});
     const cards = document.querySelectorAll('a.card[href*="type="]');
     if (!cards.length) return;
     const cat = await load(), { dealLabel } = await import('./deals.js');
@@ -98,10 +99,51 @@ const CL = (() => {
       const img = c.querySelector('img'), cost = c.querySelector('.row > b:last-child');
       if (img && img.getAttribute('src') !== t.src) { img.src = t.src; img.style.objectPosition = t.pos; }
       if (cost && (x.from || x.was || x.price !== parseFloat(cost.textContent.replace(/[^\d.]/g, '')))) cost.innerHTML = price(x);
-      const tags = x.out ? ['Sold out'] : [...(x.was || x.sale ? ['Sale'] : []), ...dealsFor(t, p.deals).map(d => esc(dealLabel(d)))];
+      const tags = x.out ? ['Sold out'] : [...(x.was || x.sale ? ['Sale'] : []), ...dealsFor(t, p.deals).filter(d => !d.set).map(d => esc(dealLabel(d)))];
       if (tags.length && !c.querySelector('.dealtag')) c.insertAdjacentHTML('beforeend', `<span class="dealtag">${tags.join(' · ')}</span>`);
     });
   }
+  // Set bundles from HQ, on the home page: a fragrance for each item, then everything goes in the cart together
+  async function showBundles(p) {
+    const box = document.getElementById('bundles'), sets = (p.deals || []).filter(d => d.set);
+    if (!box || !sets.length) return;
+    const cat = await load(), { setText, setParts, dollars } = await import('./deals.js');
+    const list = sets.map(d => ({ d, items: setParts(d.set).flatMap(({ ids, need }) => { const ts = ids.map(id => cat.types.find(t => t.id === id)); return Array.from({ length: need }, (_, i) => ({ ts, label: (ts.length > 1 ? 'Your choice' : ts[0].name) + (need > 1 ? ' ' + (i + 1) : '') })); }) }))
+      .filter(b => b.items.reduce((a, i) => a + Math.max(...i.ts.flatMap(t => of(cat, t)).map(x => x.price)), 0) > b.d.price)   // not while sale prices beat it
+      .sort((a, b) => (a.d.created || 0) - (b.d.created || 0) || a.d.price - b.d.price);
+    if (!list.length) return;
+    const wrap = box.querySelector('.bundles');
+    wrap.innerHTML = list.map(({ d, items }, n) => {
+      const pics = [...new Set(setParts(d.set).flatMap(s => s.ids))].map(id => cat.types.find(t => t.id === id));
+      const opts = (t, pre = '') => of(cat, t).map(x => `<option value="${esc(x.id)}"${x.out ? ' disabled' : ''}>${pre}${esc(x.scent)}${x.out ? ' (sold out)' : ''}</option>`).join('');
+      return `<form class="bundle" data-b="${n}"><div class="bpics n${Math.min(pics.length, 4)}">${pics.slice(0, 4).map(t => `<img src="${t.src}" alt="${esc(t.name)}" style="object-position:${t.pos}" loading="lazy">`).join('')}</div>
+        <h3>${esc(d.name)}</h3><p class="mute">${esc(setText(d, cat.types))}</p><p class="bprice"></p>
+        ${items.map((i, k) => `<label>${esc(i.label)}<select data-k="${k}">${i.ts.length > 1 ? i.ts.map(t => `<optgroup label="${esc(t.name)}">${opts(t, esc(t.name) + ', ')}</optgroup>`).join('') : opts(i.ts[0])}</select></label>`).join('')}
+        <button class="btn" type="submit">Add to cart</button><p class="small badd" role="status"></p></form>`;
+    }).join('');
+    const chosen = f => [...f.querySelectorAll('select')].map(s => s.value);
+    const draw = f => {
+      const { d, items } = list[f.dataset.b], ids = chosen(f), b = f.querySelector('.btn'), out = items.some(i => i.ts.every(t => t.out)), normal = ids.reduce((a, id) => a + (cat.products[id] ? cat.products[id].price : 0), 0);
+      b.disabled = out; b.textContent = out ? 'Sold out' : 'Add to cart';
+      f.querySelector('.bprice').innerHTML = out || normal > d.price ? `<b>${dollars(d.price)}</b>${out ? '' : ` <s class="was"><span class="sr">Usually </span>${tidy(normal)}</s> <span class="dealtag">Save ${tidy(normal - d.price)}</span>`}` : `<b>${tidy(normal)}</b> <span class="mute">at today’s sale prices</span>`;
+    };
+    wrap.querySelectorAll('.bundle').forEach(f => {
+      f.querySelectorAll('select').forEach(s => { const o = [...s.options].find(o => !o.disabled); if (o) s.value = o.value; });
+      draw(f);
+      f.onchange = () => { f.querySelector('.badd').textContent = ''; draw(f); };
+      f.onsubmit = e => {
+        e.preventDefault();
+        const ids = chosen(f), want = {}, note = f.querySelector('.badd'); for (const id of ids) want[id] = (want[id] || 0) + 1;
+        for (const [id, n] of Object.entries(want)) { const x = cat.products[id], have = (read().find(l => l.id === id) || {}).qty || 0;
+          if (!x || x.out || x.left && have + n > x.left) { note.textContent = `We only have ${x && x.left || 0} of ${x ? x.name : 'that'} left${have ? ', and some are in your cart already' : ''}. Please choose another fragrance.`; return; } }
+        for (const [id, n] of Object.entries(want)) add(id, n);
+        note.innerHTML = 'Added. <a href="cart.html">Go to your cart</a>'; toast(list[f.dataset.b].d.name + ' added to your cart');
+      };
+    });
+    box.hidden = false;
+    if (location.hash === '#bundles') box.scrollIntoView();
+  }
+  const of = (cat, t) => Object.entries(cat.products).filter(([, x]) => x.type === t.id).map(([id, x]) => ({ ...x, id }));
   function read() {
     try { const c = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(c) ? c : []; } catch { return []; }
   }

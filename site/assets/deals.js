@@ -2,6 +2,8 @@
 // A deal is { id, qty, price, types:[product type ids], mix, start, end, on }:
 //   mix false: qty of the SAME product, any fragrances   (e.g. any 2 Medium Tins)
 //   mix true:  qty of ANY of the ticked products together (e.g. a Medium Tin and a Large Tin)
+// A set bundle is a deal with a name and set:{product type id: how many}, such as 1 Rose Gold and 1 Reed Diffuser. A key can be
+// several ids joined with |, for any mix of those products: {'rose-gold|black-monaco': 2}. types is then the products in it, and the price only counts when everything in the set is in the cart.
 // Dates are YYYY-MM-DD in Perth time, both inclusive. Blank means no limit.
 
 export const perthToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -20,9 +22,13 @@ export function bannerFor(place, banners, day) {
 }
 
 export const dollars = n => '$' + (Number.isInteger(+n) ? +n : (+n).toFixed(2));
-export const dealLabel = d => d.qty === 1 ? 'Now ' + dollars(d.price) : d.qty + ' for ' + dollars(d.price);
+// What a bundle needs: [{ ids, need }], exact products first so a choice never takes what they need
+export const setParts = set => Object.entries(set).map(([k, n]) => ({ ids: k.split('|'), need: +n })).sort((a, b) => a.ids.length - b.ids.length);
+export const setText = (d, types) => setParts(d.set).map(({ ids, need }) => (ids.length > 1 ? 'Any ' : '') + need + ' ' + ids.map(t => ((types.find(x => x.id === t) || {}).name || t).replace(/(Tin|Diffuser)$/, need > 1 ? '$1s' : '$1')).join(' or ')).join(' + ');
+export const dealLabel = d => d.set ? d.name + ' ' + dollars(d.price) : d.qty === 1 ? 'Now ' + dollars(d.price) : d.qty + ' for ' + dollars(d.price);
 export function dealText(d, types) {
   const names = d.types.map(id => (types.find(t => t.id === id) || {}).name).filter(Boolean);
+  if (d.set) return setText(d, types) + ' for ' + dollars(d.price) + ', in any fragrance.';
   if (d.qty === 1) return 'On sale for ' + dollars(d.price) + '.';
   if (d.mix && names.length > 1) return 'Any ' + d.qty + ' for ' + dollars(d.price) + '. Mix and match: ' + names.join(', ') + ', in any fragrance.';
   return 'Any ' + d.qty + ' for ' + dollars(d.price) + '. Mix the fragrances however you like.';
@@ -52,6 +58,11 @@ export function applyDeals(lines, deals) {
   // Each offer draws from a pool of product types. A "same product" deal is one offer per product.
   const offers = [];
   for (const d of deals) {
+    if (d.set) {   // needs its own number of each product
+      const parts = setParts(d.set).map(({ ids, need }) => ({ need, wide: ids.length, pool: ids.flatMap(at).sort((a, b) => a - b) }));
+      if (parts.length && parts.every(p => p.pool.length)) offers.push({ d, parts, wide: Math.max(...parts.map(p => p.wide)), pool: [...new Set(parts.flatMap(p => p.pool))], cents: Math.round(d.price * 100) });
+      continue;
+    }
     const have = [...new Set(d.types)].map(at).filter(p => p.length);
     const pools = d.mix && have.length ? [have.flat().sort((a, b) => a - b)] : have;
     for (const pool of pools) offers.push({ d, pool, cents: Math.round(d.price * 100) });
@@ -74,7 +85,7 @@ export function applyDeals(lines, deals) {
   }
   const applied = used.map(({ o, times, save }) => ({
     id: o.d.id,
-    label: (o.d.mix && o.d.types.length > 1 ? 'Mix and match' : kinds[o.pool[0]].name) + ' ' + dealLabel(o.d).replace(/^Now/, 'sale') + (times > 1 ? ' × ' + times : ''),
+    label: o.d.set ? dealLabel(o.d) + (times > 1 ? ' × ' + times : '') : (o.d.mix && o.d.types.length > 1 ? 'Mix and match' : kinds[o.pool[0]].name) + ' ' + dealLabel(o.d).replace(/^Now/, 'sale') + (times > 1 ? ' × ' + times : ''),
     saving: save / 100
   }));
   return { saving: saving / 100, applied, full: kinds.reduce((a, k, i) => a + (k.sale ? 0 : left[i] * k.cents), 0) / 100 };
@@ -118,15 +129,19 @@ export const freePostText = f => 'Free regular postage on ' + (+f.over ? 'orders
 
 // Use an offer once, taking the dearest items in its pool. Returns the saving, or 0 if it can't be used.
 function take(o, left, kinds) {
-  let need = o.d.qty, normal = 0;
+  let normal = 0;
   const after = left.slice();
-  for (const i of o.pool) {
-    const n = Math.min(need, after[i]);
-    after[i] -= n; need -= n; normal += n * kinds[i].cents;
-    if (!need) break;
+  for (const part of o.parts || [{ need: o.d.qty, pool: o.pool }]) {
+    let need = part.need;
+    for (const i of part.pool) {
+      const n = Math.min(need, after[i]);
+      after[i] -= n; need -= n; normal += n * kinds[i].cents;
+      if (!need) break;
+    }
+    if (need) return null;
   }
   const save = normal - o.cents;
-  return need || save <= 0 ? null : { after, save };
+  return save <= 0 ? null : { after, save };
 }
 function bestOf(offers, start, kinds) {
   const memo = new Map();
@@ -146,10 +161,12 @@ function bestOf(offers, start, kinds) {
     memo.set(key, best);
     return best;
   };
-  // Biggest saving per item first, so the shortcut above still gives a good answer
-  offers.sort((a, b) => perItem(b, kinds) - perItem(a, kinds));
+  // Offers that need exact products first, because the ones with a choice can use whatever's left.
+  // Then the biggest saving per item, so the shortcut above still gives a good answer
+  offers.sort((a, b) => choice(a) - choice(b) || perItem(b, kinds) - perItem(a, kinds));
   const best = go(0, start), picks = [];
   for (let p = best.picks; p; p = p.next) if (p.times) picks.push(p);
   return { save: best.save, picks };
 }
-const perItem = (o, kinds) => kinds[o.pool[0]].cents - o.cents / o.d.qty;
+const choice = o => o.parts ? o.wide : o.d.mix && o.d.types.length > 1 ? 50 + o.d.types.length : 50;
+const perItem = (o, kinds) => o.parts ? (o.parts.reduce((a, p) => a + p.need * kinds[p.pool[0]].cents, 0) - o.cents) / o.d.qty : kinds[o.pool[0]].cents - o.cents / o.d.qty;

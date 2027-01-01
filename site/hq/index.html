@@ -310,14 +310,14 @@ function shell(){
   if(view==='webproducts')v.innerHTML=head('Website products','Prices, sale prices, photos and stock. Changes show on the website within a minute or two.')+'<div id="body"></div>';
   if(view==='visitors'){v.innerHTML=head('Visitors and carts','Who’s looking at your website, what they look at and where they stop')+'<div id="body"></div>';visitData()}
   if(view==='dashboard')v.innerHTML=head('Dashboard','Sales, profit and best sellers')+'<div id="body"></div>';
-  if(view==='website')v.innerHTML=head('Sales and banners','What shoppers see on the website. Changes show there within a minute or two.','<button data-a="newCoupon">Add coupon code</button><button data-a="newBanner">Add banner</button><button class="pri" data-a="newDeal">Add deal</button>')+'<div id="body"></div>';
+  if(view==='website')v.innerHTML=head('Sales and banners','What shoppers see on the website. Changes show there within a minute or two.','<button data-a="newCoupon">Add coupon code</button><button data-a="newBanner">Add banner</button><button data-a="newSet">Add bundle</button><button class="pri" data-a="newDeal">Add deal</button>')+'<div id="body"></div>';
   if(view==='setup')setupShell();
   if(view==='stocktake')stocktakeInit();
   const q=$('#q');if(q)q.oninput=()=>{F.q=q.value;refresh()};
   [['fch','ch'],['fst','st'],['fct','ct'],['fkind','kind'],['fbst','bst'],['fbp','bp'],['fby','by']].forEach(([i,k])=>{const e=$('#'+i);if(e)e.onchange=()=>{F[k]=e.value;refresh()}});
   refresh();
 }
-$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,s:secondForm,k:batchEdit,d:dealForm,b:bannerForm,q:couponForm,f:finderForm,n:questionForm,i:billForm,w:wordsForm,e:marketForm})[t](id)}});
+$('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ACT[a.dataset.a]?.(a.dataset.id,a);const r=e.target.closest('tr[data-open]');if(r&&!a){const [t,id]=r.dataset.open.split(':');({o:orderForm,p:productForm,m:materialForm,c:customerForm,s:secondForm,k:batchEdit,d:dealForm,g:setForm,b:bannerForm,q:couponForm,f:finderForm,n:questionForm,i:billForm,w:wordsForm,e:marketForm})[t](id)}});
 $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.id==='pr_days'||t.id==='pr_weeks'){PR[t.id.slice(3)]=t.value;store('hq-pour',PR);refresh()}
   if(t.id==='db_per'){DB.per=t.value;refresh()}
@@ -327,7 +327,7 @@ $('#view').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tick)(PK.ticks[t.dataset.tick]=PK.ticks[t.dataset.tick]||{})[t.dataset.k]=t.checked});
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))e.target.click()});
 F.q='';
-const ACT={moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
+const ACT={moreCarts:()=>{F.vcarts=true;refresh()},newTodo:()=>todoForm(),editTodo:id=>todoForm(id),clearTodos:()=>clearTodos(),moreDone:()=>{F.tdone=true;refresh()},showBuilt:()=>{F.built=!F.built;refresh()},jumpTodo:k=>jumpTodo(k),backupNow:()=>backup(),moreOrders:()=>{F.more=(F.more||40)+40;refresh()},importWeb:()=>importWebOrders(),newOrder:()=>orderForm(),newProduct:()=>productForm(),newMaterial:()=>materialForm(),newCustomer:()=>customerForm(),newDeal:()=>dealForm(),checkBatch:id=>approveForm(id),newSecond:()=>secondForm(),writeOff:id=>writeOff(id),sellSecond:id=>sellSecond(id),webProduct:id=>webProductForm(id),newBanner:()=>bannerForm(),newSet:()=>setForm(),editSet:id=>setForm(id),switchSet:id=>switchSet(id),switchDeal:id=>switchShop('deals',id),switchBanner:id=>switchShop('banners',id),openOrder:id=>orderForm(id),packed:id=>setStatus(id,'Packed','Marked as packed'),handed:id=>confirmBox('Mark this order as handed over and complete?',()=>setStatus(id,'Complete','Order complete'),'Yes, complete'),posted:id=>postedForm(id),newWholesale:()=>orderForm(null,'Wholesale'),makeInvoice:id=>invoiceForm(id),viewInvoice:id=>invoiceView(id),payInvoice:id=>payInvoice(id),pourOne:(id,el)=>batchForm(id,num(el.dataset.n)),switchSite:id=>switchSite(id),freePost:()=>freePostForm(),switchFreePost:()=>switchFreePost(),editWords:()=>wordsForm(),newMarket:()=>marketForm(),newCoupon:()=>couponForm(),switchCoupon:id=>switchShop('coupons',id),newBill:()=>billForm(),payBill:id=>payBill(id),copyBills:()=>copyBills(),copyMoney:()=>copyMoney(),cartEmail:()=>cartEmailForm(),cartTest:()=>cartEmailTest(),dealBanner:id=>bannerForm(null,dealBanner(id)),batch:id=>batchForm(id),
   copy:async(id,el)=>{try{await navigator.clipboard.writeText(el.dataset.text);toast('Copied')}catch{toast('Copy was blocked. Select the text and copy it instead.')}}};
 
 function refresh(){
@@ -374,7 +374,6 @@ const STARTERS=[
   ['you','st-packs','Buy post boxes in packs of 20','They cost less each. You can then lower the box cost in Settings, so shoppers pay less.','#setup'],
   ['pick','st-care','Care card for each parcel','A small card with candle care tips and a code to scan to order again.'],
   ['pick','st-sample','Scent sample pack','People can smell the fragrances before buying a big candle.'],
-  ['pick','st-sets','Gift and discovery sets','Bundles such as “pick any 3 tins”. More in one box makes postage cheaper per candle.'],
   ['pick','st-reviews','Customer reviews','Reviews on each product page help new shoppers trust you.'],
   ['pick','st-list','New wholesale price list','In black and white to match your brand.'],
   ['pick','st-leaves','Which leaves?','Green trailing leaves, or black and white like your logo. Green stays unless you choose the other.'],
@@ -392,7 +391,7 @@ const STARTERS=[
   ['no','st-big','Bigger boxes of your own','Big orders go in several Australia Post boxes.']
 ].map(([list,id,title,note,go,due])=>({list,id,title,note,go,due}));
 const BUILT=[
-  ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
+  ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Set bundles|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
   ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup'],
   ['HQ: running the website','Sales and banners|Website products|Your own coupon codes|Edit website wording|Show or hide switches'],
   ['HQ: making and selling','Market day|Pour planner|Batch approval and history|Old and faulty stock|Packing screen'],
@@ -1358,7 +1357,7 @@ let SHOP=null,DEALS=null,CAT=null,SCENTS=null,FINDER=null;// the website's produ
 Promise.all([fetch('../assets/products.json').then(r=>r.json()),import('../assets/deals.js'),fetch('../assets/scents.json').then(r=>r.json()),import('../assets/finder.js')]).then(([c,d,sc,f])=>{CAT=c;SCENTS=sc;FINDER=f;SHOP=c.types;DEALS=d;if(['website','webproducts','market','packing','visitors'].includes(view))refresh()}).catch(()=>{});
 const typeName=id=>SHOP.find(t=>t.id===id)?.name||id;
 const PLACES=[['bar','Thin strip at the top of every page'],['home','Big banner on the home page']];
-const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
+const shopLinks=()=>[['','No button'],['index.html#shop','The collection'],...SHOP.map(t=>['product.html?type='+t.id,t.name]),['index.html#bundles','Bundles'],['scent-finder.html','Scent finder'],['care.html','Candle care'],['index.html#club','Rewards sign-up'],['enquire.html','Wholesale'],['enquire.html?type=custom','Custom orders']];
 const when=x=>x.start&&x.end?fmtDate(x.start)+' to '+fmtDate(x.end):x.start?'From '+fmtDate(x.start):x.end?'Until '+fmtDate(x.end):'No end date';
 function shopTag(x){
   const st=DEALS.statusOf(x);
@@ -1371,7 +1370,8 @@ function websiteList(){
   const order={live:0,soon:1,off:2,ended:3},sort=a=>[...a].sort((x,y)=>order[DEALS.statusOf(x)]-order[DEALS.statusOf(y)]||num(y.created)-num(x.created));
   const row=(x,k,title,sub,more='')=>`<tr class="click" tabindex="0" data-open="${k}:${esc(x.id)}"><td><b>${title}</b><br><span class="mute small">${sub}</span></td><td class="small">${when(x)}</td><td>${shopTag(x)}</td><td><div class="tools" style="justify-content:flex-end">${more}<button class="sm" data-a="switch${{d:'Deal',b:'Banner',q:'Coupon'}[k]}" data-id="${esc(x.id)}">${x.on?'Turn off':'Turn on'}</button></div></td></tr>`;
   const table=(rows,h)=>`<table class="stack"><thead><tr><th>${h}</th><th>When</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>${rows}</tbody></table>`;
-  return`${switchesCard()}${freePostCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${S.deals.length?table(sort(S.deals).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
+  return`${switchesCard()}${freePostCard()}<div class="card" style="margin-bottom:16px"><h2>Deals</h2>${plainDeals().length?table(sort(plainDeals()).map(d=>row(d,'d',esc(DEALS.dealLabel(d)),esc((d.types||[]).map(typeName).join(', '))+(d.qty>1?d.mix?' · mix products and fragrances':' · same product, any fragrance':''),`<button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button>`)).join(''),'Deal'):'<p class="mute">No deals yet. Add one like “2 for $30” and the website takes the discount off in the cart by itself.</p>'}</div>
+  ${setsCard(table)}
   <div class="card" style="margin-bottom:16px"><h2>Coupon codes</h2>${S.coupons.length?(S.couponBox?'':'<p class="note" style="margin-top:0">The coupon box is hidden, so shoppers can’t use these yet. Show it at the top of this page.</p>')+table(sort(S.coupons).map(c=>row(c,'q',esc(c.code),esc(couponRules(c))+`<br>${usedBy(c)}`)).join(''),'Code'):'<p class="mute">No codes yet. Add one like SAVE10 and shoppers type it in their cart.</p>'}</div>
   ${codesCard()}<div class="card"><h2>Banners</h2>${S.banners.length?table(sort(S.banners).map(b=>row(b,'b',esc(b.title),esc(PLACES.find(p=>p[0]===b.place)?.[1]||''))).join(''),'Banner'):'<p class="mute">No banners yet. The top strip shows its usual message until you add one.</p>'}</div>
   ${finderCard()}${cartEmailCard()}`;
@@ -1565,7 +1565,53 @@ function dealForm(id){
     e.innerHTML=SHOP.filter(t=>n.types.includes(t.id)).map(t=>{const was=n.qty*normalPrice(t),sv=was-n.price;return`${n.qty} × ${esc(t.name)}: normally ${money(was)}, ${sv>0?`customers save <b>${money(sv)}</b>`:'<b>no saving at this price</b>'}`}).join('<br>')};
   $('#mform').addEventListener('input',note);$('#mform').addEventListener('change',note);note();
 }
-function dealBanner(id){const d=S.deals.find(x=>x.id===id),names=d.types.map(typeName);
+/* ---------- set bundles: deals with a name and an exact list of products. The starters are only saved once they're changed or switched on ---------- */
+const SETSTART=[['set-duo','Mixed Tin Duo',34,{'medium-tin':1,'large-tin':1}],['set-med','Medium Tin Duo',32,{'medium-tin':2}],['set-four','Large Tin Four Pack',70,{'large-tin':4}],['set-jars','Jar Duo',62,{'rose-gold|black-monaco':2}],['set-gift','Gift Pack',62,{'rose-gold':1,'reed-diffuser':1}],['set-lux','Little Luxuries',64,{'medium-tin':1,'large-tin':1,'rose-gold':1}],['set-ult','Ultimate Gift Pack',120,{'rose-gold':2,'reed-diffuser':2}]].map(([id,name,price,set],i)=>({id,name,price,set,on:false,start:'',end:'',created:i+1}));
+const plainDeals=()=>S.deals.filter(d=>!d.set&&!d.gone);
+const allSets=()=>[...SETSTART.filter(s=>!S.deals.some(d=>d.id===s.id)),...S.deals.filter(d=>d.set&&!d.gone)].sort((a,b)=>num(a.created)-num(b.created));
+const setDoc=n=>({...n,types:[...new Set(Object.keys(n.set).flatMap(k=>k.split('|')))],qty:Object.values(n.set).reduce((a,q)=>a+q,0),mix:true});
+/* normal total, the saving, and what's left after making everything in it, using the dearest fragrance of each. Where shoppers choose the product, it uses the cheapest to buy and the dearest to make. cost is null if HQ doesn't know it */
+function setSums(d){
+  const parts=Object.entries(d.set),normal=parts.reduce((a,[t,q])=>a+q*Math.min(...t.split('|').map(i=>normalPrice(SHOP.find(x=>x.id===i)))),0);
+  const costs=parts.map(([t,q])=>q*Math.max(0,...S.products.filter(p=>t.split('|').includes(siteType(p.id))).map(p=>unitCost(p)))),cost=costs.every(c=>c>0)?costs.reduce((a,c)=>a+c,0):null;
+  return{normal,save:normal-d.price,cost,keep:cost===null?null:d.price-(S.settings.gst?d.price/11:0)-cost};
+}
+function setsCard(table){
+  const rows=allSets().map(d=>{const m=setSums(d),bad=m.keep!==null&&m.keep<0;
+    return`<tr class="click" tabindex="0" data-open="g:${esc(d.id)}"><td><b>${esc(d.name)}</b> · <b>${DEALS.dollars(d.price)}</b><br><span class="mute small">${esc(DEALS.setText(d,SHOP))}<br>Normally ${money(m.normal)}, ${m.save>0?'saves '+money(m.save):'<b>no saving</b>'}${m.keep===null?'':bad?` · <b>you’d lose ${money(-m.keep)}</b>`:` · you keep about ${money(m.keep)}`}</span></td><td class="small">${when(d)}</td><td>${shopTag(d)}</td><td><div class="tools" style="justify-content:flex-end"><button class="sm ghost" data-a="dealBanner" data-id="${esc(d.id)}">Make a banner</button><button class="sm" data-a="switchSet" data-id="${esc(d.id)}" aria-label="Turn ${d.on?'off':'on'} ${esc(d.name)}">${d.on?'Turn off':'Turn on'}</button></div></td></tr>`}).join('');
+  return`<div class="card" style="margin-bottom:16px"><h2>Bundles</h2><p class="mute" style="margin-top:0">A set of products for one price. Shoppers choose the fragrances on the home page and add it all at once.</p>${rows?table(rows,'Bundle'):'<p class="mute">No bundles yet.</p>'}</div>`;
+}
+async function switchSet(id){
+  const d=allSets().find(x=>x.id===id);if(!d)return;
+  if(!d.on){if(DEALS.statusOf({...d,on:true})==='ended'){toast('Its end date has passed. Open it and change the date first.');return}
+    if(setSums(d).save<=0){toast('This bundle costs as much as buying the items separately. Open it and lower the price first.');return}}
+  try{await save('deals',setDoc({...d,on:!d.on}));toast(d.on?'Turned off':'Turned on')}catch{}
+}
+function setForm(id){
+  if(!SHOP||!DEALS||!S.ready){toast('Still loading, try again in a moment');return}
+  const old=id?allSets().find(x=>x.id===id):null,d=old?{...old}:{id:uid(),name:'',price:'',set:{},on:true,start:'',end:'',created:Date.now()},any=Object.keys(d.set).find(k=>k.includes('|'));
+  openModal(old?'Edit bundle':'Add bundle',`${fields([['name','Name, such as Gift Pack','text',0,1]],d)}<div class="sect">What’s in it?</div><div class="fgrid">${SHOP.map(t=>`<label>${esc(t.name)} (${money(normalPrice(t))})<input type="number" class="b_q" data-t="${esc(t.id)}" min="0" max="20" step="1" inputmode="numeric" placeholder="0" value="${d.set[t.id]||''}"></label>`).join('')}</div>
+   <div class="sect">Let shoppers choose the product (optional)</div><p class="mute small" style="margin-top:0">For example, any 2 from Rose Gold and Black Monaco. Tick at least two.</p><div class="fgrid"><label>How many they choose<input type="number" id="b_any" min="0" max="20" step="1" inputmode="numeric" placeholder="0" value="${any?d.set[any]:''}"></label></div><div class="fgrid" style="margin-top:10px">${SHOP.map(t=>`<label class="chk"><input type="checkbox" class="b_t" value="${esc(t.id)}"${any&&any.split('|').includes(t.id)?' checked':''}> ${esc(t.name)}</label>`).join('')}</div>
+   <div style="height:14px"></div>${fields([['price','Price for the whole bundle ($)','number',0,1]],d)}<p class="note" id="b_note"></p><div class="sect">When</div>${fields(WHEN,d)}`,
+  async()=>{const n=gather(),q=Object.values(n.set),picks=document.querySelectorAll('.b_t:checked').length;
+    if(num($('#b_any').value)?picks<2:picks>0){toast(picks<2?'Tick at least two products for shoppers to choose from':'Enter how many shoppers choose');return false}
+    if(!n.name){toast('Give the bundle a name');return false}
+    if(q.some(x=>!(x>0)||x%1||x>20)||q.reduce((a,x)=>a+x,0)<2){toast('Choose at least 2 items, as whole numbers');return false}
+    if(!(n.price>0)){toast('Enter the bundle price');return false}
+    if(setSums(n).save<=0){toast(`That’s normally ${money(setSums(n).normal)}, so this bundle saves nothing`);return false}
+    if(badDates(n))return false;
+    await save('deals',setDoc(n));toast('Bundle saved')},
+  {del:old?()=>confirmBox('Delete this bundle? It comes off the website.',async()=>{await(SETSTART.some(s=>s.id===id)?save('deals',{id,gone:true}):remove('deals',id));toast('Bundle deleted')}):null});
+  $('#f_name').maxLength=40;
+  const gather=()=>{const n={...d,...read([['name'],['price','','number'],...WHEN]),set:Object.fromEntries([...document.querySelectorAll('.b_q')].filter(e=>num(e.value)).map(e=>[e.dataset.t,num(e.value)]))},c=[...document.querySelectorAll('.b_t:checked')].map(e=>e.value),k=num($('#b_any').value);if(k&&c.length>1)n.set[c.join('|')]=k;n.price=+n.price.toFixed(2);return n};
+  const note=()=>{const n=gather(),e=$('#b_note');
+    if(!Object.keys(n.set).length||!(n.price>0)){e.textContent='Choose the items and enter a price to see the saving and what you keep.';return}
+    const m=setSums(n),free=S.freePost&&DEALS.statusOf(S.freePost)==='live'&&DEALS.freePost(S.freePost,n.price);
+    e.innerHTML=`Normally ${money(m.normal)}. ${m.save>0?`Shoppers save <b>${money(m.save)}</b>.`:'<b>No saving at this price.</b>'}<br>${m.keep===null?'HQ can’t work out what you keep until every item has a cost to make in Products.':m.keep<0?`<b>You’d lose about ${money(-m.keep)}</b> on each one, because they cost about ${money(m.cost)} to make.`:`You keep about <b>${money(m.keep)}</b>. Making them costs about ${money(m.cost)}.`}${m.keep===null?'':free?'<br>Your free postage offer covers this bundle, so postage comes out of that too.':' Postage, packing and the Stripe fee are paid by the shopper on top.'}`};
+  $('#mform').addEventListener('input',note);$('#mform').addEventListener('change',note);note();
+}
+function dealBanner(id){const d=allSets().find(x=>x.id===id)||S.deals.find(x=>x.id===id);if(d.set){const m=setSums(d);return{title:`${d.name}: ${DEALS.setText(d,SHOP)} for ${DEALS.dollars(d.price)}`,text:m.save>0?'Save '+DEALS.dollars(m.save)+' when you buy them together.':'',button:'Choose fragrances',link:'index.html#bundles',img:SHOP.find(t=>setDoc(d).types.includes(t.id)&&t.id==='rose-gold')?.img||SHOP.find(t=>setDoc(d).types.includes(t.id))?.img||'',start:d.start||'',end:d.end||''}}
+  const names=d.types.map(typeName);
   const what=names.length>3?'selected candles and diffusers':names.join(d.mix?' or ':' and ');
   return{title:d.qty===1?`Sale: ${what} now ${DEALS.dollars(d.price)}`:`Any ${d.qty} for ${DEALS.dollars(d.price)}: ${what}`,button:'Shop the deal',link:d.types.length===1?'product.html?type='+d.types[0]:'index.html#shop',img:SHOP.find(t=>t.id===d.types[0])?.img||'',start:d.start||'',end:d.end||''}}
 function bannerForm(id,preset){
