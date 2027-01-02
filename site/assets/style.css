@@ -109,7 +109,8 @@ footer.site .legal{border-top:1px solid #2e2e2e;padding-top:20px;padding-bottom:
 .pill.out{color:#5e5e5e;border-style:dashed}.pill.out[aria-pressed=true]{color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .linkbtn{background:none;border:0;padding:8px 4px;font:inherit;text-decoration:underline;cursor:pointer;color:inherit}
-.no-finder a[href="scent-finder.html"],.no-finder [data-finder]{display:none!important}
+/* Netlify serves our links as /scent-finder instead of scent-finder.html, so rules about links need both */
+.no-finder a:is([href="scent-finder.html"],[href="/scent-finder"]),.no-finder [data-finder]{display:none!important}
 .code{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:24px}
 html:not(.no-finder) [data-nofinder]{display:none}
 .linkbtn+.linkbtn{margin-left:8px}
@@ -189,7 +190,7 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 #homebanner.over::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.58)}
 #homebanner.over .wrap{min-height:clamp(260px,34vw,420px)}
 /* Parts of the site hidden in HQ */
-.off-fragrances #fragrances,.off-fragrances a[href$="#fragrances"],.off-making [data-sec=making],.off-story #story,.off-story a[href$="#story"],.off-club #club,.off-club #rewards,.off-club #pts,.off-club :is(nav,.links,.herobtns) a[href$="#club"],.off-wholesale [data-sec=wholesale],.off-wholesale a[href="enquire.html"],.off-custom [data-sec=custom],.off-custom a[href="enquire.html?type=custom"],.off-wholesale.off-custom section:has(>[data-sec=custom]),.off-leaves .vine{display:none!important}
+.off-fragrances #fragrances,.off-fragrances a[href$="#fragrances"],.off-making [data-sec=making],.off-story #story,.off-story a[href$="#story"],.off-club #club,.off-club #rewards,.off-club #pts,.off-club :is(nav,.links,.herobtns) a[href$="#club"],.off-wholesale [data-sec=wholesale],.off-wholesale a:is([href="enquire.html"],[href="/enquire"]),.off-custom [data-sec=custom],.off-custom a:is([href="enquire.html?type=custom"],[href="/enquire?type=custom"]),.off-wholesale.off-custom section:has(>[data-sec=custom]),.off-leaves .vine{display:none!important}
 .off-leaves :is(main,.edge,.vines,footer.site,.sprig)::before,.off-leaves :is(main,.edge,.vines,footer.site,.sprig)::after{display:none!important}
 .off-leaves footer.site .cols{padding-top:56px}
 
