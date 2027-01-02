@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build your ultimate bundle · Coco and Lime</title>
+<meta name="description" content="Choose hand-poured candles and reed diffusers, pick each fragrance and see the price as you build your bundle.">
+<meta name="claude:search" content="Coco and Lime online shop: hand-poured soy wax candles and reed diffusers in matte black jars and tins, gift boxed, in seven fragrances. Black and white design with a script leaf-wreath logo. Browse, add to cart and check out, or enquire about wholesale and custom orders.">
+<meta property="og:site_name" content="Coco and Lime">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Build your ultimate bundle · Coco and Lime">
+<meta property="og:description" content="Choose hand-poured candles and reed diffusers, pick each fragrance and see the price as you build your bundle.">
+<meta property="og:image" content="https://cocoandlimecandles.com.au/assets/img/rose-gold-1.jpg">
+<link rel="canonical" href="https://cocoandlimecandles.com.au/build-a-bundle.html">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="bar" role="region" aria-label="Announcement">Hand-poured soy candles · Earn points on every order</div>
+<header class="site"><div class="wrap">
+<a href="index.html"><img src="assets/img/logo.png" alt="Coco and Lime home"></a>
+<button type="button" class="menubtn" aria-expanded="false" aria-controls="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+<nav id="menu" aria-label="Main">
+<a href="index.html#shop">Shop</a><a href="product.html?type=reed-diffuser">Reed diffusers</a><a href="index.html#fragrances">Fragrances</a><a href="scent-finder.html">Scent finder</a><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="care.html">Candle care</a><a href="info.html">Help</a>
+</nav>
+<a class="cartlink" href="cart.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart (<span data-cart-count>0</span>)</a>
+</div></header>
+<main>
+
+<section class="wrap" style="padding-top:48px;padding-bottom:80px;min-height:560px">
+<h1 class="sprig" data-t="gift-h" style="font-size:clamp(36px,6vw,46px)">Build your ultimate bundle</h1>
+<p class="mute" data-t="gift-p" style="font-size:17px;max-width:620px;margin:10px 0 0">Add what you’d like and pick each fragrance. We’ll pack it all together in one parcel.</p>
+<div class="gift" id="gift" hidden>
+<div class="side" id="gside">
+<div class="gbox"><div class="glid"><img src="assets/img/logo-white.png" alt=""></div><div class="gin" id="gin" role="group" aria-label="In your bundle"></div></div>
+<p class="small mute" id="gfit" role="status" style="margin:0"></p>
+<div class="gtot" id="gtot" aria-live="polite"></div>
+<label class="tick"><input type="checkbox" id="ggift"><span><b>This is a gift</b><br><span class="mute">We’ll leave prices out of the parcel.</span></span></label>
+<button class="btn" id="gadd" type="button" style="min-height:56px;font-size:18px">Add bundle to cart</button>
+<p class="small" id="gmsg" role="status" style="margin:0"></p>
+</div>
+<div class="gpick" id="gpick"></div>
+<a class="gbar" id="gbar" href="#gside" hidden></a>
+</div>
+<div id="goff" hidden><p style="font-size:18px;margin:24px 0">The bundle builder is taking a break.</p><a class="btn" href="index.html#shop">See the collection</a></div>
+</section>
+</main>
+<footer class="site">
+<div class="wrap cols">
+<div class="who"><img src="assets/img/logo-white.png" alt="Coco and Lime" style="width:110px;height:110px"><p class="small" data-t="foot-line" style="margin:12px 0 0">Hand-poured soy wax candles and reed diffusers.</p></div>
+<div class="links"><b>Shop</b><a href="product.html?type=black-monaco">Black Monaco</a><a href="product.html?type=rose-gold">Rose Gold</a><a href="product.html?type=large-tin">Large Tin</a><a href="product.html?type=medium-tin">Medium Tin</a><a href="product.html?type=reed-diffuser">Reed Diffuser</a><a href="build-a-bundle.html" data-giftbox hidden>Build a bundle</a></div>
+<div class="links"><b>Help</b><a href="info.html#shipping">Shipping</a><a href="returns.html">Returns</a><a href="care.html">Candle care</a><a href="privacy.html">Privacy</a><a href="info.html#contact">Contact us</a><a href="send-photo.html" data-wall hidden>Send us your photo</a><a data-insta hidden>Instagram</a><a data-social="facebook" hidden>Facebook</a><a data-social="tiktok" hidden>TikTok</a></div>
+<div class="links"><b>Business</b><a href="enquire.html">Wholesale</a><a href="enquire.html?type=custom">Custom orders</a><a href="index.html#club">Rewards</a><a href="index.html#story">Our story</a></div>
+</div>
+<div class="wrap legal">© Coco and Lime<span data-abn hidden></span> · Prices in AUD and include GST where applicable</div>
+</footer>
+<script src="assets/app.js"></script>
+<script>{
+const $ = id => document.getElementById(id), KEEP = 'cocolime-box';
+Promise.all([CL.load(), CL.promos(), import('./assets/deals.js')]).then(([cat, p, { applyDeals }]) => {
+  if (!p.giftbox) { $('goff').hidden = false; document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); return; }
+  const esc = CL.esc, money = n => CL.money(n).replace('.00', ''), type = id => cat.types.find(t => t.id === cat.products[id].type);
+  let box = [], room = null, last = -1, ask = 0, busy = false;   // box: product ids. room: product types that still fit in one Australia Post box
+  try { box = JSON.parse(sessionStorage.getItem(KEEP) || '[]').filter(id => cat.products[id]); } catch {}
+  // The same rules as the cart and checkout, so the price here is the price there
+  const sums = ids => { const n = {}; ids.forEach(id => n[id] = (n[id] || 0) + 1); return applyDeals(Object.entries(n).map(([id, qty]) => { const x = cat.products[id]; return { type: x.type, name: type(id).name, price: x.price, was: x.was, qty }; }), p.deals || []); };
+  const count = id => box.filter(x => x === id).length + ((CL.read().find(l => l.id === id) || {}).qty || 0), spare = id => { const x = cat.products[id]; return !x.out && !(x.left && count(id) >= x.left); };
+  $('gpick').innerHTML = cat.types.map(t => `<form data-t="${t.id}"><img src="${t.src}" alt="" style="object-position:${t.pos}"><div class="top"><span><b>${esc(t.name)}</b> ${CL.price(t)}</span><span class="dealtag" hidden></span></div><div class="do"><select aria-label="Fragrance for ${esc(t.name)}">${Object.entries(cat.products).filter(([, x]) => x.type === t.id).map(([id, x]) => `<option value="${id}"${x.out ? ' disabled' : ''}>${esc(x.scent)}${x.out ? ' (sold out)' : ''}</option>`).join('')}</select><button class="btn" aria-label="Add ${esc(t.name)}">Add</button></div></form>`).join('');
+  $('gpick').querySelectorAll('select').forEach(s => { const o = [...s.options].find(o => !o.disabled); if (o) s.value = o.value; });
+  function draw() {
+    const now = sums(box), total = box.reduce((a, id) => a + cat.products[id].price, 0);
+    $('gin').innerHTML = box.length ? box.map((id, i) => `<button type="button" data-i="${i}"${i === last ? ' class="new"' : ''} aria-label="Take out ${esc(cat.products[id].name)}"><img src="${type(id).src}" alt="" style="object-position:${type(id).pos}">${esc(cat.products[id].scent)}</button>`).join('') : '<p>Your bundle is empty.<br>Add something to start.</p>'; last = -1;
+    $('gtot').innerHTML = box.length ? (now.saving ? `<span>Usually</span><span>${CL.money(total)}</span>` + now.applied.map(a => `<span>${esc(a.label)}</span><span>−${CL.money(a.saving)}</span>`).join('') : '') + `<span class="big">${now.saving ? 'You pay' : 'Total'}</span><span class="big">${CL.money(total - now.saving)}</span><span class="small mute">Plus postage, worked out in your cart</span><span></span>` : '';
+    $('gadd').disabled = !box.length; $('gbar').hidden = !box.length; $('gbar').innerHTML = `<span>See your bundle (${box.length})</span><b>${CL.money(total - now.saving)}</b>`;
+    for (const f of $('gpick').children) {
+      const t = cat.types.find(t => t.id === f.dataset.t), id = f.querySelector('select').value, fits = !room || room.includes(t.id), b = f.querySelector('.btn'), tag = f.querySelector('.dealtag'), ok = id && cat.products[id] && spare(id);
+      const more = ok && fits ? sums([...box, id]).saving - now.saving : 0;
+      f.classList.toggle('full', !fits); b.disabled = !fits || !ok; b.textContent = !fits ? 'Full' : t.out ? 'Sold out' : ok ? 'Add' : 'No more left';
+      tag.hidden = !(more > .004); tag.textContent = 'Add this, save ' + money(more);
+    }
+    $('gfit').textContent = !box.length || !room ? '' : room.length ? room.length < cat.types.length ? 'Nearly full. There’s still room for: ' + room.map(id => cat.types.find(t => t.id === id).name).join(', ') + '.' : 'Plenty of room left.' : 'Your box is full.';
+    try { sessionStorage.setItem(KEEP, JSON.stringify(box)); } catch {}
+  }
+  async function check() {
+    const mine = ++ask, n = {}; box.forEach(id => n[id] = (n[id] || 0) + 1);
+    let r = null; try { const x = await fetch('/.netlify/functions/room', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ box: true, items: Object.entries(n).map(([id, qty]) => ({ id, qty })) }) }); if (x.ok) r = (await x.json()).types; } catch {}
+    if (mine === ask) { room = r; draw(); }   // if the fit can't be checked, nothing is blocked: the cart can post in more than one parcel
+  }
+  $('gpick').onsubmit = async e => {   // one at a time, so the fit is always checked before the next
+    e.preventDefault(); const id = e.target.querySelector('select').value; if (busy || !cat.products[id] || !spare(id)) return;
+    busy = true; box.push(id); last = box.length - 1; $('gmsg').textContent = ''; draw(); await check(); busy = false;
+  };
+  $('gpick').onchange = draw;
+  $('gin').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; box.splice(+b.dataset.i, 1); room = null; draw(); check(); };
+  $('gadd').onclick = () => {
+    const n = {}; box.forEach(id => n[id] = (n[id] || 0) + 1);
+    for (const [id, q] of Object.entries(n)) CL.add(id, q);
+    if ($('ggift').checked) try { sessionStorage.setItem('cocolime-isgift', '1'); } catch {}
+    box = []; room = null; draw(); check(); $('gmsg').innerHTML = 'Added. <a href="cart.html">Go to your cart</a>'; CL.toast('Your bundle was added to your cart');
+  };
+  $('gift').hidden = false; draw(); check();
+}).catch(() => { $('goff').hidden = false; });
+}</script>
+</body>
+</html>
