@@ -236,6 +236,11 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 @media(max-width:799px){.explore{display:block;padding-top:32px}.explore h2{margin-bottom:14px}.expic button{display:none}.expick{flex-wrap:nowrap;overflow-x:auto;margin:12px -20px 0;padding:4px 20px 8px;scrollbar-width:none}.expick::-webkit-scrollbar{display:none}.exwords .extext p{min-height:4.8em}}
 @media(prefers-reduced-motion:reduce){.exin{animation:none}.expic>div,.expic>div.on{transition:none}}
 
+/* the product page's photos */
+.pics{flex:1 1 460px;min-width:0}.pstrip img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#f4f4f4}
+.pstrip.many{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px;position:relative}.pstrip.many::-webkit-scrollbar{display:none}.pstrip.many img{flex:0 0 100%;aspect-ratio:5/4;scroll-snap-align:start}
+.pthumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.pthumbs[hidden]{display:none}.pthumbs button{width:76px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;outline-offset:3px}.pthumbs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}.pthumbs [aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #000}
+
 /* Fun extras (assets/fun.js) */
 /* the little candle beside "Made by hand": an arch cut from Tara's photo, 378 x 595 of its 1100 x 880, starting at 552, 150 (see light.js) */
 .bench{display:grid;grid-template-columns:minmax(0,1fr) auto}.bench h2{grid-column:1/-1}.bench .making{min-width:0}
@@ -243,7 +248,16 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 #light img{position:absolute;max-width:none;width:291.01%;height:auto;left:-146.03%;top:-25.21%;border-radius:0}
 #light canvas{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}#light canvas.on{visibility:visible}
 #light[aria-pressed=true]{box-shadow:0 0 18px 2px rgba(255,160,64,.45),0 0 70px 16px rgba(255,176,92,.42)}
-@media(max-width:700px){.bench h2{grid-column:1;align-self:center}.bench .making{grid-column:1/-1;grid-row:2}#light{grid-column:2;grid-row:1;width:74px;margin:0 2px 0 18px;border-radius:37px 37px 14px 14px}}
+/* its glow: warm light spreading over the whole section and fading to nothing, over the photos but under the candle */
+.edge:has(>.bench){z-index:auto!important}#light{z-index:3;grid-column:2;grid-row:2}
+.glow{grid-column:2;grid-row:2;place-self:center;position:relative;z-index:2;width:0;height:0;left:18px;pointer-events:none;mix-blend-mode:multiply;--r:min(1300px,92vw)}
+.glow::before,.glow::after{content:"";position:absolute;left:calc(-1*var(--r));top:calc(-.9*var(--r) - 40px);width:calc(2*var(--r));height:calc(1.8*var(--r));opacity:0;transition:opacity .6s ease-out}
+.glow::before{background:radial-gradient(closest-side,rgba(255,176,84,.66),rgba(255,182,94,.55) 14%,rgba(255,190,110,.42) 28%,rgba(255,199,128,.29) 44%,rgba(255,208,146,.17) 60%,rgba(255,216,162,.08) 76%,rgba(255,222,174,.025) 90%,rgba(255,224,178,0))}
+.glow::after{background:radial-gradient(closest-side,rgba(255,166,70,.42),rgba(255,174,84,.3) 16%,rgba(255,184,102,.17) 34%,rgba(255,196,124,.07) 54%,rgba(255,206,142,0) 78%)}
+#light[aria-pressed=true]~.glow::before,#light[aria-pressed=true]~.glow::after{opacity:1;transition-duration:1.6s}
+#light[aria-pressed=true]~.glow::after{animation:flicker 5.3s 1.6s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1}13%{opacity:.8}21%{opacity:.95}34%{opacity:.7}47%{opacity:.98}58%{opacity:.84}66%{opacity:1}79%{opacity:.74}90%{opacity:.92}}
+@media(max-width:700px){.bench h2{grid-column:1;align-self:center}.bench .making{grid-column:1/-1;grid-row:2}#light{grid-column:2;grid-row:1;width:74px;margin:0 2px 0 18px;border-radius:37px 37px 14px 14px}.glow{grid-row:1;left:8px;--r:max(560px,120vw)}}
 #vote,#wall{padding-bottom:72px}.votebox{background:var(--soft);border-radius:22px;padding:clamp(26px,4vw,48px)}.votebox h2{font-size:36px}.votebox>p{margin:10px 0 0;font-size:17px}
 .votes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:24px}
 .votes button{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:20px 22px;border:1px solid #cfcfcf;border-radius:18px;background:#fff;color:#111;text-align:left;cursor:pointer}.votes b{font-size:18px}

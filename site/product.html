@@ -31,7 +31,7 @@
 <section class="wrap" style="padding-top:20px;padding-bottom:56px">
 <p class="small mute"><a href="index.html" class="mute">Home</a> / <a href="index.html#shop" class="mute">Shop</a> / <span id="crumb"></span></p>
 <div style="display:flex;flex-wrap:wrap;gap:48px;margin-top:16px">
-<div style="flex:1 1 460px"><img id="pimg" src="" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#f4f4f4"></div>
+<div class="pics"><div class="pstrip" id="pstrip"><img id="pimg" src="" alt=""></div><div class="pthumbs" id="pthumbs" role="group" aria-label="Photos" hidden></div></div>
 <div style="flex:1 1 400px;display:flex;flex-direction:column;gap:20px">
 <div><p class="mute" id="psize" style="margin:0 0 6px"></p><h1 id="pname" style="font-size:48px"></h1><p id="pprice" style="font-family:Jost;font-size:30px;margin:12px 0 0"></p></div>
 <div id="pdeals" hidden></div>
@@ -85,7 +85,15 @@ CL.load().then(cat => {
   $('crumb').textContent = type.name; $('pname').textContent = type.name;
   $('psize').textContent = [type.size, boxed && 'gift boxed'].filter(Boolean).join(' · ');
   $('pblurb').textContent = type.blurb;
-  $('pimg').src = type.src; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + (boxed ? ' with its gift box' : '');
+  $('pimg').src = type.src; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.pics[0].alt || type.name + (boxed ? ' with its gift box' : '');
+  if (type.pics.length > 1) {   // more photos: swipe the big one, or tap a small one
+    const strip = $('pstrip'), thumbs = $('pthumbs'), small = matchMedia('(prefers-reduced-motion:reduce)').matches; let at = 0;
+    strip.classList.add('many'); strip.append(...type.pics.slice(1).map(p => { const i = Object.assign(new Image(), { loading: 'lazy', alt: p.alt }); i.style.objectPosition = p.pos; i.src = p.src; return i; }));
+    thumbs.innerHTML = type.pics.map((p, i) => `<button type="button" data-n="${i}" aria-label="Photo ${i + 1} of ${type.pics.length}" aria-pressed="${!i}"><img src="${CL.esc(p.src)}" alt="" style="object-position:${p.pos}"></button>`).join(''); thumbs.hidden = false;
+    const mark = n => { if (n !== at) { at = n; [...thumbs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n)); } };
+    thumbs.onclick = e => { const b = e.target.closest('[data-n]'); if (b) strip.scrollTo({ left: strip.children[+b.dataset.n].offsetLeft, behavior: small ? 'auto' : 'smooth' }); };
+    strip.onscroll = () => mark(Math.round(strip.scrollLeft / (strip.scrollWidth / type.pics.length)));
+  }
   $('pdetail').textContent = type.detail ? type.detail : type.added && !candle ? [type.size, boxed && 'Gift boxed'].filter(Boolean).join('. ') : type.kind === 'Diffuser' ? type.size + ' fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + [/^soy wax$/i.test(type.size) ? '' : type.size, boxed && 'Gift boxed.'].filter(Boolean).join('. ');
   $('pdetail').closest('details').hidden = !$('pdetail').textContent;
   $('pcare').textContent = type.kind === 'Other' ? '' : type.kind === 'Diffuser' ? 'Place the reeds in the bottle and flip them every few days for a stronger scent. Keep away from children, pets and polished surfaces.' : 'Burn for 2–3 hours the first time so the wax melts to the edge. Trim the wick to 5 mm before each burn. Never leave a burning candle unattended.';

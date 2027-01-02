@@ -7,11 +7,11 @@ import { cleanEmail } from './db.mjs';
 import { configured, secretHeaders, URL_ } from './hq.mjs';
 import { unimported } from './stock.mjs';
 import { cleanVote, cleanHunt, huntCodes, cleanMeter, cleanWall } from './fun.mjs';
-import { cleanRange, mergeRange } from '../../site/assets/range.js';
+import { cleanRange, mergeRange, picsOf } from '../../site/assets/range.js';
 import { popularNow } from '../../site/assets/finder.js';
 import { TONES, SECTIONS } from '../../site/assets/site.js';
 
-const images = catalogue.types.map(t => t.img);
+const images = catalogue.types.flatMap(t => [t.img, ...(t.more || [])]);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
 export const LINKS = ['index.html#shop', 'scent-finder.html', 'care.html', 'enquire.html', 'enquire.html?type=custom', 'index.html#club', 'index.html#bundles', 'index.html#markets', 'index.html#fragrances', 'build-a-bundle.html', 'send-photo.html', 'index.html#vote'];
@@ -77,14 +77,17 @@ export function cleanAbn(v) {
 }
 
 // Prices, photos and stock from HQ, for the products that differ from products.json:
-// { photos:{type id: photo id}, blurbs:{type id: description}, products:{id:{price, was, out, left}} }
+// { photos:{type id: main photo}, pics:{type id: all its photos, main first}, blurbs:{type id: description}, products:{id:{price, was, out, left}} }
 // Sold out only counts once Tara has counted that product in HQ. left is only given when it's low.
 export function shopFrom(rows, sold = {}, cat = catalogue) {
   const typeIds = cat.types.map(t => t.id);
   const of = c => Object.fromEntries(rows.filter(x => x.collection === c).map(x => [x.id, x.data || {}])), set = of('shop'), hq = of('products');
   const shop = { photos: {}, blurbs: {}, products: {} };
   for (const t of typeIds) if (text((set[t] || {}).blurb, 400)) shop.blurbs[t] = text(set[t].blurb, 400);
-  for (const t of typeIds) if (/^[a-z0-9]{6,40}$/.test((set[t] || {}).photo || '')) shop.photos[t] = set[t].photo;
+  for (const t of cat.types) {
+    const list = picsOf(t, set[t.id]); if (list[0] !== t.img) shop.photos[t.id] = list[0];
+    if (list.join() !== [t.img, ...(t.more || [])].join()) (shop.pics ||= {})[t.id] = list;
+  }
   for (const [id, p] of Object.entries(cat.products)) {
     const { price, was } = priceNow(set[p.type], p.scent, p.price), h = hq[id], x = {};
     if (price !== p.price || was) x.price = Math.round(price * 100) / 100;

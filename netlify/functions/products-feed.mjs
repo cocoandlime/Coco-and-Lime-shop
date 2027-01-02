@@ -8,7 +8,7 @@ import { configured } from '../lib/hq.mjs';
 import { getDoc } from '../lib/db.mjs';
 import { mergeFinder } from '../../site/assets/finder.js';
 import { startsAt, endsAt, perthToday } from '../../site/assets/deals.js';
-import { HOME, pageOf, imageOf, blurbOf, isCandle } from '../../site/assets/about.js';
+import { HOME, pageOf, imageOf, moreImages, blurbOf, isCandle } from '../../site/assets/about.js';
 
 const esc = s => String(s ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const aud = n => n.toFixed(2) + ' AUD', perth = v => v.replace('T24:00', 'T23:59') + '+0800';
@@ -24,7 +24,7 @@ export function feed(live, smells = {}) {
     const t = live.cat.types.find(t => t.id === p.type), x = { ...p, ...live.shop.products[id] }, d = (live.saleDates || {})[t.id] || {}, size = String(t.size || '').replace(/(^| )soy wax$/i, '');
     const rows = [['id', id], ['title', [p.scent + (isCandle(t) ? ' Soy Candle' : ''), t.name, size].filter(Boolean).join(', ') + ' | Coco and Lime'],
       ['description', [blurbOf(t, live.shop).replace(/[^.!?]$/, '$&.'), smells[p.scent] && p.scent + ': ' + smells[p.scent], 'Hand-poured in Katanning, Western Australia.'].filter(Boolean).join(' ')],
-      ['link', pageOf(t, p.scent)], ['image_link', imageOf(t, live.shop)], ['availability', x.out ? 'out_of_stock' : 'in_stock'], ['price', aud(x.was || x.price)],
+      ['link', pageOf(t, p.scent)], ['image_link', imageOf(t, live.shop)], ...moreImages(t, live.shop).map(u => ['additional_image_link', u]), ['availability', x.out ? 'out_of_stock' : 'in_stock'], ['price', aud(x.was || x.price)],
       ...(x.was ? [['sale_price', aud(x.price)], ...(d.end ? [['sale_price_effective_date', perth(startsAt(d.start || perthToday())) + '/' + perth(endsAt(d.end))]] : [])] : []),
       ['brand', 'Coco and Lime'], ['condition', 'new'], ['identifier_exists', 'no'], ['item_group_id', t.id], ['item_group_title', 'Coco and Lime ' + t.name], ['product_type', isCandle(t) ? 'Candles > ' + t.name : t.name],
       ...(isCandle(t) ? [['google_product_category', 'Home & Garden > Decor > Home Fragrances > Candles']] : t.kind === 'Diffuser' ? [['google_product_category', 'Home & Garden > Decor > Home Fragrances']] : [])];

@@ -42,5 +42,14 @@ export function mergeRange(base, set, all) {
   const out = { scents: scents.filter(s => all || seen('scent', s)), types: types.filter(t => all || seen('type', t.id)).map(t => all && !seen('type', t.id) ? { ...t, hide: true } : t), products };
   return all || out.types.length ? out : mergeRange(base, { ...set, hide: {} });   // never an empty shop
 }
+// A product's photos in order, the main one first. Each is a file in assets/img or the id of one uploaded in HQ.
+// row is what HQ saved for the product: pics (the whole list), or only photo (its main photo) from before there could be more.
+export const MOSTPICS = 6, isUpload = v => typeof v === 'string' && /^[a-z0-9]{6,40}$/.test(v);
+export function picsOf(t, row = {}) {
+  const own = [t.img, ...(t.more || [])], start = [isUpload(row.photo) ? row.photo : t.img, ...(t.more || [])];
+  const list = arr(row.pics).filter((v, i, a) => (isUpload(v) || own.includes(v)) && a.indexOf(v) === i).slice(0, MOSTPICS);
+  return list.length ? list : start;
+}
+export const picPath = v => isUpload(v) ? '.netlify/functions/photo?id=' + v : 'assets/img/' + v;
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const inWords = n => WORDS[n] || String(n);

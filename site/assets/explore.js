@@ -4,14 +4,14 @@ import { slug } from './range.js';
 import { photoUrl } from './site.js';
 const DIR = 'assets/img/scents/';
 // The medium tin's sticker says Persian Lime & Lemongrass, so that photo only goes with that fragrance.
-const CANDLE = { monaco: ['black-monaco.jpg', 'Black Monaco candle with its gift box'], large: ['large-tin.jpg', 'Large Tin candle with its gift box'], medium: ['medium-tin.jpg', 'Medium Tin candle with its gift box'] };
+const CANDLE = { monaco: ['black-monaco.jpg', 'Black Monaco candle with its gift box'], large: ['large-tin.jpg', 'Large Tin candle with its gift box'], board: ['large-tin-board.jpg', 'Large Tin candle on a wooden board with its gift box'], medium: ['medium-tin.jpg', 'Medium Tin candle with its gift box'] };
 const PICS = {
   'black-raspberry': ['monaco', 'Raspberries', 'Blackberries'],
   'caramel-vanilla': ['large', 'Caramel poured from a spoon', 'Vanilla pods'],
   'grapefruit-and-lime': ['monaco', 'Grapefruit pieces', 'Fresh limes'],
-  'island-spa': ['large', 'Orange slices', 'Green apples being washed'],
+  'island-spa': ['board', 'Orange slices', 'Green apples being washed'],
   'lychee-and-black-tea': ['monaco', 'Fresh lychees, one peeled', 'A cup of black tea'],
-  'passionfruit-and-lime': ['large', 'Cut passionfruit', 'Fresh coconut'],
+  'passionfruit-and-lime': ['board', 'Cut passionfruit', 'Fresh coconut'],
   'persian-lime-and-lemongrass': ['medium', 'Limes, one cut in half', 'Lemongrass']
 };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

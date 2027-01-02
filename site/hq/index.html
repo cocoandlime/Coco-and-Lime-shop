@@ -178,6 +178,7 @@ a.kpi{display:block;color:inherit;text-decoration:none}a.kpi:hover{border-color:
 .tip{display:none;position:absolute;top:-44px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:5px 10px;font-size:12px;white-space:nowrap;z-index:2}.tip b{display:block;font-size:14px}.tip.l{left:0;transform:none}.tip.r{left:auto;right:0;transform:none}.col:hover .tip,.col:focus .tip{display:block}
 @media(max-width:600px){.col:nth-of-type(even) em{display:none}}
 .wp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}.wp>img{width:110px;height:110px;object-fit:cover;border-radius:12px}@media(max-width:600px){.wp{grid-template-columns:72px minmax(0,1fr);gap:12px}.wp>img{width:72px;height:72px}#q{flex-basis:100%}.wide{display:none}#rows .row,.mbox .row:not(.r3){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.mbox .row:not(.r3)>:first-child{grid-column:1/-1}.mbox .row:not(.r3):not(:has(button))>:first-child{display:none}}
+.wpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px}.wpics>div{position:relative}.wpics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.wpics .tag{position:absolute;top:8px;left:8px;background:#fff}.wpics>div>div{display:flex;gap:4px;margin-top:6px}.wpics .sm{padding-left:9px;padding-right:9px}
 .wphoto{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.wphoto>img{width:150px;height:150px;object-fit:cover;border-radius:12px}.wphoto>div{flex:1 1 220px}.wphoto input{width:100%}
 .blfiles{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}.blfiles>div{display:grid;gap:6px;width:160px;align-content:start;overflow-wrap:anywhere}.blfiles img{width:160px;height:200px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line)}.blfiles>div>a:has(img){display:block}.blfiles .tools{gap:10px;align-items:center}
 .tag.on{background:var(--ink);color:var(--bg)}
@@ -400,7 +401,7 @@ const STARTERS=[
   ['no','st-big','Bigger boxes of your own','Big orders go in several Australia Post boxes.']
 ].map(([list,id,title,note,go,due])=>({list,id,title,note,go,due}));
 const BUILT=[
-  ['HQ: changing the website yourself','Add, hide, rename and reorder products|Add and hide fragrances|Words on every page, with a preview|Photos around the site|Hide parts of the home page|Explore the scents, with your own photos|Words in automatic emails|Facebook, TikTok and phone details|Gentle movement, with a switch'],
+  ['HQ: changing the website yourself','Add, hide, rename and reorder products|Several photos for each product|Add and hide fragrances|Words on every page, with a preview|Photos around the site|Hide parts of the home page|Explore the scents, with your own photos|Words in automatic emails|Facebook, TikTok and phone details|Gentle movement, with a switch'],
   ['Website: helping people buy','Scent finder|“Add one more” tip in the cart|Multi-buy deals|Set bundles|Build your ultimate bundle|“Popular” label on fragrances|Banners with your own photos and colours|Coupon box|“This is a gift” tick|“Email me when it’s back”|“Sold out” signs|Padded mailers, with a switch|Express mailers and boxes|New postage prices|Postcode before postage'],
   ['Website: fun extras','Light the candle|Vote for the next scent|Secret discount hunt|Candle that fills up towards free postage|Customer photos, with your OK first'],
   ['Website: look and pages','Leafy vines|“Made by hand in Katanning”|Our story|Home page video|Candle care page|Returns policy|Privacy page|Scent descriptions|Easier on phones|Google setup|Each product’s own photo when it’s shared|Product list for Google'],
@@ -1024,7 +1025,7 @@ const sellSecond=id=>{const x=S.seconds.find(s=>s.id===id);MK.cart['s:'+id]=Math
 /* ---------- website products: price, sale price, photo and stock ---------- */
 const shopRow=t=>S.shop.find(x=>x.id===t.id)||{id:t.id};
 const webItems=t=>Object.entries(CAT.products).filter(([,p])=>p.type===t.id).map(([id,p])=>({id,scent:p.scent,base:p.price,hide:p.hide,hq:P(id)}));
-const thumb=t=>{const r=shopRow(t);return r.photo?'/.netlify/functions/photo?id='+encodeURIComponent(r.photo):'../assets/img/'+t.img};
+const picSrc=v=>RANGE.isUpload(v)?'/.netlify/functions/photo?id='+v:'../assets/img/'+v,thumb=t=>picSrc(RANGE.picsOf(t,shopRow(t))[0]);
 const normalPrice=t=>num(shopRow(t).price)||t.price;
 function saleText(t){
   const r=shopRow(t);if(!(num(r.sale)>0))return'';
@@ -1087,11 +1088,11 @@ async function shrinkPhoto(file){
   }
 }
 function webProductForm(tid){
-  const t=SHOP.find(x=>x.id===tid),r=shopRow(t),its=webItems(t),on=r.scents||[];let pic=null,reset=false;
+  const t=SHOP.find(x=>x.id===tid),r=shopRow(t),its=webItems(t),on=r.scents||[],was=RANGE.picsOf(t,r),first=t.added?[]:[t.img,...(t.more||[])];let list=was.map(v=>({v}));
   const spec=[['price','Normal price ($)','number'],['sale','Sale price ($, blank = no sale)','number']],dates=[['start','Sale starts (blank = now)','when','start of the day'],['end','Sale ends (blank = until you stop it)','when','end of the day']];
   const differ=its.filter(i=>i.hq&&num(i.hq.price)!==normalPrice(t));
   const size={name:t.name,size:t.size,detail:t.detail||'',weight:t.weight,l:t.dims[0],w:t.dims[1],h:t.dims[2]},szs=[...SIZESPEC,['detail','Details (blank = the usual wording)','area'],...BOXSPEC];
-  openModal(t.name,`<div class="sect" style="margin-top:0">Photo</div><div class="wphoto"><img id="wp_i" src="${esc(thumb(t))}" alt="Current photo"><div><label>Choose a new photo<input type="file" id="wp_f" accept="image/*"></label>${r.photo?'<button type="button" class="sm ghost" id="wp_o" style="margin-top:8px">Use the original photo</button>':''}<p class="mute small">Square photos look best. The website crops the edges to fit.</p></div></div>
+  openModal(t.name,`<div class="sect" style="margin-top:0">Photos</div><div class="wpics" id="wp_i"></div><label>Add photos<input type="file" id="wp_f" accept="image/*" multiple></label>${first.length?'<button type="button" class="sm ghost" id="wp_o" style="margin-top:8px">Use the original photos</button>':''}<p class="mute small">The first photo is the main one: it shows in the shop and when the page is shared. Shoppers look through the rest on the product’s page. Up to ${RANGE.MOSTPICS}. Leave a little space around the candle, as the website crops the edges to fit.</p>
    <div class="sect">Description</div><label class="field"><textarea id="wp_b" maxlength="400" aria-label="Description">${esc(r.blurb||t.blurb)}</textarea></label>
    <div class="sect">Name, size and postage</div>${fields(szs,size)}${SIZENOTE}
    <div class="sect">Price</div>${fields(spec,{price:normalPrice(t),sale:r.sale||''})}<div style="height:10px"></div>${fields(dates,r)}
@@ -1108,17 +1109,22 @@ function webProductForm(tid){
     if(badDates(n))return false;
     const counts=[...document.querySelectorAll('.wp_q')].filter(e=>e.value!==''&&e.value!==e.defaultValue).map(e=>[e.dataset.id,num(e.value)]);
     if(counts.some(([,v])=>v<0||v%1)){toast('Stock needs to be a whole number');return false}
-    const words=$('#wp_b').value.trim(),row={...r,blurb:words===t.blurb?'':words,price:+n.price.toFixed(2),sale:n.sale?+n.sale.toFixed(2):0,start:n.start,end:n.end,scents:ticked.length===its.length?[]:ticked},old=r.photo;
-    if(pic){row.photo=uid();await save('photos',{id:row.photo,jpg:pic.split(',')[1]})}else if(reset)row.photo='';
-    if(row.photo!==old)row.before=old||'';// the last photo stays a little longer, for pages already open
+    const words=$('#wp_b').value.trim(),row={...r,blurb:words===t.blurb?'':words,price:+n.price.toFixed(2),sale:n.sale?+n.sale.toFixed(2):0,start:n.start,end:n.end,scents:ticked.length===its.length?[]:ticked};
+    for(const p of list)if(p.pic){p.v=uid();await save('photos',{id:p.v,jpg:p.pic.split(',')[1]});p.pic=null}
+    const now=list.map(p=>p.v),changed=now.join()!==was.join(),old=[...(r.gone||[]),r.before].filter(v=>v&&!now.includes(v));
+    if(changed){row.photo=RANGE.isUpload(now[0])?now[0]:'';if(now.join()===first.join())delete row.pics;else row.pics=now;row.gone=was.filter(v=>RANGE.isUpload(v)&&!now.includes(v));delete row.before}// photos taken off stay a little longer, for pages already open
     if(moved||[...off].sort().join()!==[...shut].sort().join())await saveRange(r=>{const b=CATBASE.types.find(x=>x.id===t.id),x={...r.types[t.id],name:z.name,size:z.size,detail:z.detail,weight:z.weight,dims:[z.l,z.w,z.h]};if(b){for(const k of ['name','size','weight'])if(x[k]===b[k])delete x[k];if(String(x.dims)===String(b.dims)&&!x.weight)delete x.dims;else if(!x.weight)x.weight=b.weight;if(!x.detail)delete x.detail}if(moved)r.types[t.id]=x;r.hide.products=[...r.hide.products.filter(p=>!its.some(i=>i.id===p)),...off]});
     await save('shop',row);
-    if(row.photo!==old&&r.before)remove('photos',r.before).catch(()=>{});
+    if(changed)for(const v of old)remove('photos',v).catch(()=>{});
     for(const i of its){const p=P(i.id),c=counts.find(x=>x[0]===i.id);if(!p||!c&&num(p.price)===row.price&&z.name===t.name)continue;await save('products',{...p,price:row.price,...(z.name!==t.name?{name:z.name+' – '+i.scent}:{}),...(c?{stock:c[1],counted:today()}:{})})}
     toast('Saved. The website updates within a minute or two.')},
-  {del:t.added?()=>confirmBox('Delete '+t.name+' from the website? HQ keeps its stock and past orders. To take it down for a while, use Hide instead.',async()=>{await saveRange(r=>{delete r.types[t.id];r.order=r.order.filter(x=>x!==t.id);r.hide.products=r.hide.products.filter(p=>!its.some(i=>i.id===p))});await remove('shop',t.id).catch(()=>{});if(r.photo)remove('photos',r.photo).catch(()=>{});toast(t.name+' deleted')}):null});
-  $('#wp_f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pic=await shrinkPhoto(f);reset=false;$('#wp_i').src=pic}catch{pic=null;e.target.value='';toast('That photo couldn’t be opened. Try a JPG or PNG.')}};
-  if($('#wp_o'))$('#wp_o').onclick=()=>{pic=null;reset=true;$('#wp_f').value='';$('#wp_i').src='../assets/img/'+t.img};
+  {del:t.added?()=>confirmBox('Delete '+t.name+' from the website? HQ keeps its stock and past orders. To take it down for a while, use Hide instead.',async()=>{await saveRange(r=>{delete r.types[t.id];r.order=r.order.filter(x=>x!==t.id);r.hide.products=r.hide.products.filter(p=>!its.some(i=>i.id===p))});await remove('shop',t.id).catch(()=>{});for(const v of [...was,...(r.gone||[]),r.before])if(RANGE.isUpload(v))remove('photos',v).catch(()=>{});toast(t.name+' deleted')}):null});
+  const drawPics=()=>{$('#wp_i').innerHTML=list.map((p,i)=>`<div><img src="${esc(p.pic||picSrc(p.v))}" alt="Photo ${i+1}">${i?'':'<b class="tag">Main photo</b>'}<div><button type="button" class="sm ghost" data-mv="${i}" data-to="${i-1}" aria-label="Move photo ${i+1} earlier"${i?'':' disabled'}>←</button><button type="button" class="sm ghost" data-mv="${i}" data-to="${i+1}" aria-label="Move photo ${i+1} later"${i<list.length-1?'':' disabled'}>→</button><button type="button" class="sm ghost" data-mv="${i}" aria-label="Remove photo ${i+1}"${list.length>1?'':' disabled'}>Remove</button></div></div>`).join('');
+    if($('#wp_o'))$('#wp_o').hidden=list.every(p=>!p.pic)&&list.map(p=>p.v).join()===first.join()};
+  $('#wp_i').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;const [p]=list.splice(+b.dataset.mv,1);if(b.dataset.to)list.splice(+b.dataset.to,0,p);drawPics()};
+  $('#wp_f').onchange=async e=>{for(const f of [...e.target.files]){if(list.length>=RANGE.MOSTPICS){toast('That’s the most photos a product can have. Remove one first.');break}try{list.push({pic:await shrinkPhoto(f)});drawPics()}catch{toast('That photo couldn’t be opened. Try a JPG or PNG.')}}e.target.value=''};
+  if($('#wp_o'))$('#wp_o').onclick=()=>{list=first.map(v=>({v}));drawPics()};
+  drawPics();
   const note=()=>{const n=read(spec),deals=S.deals.filter(d=>(d.types||[]).includes(t.id)&&DEALS.statusOf(d)==='live');
     $('#wp_n').innerHTML=[n.sale&&n.price>n.sale?`Shoppers see <s>${money(n.price)}</s> <b>${money(n.sale)}</b>.`:'No sale price, so shoppers pay the normal price.',n.sale&&deals.length?`This is also in your deal “${esc(DEALS.dealLabel(deals[0]))}”. Shoppers pay whichever is cheaper, never both.`:'',differ.length?`Your HQ product list has a different price for some of these. Saving sets them all to ${money(n.price)}.`:'The normal price is used in Market day and orders too.'].filter(Boolean).join('<br>')};
   $('#mform').addEventListener('input',note);note();
@@ -1565,7 +1571,7 @@ function wordsView(){
 const PAGES=[['index','Home page'],['care','Candle care'],['info','Help'],['enquire','Wholesale and custom orders'],['returns','Returns'],['scent-finder','Scent finder'],['build-a-bundle','Build your ultimate bundle'],['send-photo','Send us your photo'],['product','Product pages'],['cart','Cart'],['sent','After someone sends a message'],['thanks','After an order']];
 const PAGENOTE={care:'The safety advice stays as it is, so it can’t be changed by accident.',returns:'The policy itself is fixed, because it covers your customers’ legal rights. Ask Claude if you want it changed.',info:'The shipping, returns and Rewards parts are fixed, because they follow your settings.',cart:'The rest of this page is fixed so checkout always works.','scent-finder':'The questions and fragrances are in Sales and banners.'};
 const PICS=[['hero','index','Main photo on the home page'],['making-1','index','Made by hand, photo 1'],['making-2','index','Made by hand, photo 2'],['making-3','index','Made by hand, photo 3'],['shelf','index','Wholesale photo'],['glow','index','Custom orders photo'],['stall','index','Market stall photo'],['giftbox','index','Build your ultimate bundle photo'],['story','index','Our story photo'],['care','care','Candle care photo']];
-const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'rose-gold-glow.jpg',stall:'market-stall.jpg',care:'tin-medium.jpg',giftbox:'rose-gold-1.jpg',story:'market-stall.jpg'};
+const PICFILE={hero:'rose-gold-1.jpg','making-1':'making-melt.jpg','making-2':'making-pour.jpg','making-3':'making-set.jpg',shelf:'shop-shelf.jpg',glow:'tin-large-wide.jpg',stall:'market-stall.jpg',care:'tin-large-board-wide.jpg',giftbox:'rose-gold-1.jpg',story:'market-stall.jpg'};
 /* Explore the scents has three photos for each fragrance, see assets/explore.js */
 const scentSpots=()=>(CAT?.scents||[]).filter(n=>!(S.range?.hide?.scents||[]).includes(n)).flatMap(n=>EXPLORE.spotsOf(n));
 const picSpot=k=>{const x=PICS.find(i=>i[0]===k),s=!x&&scentSpots().find(i=>i.key===k);return x?{page:x[1],name:x[2],src:'../assets/img/'+PICFILE[k]}:s?{page:'index',name:s.name,src:s.src&&'../'+s.src,scent:true}:null};
@@ -1850,7 +1856,7 @@ function bannerForm(id,preset){
   if(!SHOP||!DEALS||!SITE||!S.ready){toast('Still loading, try again in a moment');return}
   const old=id?allBanners().find(b=>b.id===id):null,starter=/^ban-/.test(id||'');
   const b=old?{...old,...preset}:{id:uid(),place:'bar',title:'',text:'',button:'',link:'index.html#shop',img:'',photo:'',tone:'',look:'side',on:true,start:'',end:'',created:Date.now(),...preset};b.tone=b.tone||(b.place==='home'?'light':'black');
-  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['tone','Colour','select',Object.entries(SITE.TONES)],['img','Photo','select',[['','No photo'],...SHOP.filter(t=>!t.added).map(t=>[t.img,t.name]),['own','My own photo']]],['look','Photo goes','select',[['side','Beside the words'],['over','Behind the words']]]];
+  const spec=[['place','Where','select',PLACES,1],['title','Heading','text',0,1],['text','Extra line','text',0,1],['link','Button goes to','select',shopLinks()],['button','Button words','text'],['tone','Colour','select',Object.entries(SITE.TONES)],['img','Photo','select',[['','No photo'],...SHOP.filter(t=>!t.added).flatMap(t=>[t.img,...(t.more||[])].map((f,i)=>[f,t.name+(i?', photo '+(i+1):'')])),['own','My own photo']]],['look','Photo goes','select',[['side','Beside the words'],['over','Behind the words']]]];
   b.img=b.photo?'own':b.img;
   openModal(old?'Edit banner':'Add banner',fields(spec,b)+`<div id="b_own" style="margin-top:12px">${picField(b.photo?SITE.photoUrl(b.photo):'','')}</div><p class="note" id="b_warn" hidden></p>${PREVBAR}<div class="sect">When</div>`+fields(WHEN,b),
   async()=>{const n={...b,...read(spec),...read(WHEN)},own=n.place==='home'&&n.img==='own';if(!n.title){toast('Type a heading');return false}if(badDates(n))return false;

@@ -1,10 +1,11 @@
 // How a product is described to Google, Facebook and the like. Used by the product page's head (netlify/edge-functions/product-head.js) and the product list for Google (products-feed.mjs).
-import { inWords } from './range.js';
+import { inWords, picPath } from './range.js';
 export const HOME = 'https://cocoandlimecandles.com.au/';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const isCandle = t => ['Tin', 'Jar'].includes(t.kind);
 export const pageOf = (t, scent) => HOME + 'product.html?type=' + t.id + (scent ? '&scent=' + encodeURIComponent(scent) : '');
-export const imageOf = (t, shop) => HOME + ((shop.photos || {})[t.id] ? '.netlify/functions/photo?id=' + shop.photos[t.id] : 'assets/img/' + t.img);
+export const imageOf = (t, shop) => HOME + picPath((shop.photos || {})[t.id] || t.img);
+export const moreImages = (t, shop) => ((shop.pics || {})[t.id] || [t.img, ...(t.more || [])]).slice(1).map(v => HOME + picPath(v));
 export const blurbOf = (t, shop) => (shop.blurbs || {})[t.id] || t.blurb;
 
 // The product page with its own title, description, photo and price in the head. shop and cat are what the website shows right now.

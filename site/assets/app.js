@@ -17,8 +17,9 @@ const CL = (() => {
       const all = Object.values(cat.products).filter(p => p.type === t.id), prices = all.map(p => p.price);
       t.price = Math.min(...prices); t.from = prices.some(p => p !== t.price); t.was = !t.from && all[0].was || null;
       t.sale = all.some(p => p.was); t.out = all.every(p => p.out);
-      t.src = 'assets/img/' + t.img;
-      if (shop.photos[t.id]) { t.src = '/.netlify/functions/photo?id=' + shop.photos[t.id]; t.pos = 'center'; }
+      const src = v => v.includes('.') ? 'assets/img/' + v : '/.netlify/functions/photo?id=' + v, main = shop.photos[t.id];
+      t.pics = ((shop.pics || {})[t.id] || [main || t.img, ...(t.more || [])]).map((v, i) => ({ src: src(v), alt: (t.alts || {})[v] || (i ? t.name + ', photo ' + (i + 1) : ''), pos: v === t.img ? t.pos : 'center' }));
+      t.src = src(main || t.img); if (main) t.pos = 'center';
     }
     return cat;
   }
