@@ -125,7 +125,8 @@ const CL = (() => {
   // Puts the home page, menus and footer in step with the range: new products and fragrances, hidden ones gone, in HQ's order
   function layRange(cat, { inWords }) {
     const href = t => 'product.html?type=' + t.id, has = id => cat.types.some(t => t.id === id), typeOf = a => new URL(a.href).searchParams.get('type');
-    document.querySelectorAll('a[href*="product.html?type="]').forEach(a => { if (!has(typeOf(a))) a.remove(); });
+    document.querySelectorAll('a[href*="product.html?type="],a[href*="/product?type="]')   // Netlify shortens the links in our pages
+      .forEach(a => { if (!has(typeOf(a))) a.remove(); });
     const grid = document.querySelector('#shop .grid'), tile = grid && grid.querySelector('.tile');
     if (grid) for (const t of cat.types) {
       let c = [...grid.querySelectorAll('a.card[href*="type="]')].find(a => typeOf(a) === t.id);
