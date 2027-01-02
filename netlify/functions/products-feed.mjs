@@ -21,7 +21,7 @@ export function feedPostage(id, live) {
 }
 export function feed(live, smells = {}) {
   const items = Object.entries(live.cat.products).map(([id, p]) => {
-    const t = live.cat.types.find(t => t.id === p.type), x = { ...p, ...live.shop.products[id] }, d = (live.saleDates || {})[t.id] || {}, size = String(t.size || '').replace(/ soy wax$/i, '');
+    const t = live.cat.types.find(t => t.id === p.type), x = { ...p, ...live.shop.products[id] }, d = (live.saleDates || {})[t.id] || {}, size = String(t.size || '').replace(/(^| )soy wax$/i, '');
     const rows = [['id', id], ['title', [p.scent + (isCandle(t) ? ' Soy Candle' : ''), t.name, size].filter(Boolean).join(', ') + ' | Coco and Lime'],
       ['description', [blurbOf(t, live.shop).replace(/[^.!?]$/, '$&.'), smells[p.scent] && p.scent + ': ' + smells[p.scent], 'Hand-poured in Katanning, Western Australia.'].filter(Boolean).join(' ')],
       ['link', pageOf(t, p.scent)], ['image_link', imageOf(t, live.shop)], ['availability', x.out ? 'out_of_stock' : 'in_stock'], ['price', aud(x.was || x.price)],

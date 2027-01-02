@@ -86,7 +86,7 @@ CL.load().then(cat => {
   $('psize').textContent = [type.size, boxed && 'gift boxed'].filter(Boolean).join(' · ');
   $('pblurb').textContent = type.blurb;
   $('pimg').src = type.src; $('pimg').style.objectPosition = type.pos; $('pimg').alt = type.name + (boxed ? ' with its gift box' : '');
-  $('pdetail').textContent = type.detail ? type.detail : type.added && !candle ? [type.size, boxed && 'Gift boxed'].filter(Boolean).join('. ') : type.kind === 'Diffuser' ? type.size + ' fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + [type.size, boxed && 'Gift boxed.'].filter(Boolean).join('. ');
+  $('pdetail').textContent = type.detail ? type.detail : type.added && !candle ? [type.size, boxed && 'Gift boxed'].filter(Boolean).join('. ') : type.kind === 'Diffuser' ? type.size + ' fragrance in a clear glass bottle with black reeds and a silver cap. Gift boxed.' : '100% soy wax with a cotton wick, hand-poured in small batches. ' + [/^soy wax$/i.test(type.size) ? '' : type.size, boxed && 'Gift boxed.'].filter(Boolean).join('. ');
   $('pdetail').closest('details').hidden = !$('pdetail').textContent;
   $('pcare').textContent = type.kind === 'Other' ? '' : type.kind === 'Diffuser' ? 'Place the reeds in the bottle and flip them every few days for a stronger scent. Keep away from children, pets and polished surfaces.' : 'Burn for 2–3 hours the first time so the wax melts to the edge. Trim the wick to 5 mm before each burn. Never leave a burning candle unattended.';
   const draw = () => {

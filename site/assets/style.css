@@ -140,13 +140,12 @@ main::after{--v:url(img/leaf-hang2.svg);right:0;transform:scaleX(-1)}
 .vines.low::before{top:auto;bottom:0;transform-origin:bottom right;transform:translateY(-100%) scaleY(-1);width:min(330px,22vw)}
 footer.site{position:relative;overflow:hidden;isolation:isolate}
 footer.site::before,footer.site::after{--v:url(img/leaf-foot.svg);z-index:-1;top:0;left:0;width:min(600px,49vw);aspect-ratio:600/150}
-footer.site::after{left:auto;right:0;transform:scaleX(-1)}
+/* One garland hangs from the top left, and its twin grows up from the bottom right (Tara's choice) */
+footer.site::after{left:auto;right:0;top:auto;bottom:0;transform:scale(-1)}
+footer.site .legal{padding-bottom:clamp(84px,12vw,166px)}
 footer.site .cols{padding-top:clamp(76px,12vw,156px)}
 @media(max-width:1299px){main::before,.edge::after{display:none}main::after{--v:url(img/leaf-spray.svg);transform:none;width:clamp(104px,20vw,230px);aspect-ratio:560/430;z-index:0}main:has(>.vines:first-of-type)::after{display:none}main>*{position:relative;z-index:1}}
 @media(max-width:900px){.vines::before,.vines.low::before{width:112px}.vines.low::before{top:0;bottom:auto;transform:none}}
-/* Home page welcome: the leaves grow up from the bottom right corner (Tara's choice) */
-.vines.up::before{top:auto;bottom:0;transform-origin:bottom right;transform:translateY(-100%) scaleY(-1)}
-@media(max-width:900px){.vines.up::before{width:200px}.vines.up>.wrap{padding-bottom:112px!important}}
 /* Home page video: sits exactly over the photo */
 #herophoto video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px;opacity:0;transition:opacity .6s}
 #herophoto video.on{opacity:1}
@@ -195,24 +194,25 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 /* Parts of the site hidden in HQ */
 .off-fragrances #fragrances,.off-fragrances a[href$="#fragrances"],.off-making [data-sec=making],.off-story #story,.off-story a[href$="#story"],.off-club #club,.off-club #rewards,.off-club #pts,.off-club :is(nav,.links,.herobtns) a[href$="#club"],.off-wholesale [data-sec=wholesale],.off-wholesale a:is([href="enquire.html"],[href="/enquire"]),.off-custom [data-sec=custom],.off-custom a:is([href="enquire.html?type=custom"],[href="/enquire?type=custom"]),.off-wholesale.off-custom section:has(>[data-sec=custom]),.off-leaves .vine{display:none!important}
 .off-leaves :is(main,.edge,.vines,footer.site,.sprig)::before,.off-leaves :is(main,.edge,.vines,footer.site,.sprig)::after{display:none!important}
-.off-leaves footer.site .cols{padding-top:56px}
+.off-leaves footer.site .cols{padding-top:56px}.off-leaves footer.site .legal{padding-bottom:32px}
 
 /* Gentle movement, switched in HQ. Never for anyone whose device asks for less movement (see app.js). */
 @keyframes sway{from{rotate:-.7deg}to{rotate:1deg}}
 .move main::before,.move main::after,.move .edge::after,.move .vines::before{transform-origin:top;animation:sway 7s ease-in-out infinite alternate}
-.move main::after{animation-duration:9s}.move .vines::before{transform-origin:top right;animation-duration:8s}.move :is(.vines.low,.vines.up)::before{transform-origin:bottom right}
+.move main::after{animation-duration:9s}.move .vines::before{transform-origin:top right;animation-duration:8s}.move .vines.low::before{transform-origin:bottom right}
 .move .sprig::after{transform-origin:left;animation:sway 6s ease-in-out infinite alternate}
 /* On phones and tablets the leaves are small, so they need a bigger, quicker sway to be seen at all */
 @keyframes breeze{0%{rotate:-7deg}35%{rotate:5deg}60%{rotate:-2deg}100%{rotate:10deg}}
 @keyframes twig{from{rotate:-2.5deg}to{rotate:3deg}}
-@keyframes garland{from{transform:var(--m,scaleX(1)) skewX(-16deg) scaleY(.92)}to{transform:var(--m,scaleX(1)) skewX(16deg) scaleY(1.22)}}
+@keyframes garland{from{transform:var(--m,scaleX(1)) skewX(-16deg) scaleY(.92) var(--n,scaleX(1))}to{transform:var(--m,scaleX(1)) skewX(16deg) scaleY(var(--g,1.08)) var(--n,scaleX(1))}}
 @media(max-width:1299px){
 .move main::after,.move .vines::before,.move .vines.low::before{transform-origin:top right;animation:breeze 5.5s ease-in-out infinite alternate}
 .move .vines.low::before{animation-delay:-2s}
-.move .vines.up::before{transform-origin:bottom right}
 @media(min-width:901px){.move .vines.low::before{transform-origin:bottom right}}
-.move footer.site::before,.move footer.site::after{transform-origin:top;animation:garland 3.4s ease-in-out infinite alternate}
-.move footer.site::after{--m:scaleX(-1)}
+.move footer.site::before,.move footer.site::after{animation:garland 3.4s ease-in-out infinite alternate}
+@media(max-width:600px){.move footer.site{--g:1.22}}
+.move footer.site::before{transform-origin:top}
+.move footer.site::after{transform-origin:50% 50%;--m:scale(-1) translateY(-50%);--n:translateY(50%)}
 .move .sprig::after{animation:twig 3.8s ease-in-out infinite alternate}
 .move .vine{animation:sway 3.6s ease-in-out infinite alternate}}
 .rise{opacity:0;translate:0 18px}.rise.in{opacity:1;translate:none;transition:opacity .7s ease,translate .7s ease}
