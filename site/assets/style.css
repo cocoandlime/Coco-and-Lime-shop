@@ -197,24 +197,10 @@ input[type=checkbox],input[type=radio]{accent-color:#111}
 .off-leaves footer.site .cols{padding-top:56px}.off-leaves footer.site .legal{padding-bottom:32px}
 
 /* Gentle movement, switched in HQ. Never for anyone whose device asks for less movement (see app.js). */
-@keyframes sway{from{rotate:-.7deg}to{rotate:1deg}}
-.move main::before,.move main::after,.move .edge::after,.move .vines::before{transform-origin:top;animation:sway 7s ease-in-out infinite alternate}
-.move main::after{animation-duration:9s}.move .vines::before{transform-origin:top right;animation-duration:8s}.move .vines.low::before{transform-origin:bottom right}
-.move .sprig::after{transform-origin:left;animation:sway 6s ease-in-out infinite alternate}
-/* On phones and tablets the leaves are small, so they need a bigger, quicker sway to be seen at all */
-@keyframes breeze{0%{rotate:-7deg}35%{rotate:5deg}60%{rotate:-2deg}100%{rotate:10deg}}
-@keyframes twig{from{rotate:-2.5deg}to{rotate:3deg}}
-@keyframes garland{from{transform:var(--m,scaleX(1)) skewX(-16deg) scaleY(.92) var(--n,scaleX(1))}to{transform:var(--m,scaleX(1)) skewX(16deg) scaleY(var(--g,1.08)) var(--n,scaleX(1))}}
-@media(max-width:1299px){
-.move main::after,.move .vines::before,.move .vines.low::before{transform-origin:top right;animation:breeze 5.5s ease-in-out infinite alternate}
-.move .vines.low::before{animation-delay:-2s}
-@media(min-width:901px){.move .vines.low::before{transform-origin:bottom right}}
-.move footer.site::before,.move footer.site::after{animation:garland 3.4s ease-in-out infinite alternate}
-@media(max-width:600px){.move footer.site{--g:1.22}}
-.move footer.site::before{transform-origin:top}
-.move footer.site::after{transform-origin:50% 50%;--m:scale(-1) translateY(-50%);--n:translateY(50%)}
-.move .sprig::after{animation:twig 3.8s ease-in-out infinite alternate}
-.move .vine{animation:sway 3.6s ease-in-out infinite alternate}}
+.leafbox{position:absolute;display:block;pointer-events:none}.leafart{position:absolute;display:block;max-width:none}
+.grown-before:has(>.leafbox)::before,.grown-after:has(>.leafbox)::after,.grown:has(>.leafbox){background-image:none!important}
+@supports not selector(:has(a)){.grown-before::before,.grown-after::after,.grown{background-image:none!important}}
+.off-leaves :is(main,.edge,.vines,footer.site,.sprig)>.leafbox{display:none}
 .rise{opacity:0;translate:0 18px}.rise.in{opacity:1;translate:none;transition:opacity .7s ease,translate .7s ease}
 /* Build your ultimate bundle */
 .gift{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 56px;align-items:start;margin-top:28px}

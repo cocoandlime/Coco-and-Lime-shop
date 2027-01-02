@@ -73,6 +73,7 @@ const CL = (() => {
   function move() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver || document.documentElement.classList.contains('move')) return;
     document.documentElement.classList.add('move');
+    import('./leaves.js').then(l => l.breeze()).catch(() => {});
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); setTimeout(() => e.target.classList.remove('rise', 'in'), 900); } }), { rootMargin: '0px 0px -6% 0px' });
     document.querySelectorAll('main .card, main figure, .bundle, main section img:not(.card img, figure img, .bundle img, .herologo)').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('rise'); io.observe(e); } });
   }
